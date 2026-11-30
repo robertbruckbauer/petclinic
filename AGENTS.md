@@ -35,16 +35,17 @@ This repository has five artifacts that can describe the same current-state fact
 
 1. Code and tests — the ground truth.
 2. `arc42` — the bird's-eye view.
-3. `doc/backend` — the implementation guides.
+3. `doc/backend` — the implementation guides for the backend resource server.
 4. `openspec` — the normative contract.
 5. `obsidian` — the explanatory knowledge graph written only by AI agents through its maintenance skills — never by direct human edit.
 
 ## Instructions
 
 At the end of each successful request you MUST:
-1. Run `./gradlew check` from `README.md`, and report the result.
-2. Invoke the `obsidian-maintainer` skill and update the knowledge graph.
-3. Invoke the `consistency-checker` skill and report the result.
+1. Run `./gradlew format`, and report the result.
+2. Run `./gradlew check`, and report the result.
+3. Invoke the `obsidian-maintainer` skill and update the knowledge graph.
+4. Invoke the `consistency-checker` skill and report the result.
 
 At the end of each request you MUST:
 - Show a list of applied skills.
@@ -61,12 +62,14 @@ For skill files (.agents/skills/**/SKILL.md):
 For asciidoc files (*.adoc)
 - [ ] Create a newline after each sentence in a paragraph.
 - [ ] No line breaks within a sentence in a paragraph.
-- [ ] Use the `xref` directive with for linking other asciidoc files, e.g. `xref:{relrootdir}/arc42/09-architecture-decisions/0001-self-contained-system.adoc[0001]` with `relrootdir` defined in the same file.
+- [ ] Use the `xref` directive with for linking other asciidoc files with base path `relrootdir` defined in the same file. 
+- [ ] Use the `include` directive for embedding other files with base path `includedir` defined in the same file.
 
-For java files (*.java):
-- [ ] Follow examples from the implementation guides if available.
-- [ ] Keep style consistent with existing code.
-- [ ] Format with spotless.
+For Java files (*.java)
+- [ ] Local variables use `final` and `var`.
+- [ ] Method parameters use `final`.
+- [ ] Local variables with a collection type use the `all` prefix followed by the domain term in the singular.
+- [ ] Class properties with a collection type use the `all` prefix followed by the domain term in the singular.
 
 For GraphQL schema files (*.gqls):
 - [ ] Follow examples from the implementation guides if available.
@@ -76,7 +79,7 @@ For GraphQL schema files (*.gqls):
 For Liquibase script files (*.xml):
 - [ ] Follow examples from the implementation guides if available.
 - [ ] Keep style consistent with existing code.
-- [ ] File name matches the table name, i.e. snake case is mandatory.
+- [ ] File name matches the table name.
 
 ## Repository Structure
 
