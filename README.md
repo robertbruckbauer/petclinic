@@ -44,6 +44,13 @@ Check that major/minor versions match across `VERSION` and other files (e.g. `Ch
 
 ```
 
+Run all checks including unit tests across modules.
+
+```sh
+./gradlew check
+
+```
+
 ```sh
 ./gradlew buildImage
 

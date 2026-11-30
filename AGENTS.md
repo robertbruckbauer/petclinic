@@ -26,6 +26,9 @@ This repository has six documentation approaches with a clear separation of conc
 
 No `doc`, `openspec`, or `obsidian` artifact references a file under `plans/` directly — a plan is a transient working document for a single change, not part of the durable documentation graph. A fact from a plan that needs to persist is written directly into the artifact instead.
 
+This repository has a `README.md` acting as a command register for developers.
+Update the command register on changes in the tooling.
+
 ## Truth model and precedence
 
 This repository has five artifacts that can describe the same current-state fact. When two of them disagree, resolve in this order:
@@ -39,7 +42,7 @@ This repository has five artifacts that can describe the same current-state fact
 ## Instructions
 
 At the end of each successful request you MUST:
-1. Invoke the `run-unit-tests` skill and report the result.
+1. Run `./gradlew check` from `README.md`, and report the result.
 2. Invoke the `obsidian-maintainer` skill and update the knowledge graph.
 3. Invoke the `consistency-checker` skill and report the result.
 
