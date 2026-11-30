@@ -96,7 +96,8 @@ For Liquibase script files (*.xml):
 ├── plans              # Implementation plans
 ├── .agents/skills
 │   ├── backend        # Backend implementation skills
-│   └── doc            # Documentation maintenance skills
+│   ├── doc            # Documentation maintenance skills
+│   └── project        # Project maintenance skills
 ├── AGENTS.md          # Instructions for agents
 ├── HUMANS.md          # Instructions for humans
 ├── README.md          # Command register
