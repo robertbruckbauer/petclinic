@@ -52,7 +52,7 @@ Every category has a map of contents at `obsidian/{category}/moc.md`, linked fro
 
 ### Write or update the note body
 
-State the fact/pattern/rationale concisely — one fact per note, small and atomic. Use standard Markdown links only (no `[[wikilinks]]`). Never restate `openspec/`, `arc42/`, `doc/backend/`, `doc/manual/`, or `doc/service/` content — link to it instead.
+State the fact/pattern/rationale concisely — one fact per note, small and atomic. Use standard Markdown links only (no `[[wikilinks]]`). Never restate `openspec/`, `arc42/`, `doc/backend/`, `doc/project/`, or `doc/service/` content — link to it instead.
 
 ### Set frontmatter
 
@@ -82,7 +82,7 @@ If this task encounters a note already marked `status: stale` or `status: supers
 - [ ] `category` is one of the eight allowed categories
 - [ ] The note is linked from its category's `moc.md`, added in this same change
 - [ ] Every link is standard Markdown, no `[[wikilinks]]`
-- [ ] The note does not restate `openspec/`, `arc42/`, `doc/backend/`, `doc/manual/`, or `doc/service/` content
+- [ ] The note does not restate `openspec/`, `arc42/`, `doc/backend/`, `doc/project/`, or `doc/service/` content
 - [ ] No file under `plans/` is referenced from the note
 - [ ] Every factual claim was checked against the code (or the more authoritative artifact) before writing, per the §1.1 precedence order
 - [ ] A note that couldn't be verified is `status: stale` with a one-line reason, not a guess presented as fact

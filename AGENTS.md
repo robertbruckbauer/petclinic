@@ -19,7 +19,7 @@ This repository has six documentation approaches with a clear separation of conc
 
 - **`arc42`** — bird's-eye architecture facts for stakeholders, and staff new to the project.
 - **`doc/backend`** — implementation guides for the backend resource server.
-- **`doc/manual`** — development and maintenance guides.
+- **`doc/project`** — development and maintenance guides.
 - **`doc/service`** — API reference documentation.
 - **`openspec`** — the normative, implementable behavior contract for the backend.
 - **`obsidian`** — the knowledge graph maintained exclusively by AI agents — never by direct human edit.
@@ -86,7 +86,7 @@ For Liquibase script files (*.xml):
 ├── buildSrc           # Source for build management
 ├── doc                # Documentation
 │   └── backend        # Implementation guides
-│   └── manual         # Development guides
+│   └── project        # Development and maintenance guides
 │   └── service        # Reference documentation
 ├── obsidian           # Knowledge graph
 ├── openspec           # Normative specifications

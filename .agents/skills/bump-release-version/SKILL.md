@@ -22,7 +22,7 @@ If the local release version is greater than or equal to `{version}` then
 
 ## Task steps
 
-Use this skill to apply a new version for this repository based on the information in `doc/manual/setup-version.adoc`.
+Use this skill to apply a new version for this repository based on the information in `doc/project/setup-version.adoc`.
 
 ### Update VERSION file.
 

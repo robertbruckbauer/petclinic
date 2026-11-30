@@ -22,7 +22,7 @@ If the local Java runtime major version is not greater than or equal to `{versio
 
 ## Task steps
 
-Use this skill to bump Java {version} based on `doc/manual/setup-java.adoc`.
+Use this skill to bump Java {version} based on `doc/project/setup-java.adoc`.
 
 ### Update `build.gradle`
 

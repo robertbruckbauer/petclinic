@@ -43,7 +43,7 @@ If any plugin has a breaking change or deprecation that would prevent the build 
 
 ## Task steps
 
-Use this skill to bump Gradle `{version}` based on `doc/manual/setup-gradle.adoc`.
+Use this skill to bump Gradle `{version}` based on `doc/project/setup-gradle.adoc`.
 
 ### Update `gradle/wrapper`
 
