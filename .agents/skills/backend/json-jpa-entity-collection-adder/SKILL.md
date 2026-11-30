@@ -26,7 +26,7 @@ Replace placeholder '{column}' with snake case of the the given name.
 ### Identify element type
 
 Extract the element type from the request.
-Check if implementation guide doc/concept/spring/_json-jpa-entity-collection-{type}.adoc exists.
+Check if implementation guide doc/backend/json-jpa-entity/collection-{type}.adoc exists.
 Replace placeholder '{Type}' with the given type.
 Replace placeholder '{type}' with camel case of the the given type.
 
@@ -43,7 +43,7 @@ Add a short description for the new collection with its type, constraints, and a
 
 ### Create Liquibase changeset {table}_{column}.xml
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 Create join table `{table}_{column}` with:
 - A column with name `id` of type `UUID` (not null) referencing the parent entity's primary key.
 - A column with name `{column}` with the Liquibase type for `Type` (not null).
@@ -53,7 +53,7 @@ Include the new script `{table}_{column}.xml` in `changelog.xml` directly after 
 
 ### Update entity class {Entity}.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 Add property with name `all{Name}` of type `Type` and annotations.
 Update constructor initialization.
 Update operation `isEqual`.
@@ -64,7 +64,7 @@ Add operation`addAll{Name}`.
 
 ### Update entity test class {Entity}Test.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 If collection is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new collection.
 Add `json{Name}` test.
@@ -76,7 +76,7 @@ No changes.
 
 ### Update repository test {Entity}RepositoryTest.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 If collection is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new collection.
 Do not create a new test for the relation.
@@ -87,7 +87,7 @@ No changes.
 
 ### Update REST API test {Entity}RestApiTest.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 Add `DELETE` statement for database table `{table}_{name}` in DatabaseCleaner class.
 If collection is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new collection.
@@ -95,7 +95,7 @@ Add `patchApi{Entity}{Name}` test.
 
 ### Update GraphQL schema {Entity}.gqls
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 Add `all{Name}: [{Type}]` to GraphQL type `{Entity}` in `{Entity}.gqls` with correct nullability.
 Do not add new queries in `Query.gqls`.
 
@@ -105,7 +105,7 @@ No changes.
 
 ### Update GraphQL test {Entity}GraphqlTest.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 If collection is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new collection.
 Do not create a new test for the collection.

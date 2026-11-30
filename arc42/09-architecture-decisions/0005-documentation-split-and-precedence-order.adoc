@@ -13,15 +13,15 @@ a|
 
 == Context and problem statement
 
-This repository maintains several documentation artifacts that can describe overlapping aspects of the same system: bird's-eye architecture facts (`arc42`), per-technology-stack implementation guides (`doc/concept`), a normative, implementable behavior contract (`openspec`), and an explanatory knowledge graph (`obsidian`), alongside reference documentation (`doc/service`, `doc/manual`).
+This repository maintains several documentation artifacts that can describe overlapping aspects of the same system: bird's-eye architecture facts (`arc42`), per-technology-stack implementation guides (`doc/backend`), a normative, implementable behavior contract (`openspec`), and an explanatory knowledge graph (`obsidian`), alongside reference documentation (`doc/service`, `doc/manual`).
 Without a clear division of authority and a defined precedence, these artifacts can silently drift out of sync as the system evolves, and it becomes unclear which one a reader — human or agent — should trust when two disagree.
 
 == Considered options
 
 === Split documentation by authority with an explicit precedence order
 
-Each location owns exactly one kind of fact: `arc42` for bird's-eye architecture; `doc/concept` for per-stack implementation guides; `openspec` for the normative backend behavior contract; `obsidian` for the explanatory knowledge graph maintained only by AI agents.
-When two locations disagree about a current-state fact, precedence is: code and tests, then `arc42`, then `doc/concept`, then `openspec`, then `obsidian`.
+Each location owns exactly one kind of fact: `arc42` for bird's-eye architecture; `doc/backend` for per-stack implementation guides; `openspec` for the normative backend behavior contract; `obsidian` for the explanatory knowledge graph maintained only by AI agents.
+When two locations disagree about a current-state fact, precedence is: code and tests, then `arc42`, then `doc/backend`, then `openspec`, then `obsidian`.
 An `obsidian` note is a hypothesis about the code, never an independent fact.
 
 === A single combined documentation source

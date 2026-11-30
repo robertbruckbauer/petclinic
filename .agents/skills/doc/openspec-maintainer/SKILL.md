@@ -29,7 +29,7 @@ Source from that entity's `*-graphql.adoc` under `doc/service/` as the starting 
 
 ### Check precedence before editing
 
-Precedence when artifacts disagree about a current-state fact: code and tests, then `arc42`, then `doc/concept`, then `openspec`, then `obsidian`. If the request would make `openspec` contradict `arc42` or `doc/concept` about current-state fact, stop and reconcile toward those first — do not let this skill silently override them.
+Precedence when artifacts disagree about a current-state fact: code and tests, then `arc42`, then `doc/backend`, then `openspec`, then `obsidian`. If the request would make `openspec` contradict `arc42` or `doc/backend` about current-state fact, stop and reconcile toward those first — do not let this skill silently override them.
 
 ## Task steps
 

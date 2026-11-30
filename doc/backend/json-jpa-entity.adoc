@@ -1,5 +1,5 @@
-:includedir: ../../..
-:relrootdir: ../../..
+:includedir: ../..
+:relrootdir: ../..
 = JsonJpaEntity
 
 Entities are fundamental classes of an application's domain model that define the properties and methods of objects used by the backend.
@@ -13,15 +13,15 @@ Entities act as a definition for the JSON serialization in the REST endpoints.
 
 == Properties
 
-include::{includedir}/doc/concept/spring/_json-jpa-entity-version-id.adoc[leveloffset=+2]
+include::{includedir}/doc/backend/json-jpa-entity/version-id.adoc[leveloffset=+2]
 
-include::{includedir}/doc/concept/spring/_json-jpa-entity-column-string.adoc[leveloffset=+2]
+include::{includedir}/doc/backend/json-jpa-entity/column-string.adoc[leveloffset=+2]
 
-include::{includedir}/doc/concept/spring/_json-jpa-entity-column-long.adoc[leveloffset=+2]
+include::{includedir}/doc/backend/json-jpa-entity/column-long.adoc[leveloffset=+2]
 
-include::{includedir}/doc/concept/spring/_json-jpa-entity-column-date.adoc[leveloffset=+2]
+include::{includedir}/doc/backend/json-jpa-entity/column-date.adoc[leveloffset=+2]
 
-include::{includedir}/doc/concept/spring/_json-jpa-entity-column-time.adoc[leveloffset=+2]
+include::{includedir}/doc/backend/json-jpa-entity/column-time.adoc[leveloffset=+2]
 
 == Collections
 
@@ -40,7 +40,7 @@ Use EAGER fetch when the collection
 
 Use LAZY fetch otherwise.
 
-include::{includedir}/doc/concept/spring/_json-jpa-entity-collection-string.adoc[leveloffset=+2]
+include::{includedir}/doc/backend/json-jpa-entity/collection-string.adoc[leveloffset=+2]
 
 == Relations
 
@@ -64,9 +64,9 @@ On flush, the JPA provider sees the entity is still in the owner's collection an
 In addition, JPA entity relationships in rest endpoints provided by _Spring Data REST_ prevent automatic serialization of entity relationships.
 This approach avoids common pitfalls with the fetch type like circular references, lazy loading exceptions, and performance issues through accidental over-fetching.
 
-include::{includedir}/doc/concept/spring/_json-jpa-entity-relation-many-to-one.adoc[leveloffset=+2]
+include::{includedir}/doc/backend/json-jpa-entity/relation-many-to-one.adoc[leveloffset=+2]
 
-include::{includedir}/doc/concept/spring/_json-jpa-entity-relation-one-to-many.adoc[leveloffset=+2]
+include::{includedir}/doc/backend/json-jpa-entity/relation-one-to-many.adoc[leveloffset=+2]
 
 == Operations
 

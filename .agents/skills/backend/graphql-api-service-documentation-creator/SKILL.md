@@ -18,7 +18,7 @@ Replace placeholder '{entity}' with kebab case of the the given name.
 
 ### Analyse implementation files
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 - **Entity class analysis**:
   * Extract properties, data types, and validation annotations
   * Document relationships and constraints

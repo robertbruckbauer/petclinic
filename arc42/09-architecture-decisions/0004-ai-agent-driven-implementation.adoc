@@ -21,7 +21,7 @@ The same kind of change (adding an entity's REST/GraphQL capability, updating an
 === AI agents guided by reusable skills
 
 Implementation and maintenance work is carried out by AI agents, guided by reusable skills under `.agents/skills/`.
-A skill operationalizes a detailed pattern — the concrete how-to lives in `doc/concept` for code, or is the skill's own procedure for a documentation artifact — into a reproducible workflow: which guide to follow, which artifacts to create or update, and how to validate the result.
+A skill operationalizes a detailed pattern — the concrete how-to lives in `doc/backend` for code, or is the skill's own procedure for a documentation artifact — into a reproducible workflow: which guide to follow, which artifacts to create or update, and how to validate the result.
 
 === Hand-coding each change without a skill layer
 
@@ -29,7 +29,7 @@ Rejected because every new agent or session would have to re-derive conventions 
 
 === Conventions documented only as prose
 
-Rejected because prose in `doc/concept` or `AGENTS.md` alone does not scale as reliably as a skill's explicit task steps and validation checklist, which let a change be checked against a defined standard rather than trusted on faith.
+Rejected because prose in `doc/backend` or `AGENTS.md` alone does not scale as reliably as a skill's explicit task steps and validation checklist, which let a change be checked against a defined standard rather than trusted on faith.
 
 == Decision
 
@@ -39,4 +39,4 @@ Implement and maintain the system with AI agents via reusable skills under `.age
 
 * Every skill under `.agents/skills/` carries task steps and a validation checklist, so an agent's output can be checked against an explicit standard.
 * A recurring kind of change that has no skill yet should get one authored (via the `skill-creator` skill) before being repeated informally.
-* Skills reference `doc/concept` implementation guides (for code) and the other documentation artifacts (for docs) instead of duplicating their content.
+* Skills reference `doc/backend` implementation guides (for code) and the other documentation artifacts (for docs) instead of duplicating their content.

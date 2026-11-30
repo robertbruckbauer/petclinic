@@ -18,7 +18,7 @@ Use it.
 This repository has six documentation approaches with a clear separation of concerns:
 
 - **`arc42`** — bird's-eye architecture facts for stakeholders, and staff new to the project.
-- **`doc/concept`** — implementation concepts per technology stack.
+- **`doc/backend`** — implementation guides for the backend resource server.
 - **`doc/manual`** — development and maintenance guides.
 - **`doc/service`** — API reference documentation.
 - **`openspec`** — the normative, implementable behavior contract for the backend.
@@ -32,7 +32,7 @@ This repository has five artifacts that can describe the same current-state fact
 
 1. Code and tests — the ground truth.
 2. `arc42` — the bird's-eye view.
-3. `doc/concept` — the implementation guides.
+3. `doc/backend` — the implementation guides.
 4. `openspec` — the normative contract.
 5. `obsidian` — the explanatory knowledge graph written only by AI agents through its maintenance skills — never by direct human edit.
 
@@ -85,9 +85,9 @@ For Liquibase script files (*.xml):
 ├── arc42              # Bird's-eye architecture view
 ├── buildSrc           # Source for build management
 ├── doc                # Documentation
-│   └── concept        # Implementation concepts
+│   └── backend        # Implementation guides
 │   └── manual         # Development guides
-│   └── service        # Reference documentation 
+│   └── service        # Reference documentation
 ├── obsidian           # Knowledge graph
 ├── openspec           # Normative specifications
 ├── lib/backend-api    # Source for backend api
@@ -138,8 +138,8 @@ For Liquibase script files (*.xml):
 | REST API documentation template | `service/template/spring-restapi.adoc` |
 | GraphQL API documentation | `{entity}-graphql.adoc` | `service/` |
 | GraphQL API documentation template | `service/template/spring-graphql.adoc` |
-| Database specification | `concept/spring/database.adoc` |
-| Endpoint specification | `concept/spring/endpoint.adoc` |
+| Database specification | `backend/database.adoc` |
+| Endpoint specification | `backend/endpoint.adoc` |
 
 ### `lib/backend-api`
 

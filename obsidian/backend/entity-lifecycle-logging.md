@@ -4,7 +4,7 @@ related:
   - spring-data-rest-conventions.md
   - controller-advice-error-mapping.md
 status: current
-updated: 2026-11-24
+updated: 2026-11-30
 ---
 
 # Entity lifecycle logging
@@ -13,4 +13,4 @@ The REST event handlers for Owner, Pet, Vet, and Visit extend [JsonJpaRestContro
 Enum and Ping use separate controllers and do not have handlers extending that base class.
 Do not assume the shared lifecycle logging applies to every entity.
 
-See the [REST controller implementation guide](../../doc/concept/spring/_json-jpa-rest-controller.adoc).
+See the [REST controller implementation guide](../../doc/backend/json-jpa-rest-controller.adoc).
