@@ -44,6 +44,13 @@ Check that major/minor versions match across `VERSION` and other files (e.g. `Ch
 
 ```
 
+Run all checks including unit tests across modules.
+
+```sh
+./gradlew check
+
+```
+
 ```sh
 ./gradlew buildImage
 
@@ -51,6 +58,20 @@ Check that major/minor versions match across `VERSION` and other files (e.g. `Ch
 
 ```sh
 ./gradlew pages
+
+```
+
+Copy JUnit HTML test reports into `pages/html/{module}/test` (run after `test`).
+
+```sh
+./gradlew testReport
+
+```
+
+Copy JaCoCo HTML coverage reports into `pages/html/{module}/coverage` (run after `test`).
+
+```sh
+./gradlew coverageReport
 
 ```
 

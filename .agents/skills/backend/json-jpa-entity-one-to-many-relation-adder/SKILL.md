@@ -52,7 +52,7 @@ No changes.
 
 ### Update entity class {Entity}.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 Add property with name `all{Name}` of type `Type` and annotations.
 Initialize `all{Name}` in both constructors.
 Update operation `isEqual`.
@@ -63,7 +63,7 @@ Add operation `addAll{Name}`.
 
 ### Update entity test class {Entity}Test.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 If relation is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new relation.
 
@@ -73,7 +73,7 @@ No changes.
 
 ### Update repository test {Entity}RepositoryTest.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 If relation is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new relation.
 Do not create a new test for the relation.
@@ -84,19 +84,19 @@ No changes.
 
 ### Update REST API test {Entity}RestApiTest.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 If relation is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new relation.
 
 ### Update GraphQL schema {Entity}.gqls
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 Add `all{Name}: [{Type}]` to GraphQL type `{Entity}` in `{Entity}.gqls` with correct nullability.
 Do not add new queries in `Query.gqls`.
 
 ### Update GraphQL controller class {Entity}GraphqlController.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 Add method `all{Name}` for batch loading.
 
 ### Update GraphQL test {Entity}GraphqlTest.java

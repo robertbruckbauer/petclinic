@@ -1,0 +1,73 @@
+:includedir: ../..
+:relrootdir: ../..
+= Specification for the database
+
+== Configuration overview
+
+Backend services use a central configuration file for the database.
+It is only read when the application starts.
+
+.database.properties
+[source,text]
+----
+include::{includedir}/lib/backend-data/src/main/resources/database.properties[]
+----
+.configuration
+[source,java,options="nowrap"]
+----
+include::{includedir}/lib/backend-data/src/main/java/esy/app/EsyDatabaseConfiguration.java[tags=configuration,indent=0]
+----
+
+A `@PropertySource` annotation tells Spring where to find the properties file.
+
+A `@ComponentScan` annotation tells Spring where to look for controller components.
+
+A `@EntityScan` annotation tells Spring where to look for entity classes.
+
+The `@EnableJpaRepositories` annotation activates the repository support.
+
+The `@EnableTransactionManagement` annotation activates the transaction support.
+
+== Implementation details
+
+=== Liquibase
+
+==== Changelog
+
+The service uses _Liquibase_ for creating and migrating the database.
+DDL statements are scripted in a special XML format.
+
+.liquibase/changelog.xml
+[source,text]
+----
+include::{includedir}/lib/backend-data/src/main/resources/liquibase/changelog.xml[]
+----
+
+Since the execution order of the scripts is relevant, the scripts for the database objects are combined into a changelog script.
+The changelog script is executed when the application starts.
+
+==== Changeset
+
+Each database object has its own script with one or more changesets.
+Depending on the current state of the database, scripts are executed and create new database objects.
+Scripts that have already been executed on this database are ignored.
+
+The `preConditions` element provides additional safety by checking the database state before executing changeSets, e.g.
+
+[source,xml]
+----
+<preConditions onFail="MARK_RAN">
+    <not><tableExists tableName="enum" /></not>
+</preConditions>
+----
+
+The `onFail="MARK_RAN"` attribute tells Liquibase to mark the changeSet as already executed if the preconditions fail, preventing errors and ensuring idempotent database migrations.
+This ensures that Liquibase only creates a table if this table does not exist.
+
+==== Migration
+
+When running the application or tests with the HyperSQL database in-memory, a full schema migration is executed automatically during application startup.
+This ensures that local development and automated tests always initialize or recreate the schema from the changelog without a separate migration step.
+
+When running the application with the PostgreSQL database, an incremental schema migration is executed as a dedicated migration step before the backend server starts.
+This keeps startup of the application service independent from schema change execution and avoids coupling operational deployment with migration concerns.
