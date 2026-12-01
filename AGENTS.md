@@ -85,29 +85,32 @@ For Liquibase script files (*.xml):
 
 ```
 .
-├── app/deploy         # Source for deployments
-├── app/migrate        # Source for database migration job
-├── app/backend        # Source for backend runner
-├── arc42              # Bird's-eye architecture view
-├── buildSrc           # Source for build management
-├── doc                # Documentation
-│   └── backend        # Implementation guides
-│   └── project        # Development and maintenance guides
-│   └── service        # Reference documentation
-├── obsidian           # Knowledge graph
-├── openspec           # Normative specifications
-├── lib/backend-api    # Source for backend api
-├── lib/backend-data   # Source for backend operations
-├── pages              # Source for GitHub pages
-├── plans              # Implementation plans
 ├── .agents/skills
 │   ├── backend        # Backend implementation skills
 │   ├── doc            # Documentation maintenance skills
 │   └── project        # Project maintenance skills
+├── app                # Delivery artifacts
+│   ├── backend        # Source for backend resource server
+│   ├── deploy         # Source for deployments
+│   └── migrate        # Source for database migration job
+├── arc42              # Bird's-eye architecture view
+├── buildSrc           # Source for build management
+├── doc                # Documentation
+│   ├── backend        # Implementation guides
+│   ├── project        # Development and maintenance guides
+│   └── service        # Reference documentation
+├── obsidian           # Knowledge graph
+├── openspec           # Normative specifications
+├── lib                # Shared libraries
+│   ├── backend-api    # Source for backend api types
+│   └── backend-data   # Source for backend operations
+├── pages              # Source for GitHub pages
+├── plans              # Implementation plans (not durable)
 ├── AGENTS.md          # Instructions for agents
+├── gradle.properties  # Configuration for gradle
 ├── HUMANS.md          # Instructions for humans
 ├── README.md          # Command register
-├── settings.gradle    # Gradle settings
+├── settings.gradle    # Configuration for gradle
 └── VERSION            # Version of this application
 ```
 
