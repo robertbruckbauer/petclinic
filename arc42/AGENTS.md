@@ -98,7 +98,8 @@ Record **debts** only in the debt register. Root cause of a debt is a **gap** (e
 ### Chapter 8 — Cross-cutting Concepts
 
 - No ADR `xref`
-- `doc/` implementation-guide links and skill links are allowed (and required when evidencing concepts)
+- Implementation guides: bullet list of guide **titles** only — no `xref`, no `link`, no `include` (or `None`)
+- Implementation skills: bullet list of skill **titles** only — no `xref`, no `link`, no `include` (or `None`)
 
 ### Chapter 9 — Architecture Decisions
 
@@ -106,9 +107,10 @@ A Solution strategy provides direction for ADRs without locking every option.
 Treat ADRs with Status `accepted` as given for this arc42 documentation.
 
 - Do not delete an ADR; change its status instead
-- Bi-directional ADR `xref` are allowed so each ADR can stay self-contained
-- ADR `xref` allowed from decision index and ADR bodies
-- No `doc/` implementation-guide links from ADR bodies (concepts link downward instead)
+- Bi-directional ADR `xref` are allowed so each ADR can stay self-contained (sibling-relative paths under `09-architecture-decisions/`)
+- ADR `xref` allowed from decision index and ADR bodies (from the book: `xref:09-architecture-decisions/NNNN-....adoc`)
+- Cross-cutting concepts: bullet list of concept **titles** only — no `xref`, no `link`, no `include` (or exactly `None`)
+- No `doc/` implementation-guide links from ADR bodies
 - Do not duplicate ADR content as `obsidian/` notes
 - `obsidian/` notes may link *to* ADRs; never the reverse
 

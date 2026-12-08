@@ -10,7 +10,7 @@
 
 == Context and problem statement
 
-xref:{relrootdir}/arc42/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007] places external systems behind gateway servers and keeps the backend server as an internal resource server.
+xref:0007-gateway-anti-corruption-layer.adoc[ADR 0007] places external systems behind gateway servers and keeps the backend server as an internal resource server.
 That decision does not say how many backend resource servers exist or whether petclinic-internal domain slices each get their own backend deployable.
 
 One line of thinking cuts the product into domain slices and runs at least one backend server (and several gateway servers) per domain slice.
@@ -25,7 +25,7 @@ Splitting that backend server by domain slice trades those gains for independent
 Run one monolithic backend server as the petclinic-internal resource server for the product, rather than one backend microservice per domain slice.
 
 Domain boundaries may still exist in the model and in modules, but they are not the default unit of backend-server deployment.
-Microservice-style decomposition for outward concerns stays with gateway servers; see xref:{relrootdir}/arc42/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007].
+Microservice-style decomposition for outward concerns stays with gateway servers; see xref:0007-gateway-anti-corruption-layer.adoc[ADR 0007].
 
 Backend capacity can be scaled vertically (memory, database) without fragmenting the domain API across many processes.
 One place hosts the internal REST/GraphQL resource API and shared cross-cutting configuration (for example observability via the standard Spring stack).
@@ -45,9 +45,9 @@ The cut is a monolithic backend resource server (see Cross-cutting concepts).
 
 * Operational load of “backend servers × gateway servers” is reduced on the backend side.
 * Domain slices share fate for deploy, failure, and scale of the backend server; strong isolation between domain slices is not a property of this cut.
-* Gateway cardinality remains an open operational variable and can still grow independently; see xref:{relrootdir}/arc42/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007].
+* Gateway cardinality remains an open operational variable and can still grow independently; see xref:0007-gateway-anti-corruption-layer.adoc[ADR 0007].
 * If a future domain slice truly needs its own backend resource server, that is a new decision that supersedes or narrows this one for that domain slice.
 
 === Cross-cutting concepts
 
-* xref:{relrootdir}/arc42/08-cross-cutting-concepts/monolithic-resource-server.adoc[Monolithic Resource Server]
+* Monolithic Resource Server

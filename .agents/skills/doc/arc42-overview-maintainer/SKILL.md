@@ -179,10 +179,10 @@ A concept that isn't strategic doesn't get a place here — apply the removal te
 Each concept is its own slug-named `.adoc` with a level 2 section and a short bird's-eye design idea without deep implementation detail.
 
 - Keep the concept at bird's-eye design level.
-- Add `Implementation guides:` with bullet list of `doc/` links, or paragraph `None`.
-- Add `Implementation skills:` with bullet list of skill links, or paragraph `None`.
+- Add `Implementation guides:` with a bullet list of guide **titles** only (no `xref`, no `link`, no `include`), or paragraph `None`.
+- Add `Implementation skills:` with a bullet list of skill **titles** only (no `xref`, no `link`, no `include`), or paragraph `None`.
 
-Each concept SHOULD link forward to at least one implementation guide under `doc/` and to at least one skill that applies that guide to the code.
+Each concept SHOULD name at least one implementation guide under `doc/` and at least one skill that applies that guide to the code (by title).
 If a concept has no implementation guide or no skill yet (`None`), record a risk for the issue via `arc42-risk-maintainer` (usually low risk, other if requested).
 
 Nest under level 1 section `8. Cross-cutting Concepts` in `arc42/index.adoc`.
@@ -199,7 +199,7 @@ Create or update decisions via `arc42-adr-maintainer`.
 
 `overview.adoc` holds an index of decisions in a level 2 section `Decision index` in a table with columns `ADR | Title | Status`:
 
-- **ADR** — xref of `NNNN-*.adoc` with label `NNNN`, e.g. `xref:{relrootdir}/arc42/09-architecture-decisions/0001-self-contained-system.adoc[0001]`.
+- **ADR** — xref of `NNNN-*.adoc` with label `NNNN`, e.g. `xref:09-architecture-decisions/0001-self-contained-system.adoc[0001]`.
 - **Title** - Title of `NNNN-*.adoc` 
 - **Status** - Status of `NNNN-*.adoc`
 
@@ -254,11 +254,12 @@ Nest under level 1 section `12. Glossary` in `arc42/index.adoc`.
 - [ ] Product and quality goals each reference ≥1 ADR, or a risk was recorded via `arc42-risk-maintainer`
 - [ ] Debts recorded or cleared via `arc42-debt-maintainer`
 - [ ] Risks recorded or cleared via `arc42-risk-maintainer`
-- [ ] Cross-cutting concepts follow the guides/skills styling rule
-- [ ] Cross-cutting concepts each reference ≥1 implementation guide and applying skill(s), or a risk was recorded
+- [ ] Cross-cutting concepts list guide and skill titles as plain bullets (or `None`)
+- [ ] Cross-cutting concepts each name ≥1 implementation guide and applying skill(s), or a risk was recorded
 - [ ] Glossary terms are ordered alphabetically
 - [ ] When the file uses `include::`, targets use `{projectdir}` as base path (repository root)
-- [ ] When the file uses `xref`, targets use `{relrootdir}` as base path (repository root)
+- [ ] When the file uses `xref` to an ADR from the book, paths are document-relative (e.g. `xref:09-architecture-decisions/NNNN-....adoc`)
+- [ ] Concept guide/skill lists and ADR concept lists are title bullets only (no `xref`/`link`/`include`)
 
 ## Task output
 

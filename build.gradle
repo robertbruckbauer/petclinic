@@ -112,6 +112,7 @@ tasks.register('pages', AsciidoctorTask) {
     sourceDir = file('.')
     sources {
         include 'arc42/index.adoc'
+        include 'arc42/09-architecture-decisions/????-*.adoc'
         include 'doc/backend/*.adoc'
         include 'doc/project/*.adoc'
         include 'doc/service/*.adoc'
@@ -120,10 +121,8 @@ tasks.register('pages', AsciidoctorTask) {
     }
     outputDir = file('pages/html')
     baseDirFollowsSourceFile()
-    def repoRoot = rootProject.projectDir.absolutePath.replace('\\', '/')
     attributes = [
-        'projectdir': repoRoot,
-        'relrootdir': repoRoot,
+        'projectdir': rootProject.projectDir.absolutePath.replace('\\', '/'),
         'source-highlighter': 'coderay',
         'toc': 'left',
         'toclevels': 4,

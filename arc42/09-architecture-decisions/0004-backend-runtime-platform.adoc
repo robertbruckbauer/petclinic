@@ -10,7 +10,7 @@
 
 == Context and problem statement
 
-xref:{relrootdir}/arc42/09-architecture-decisions/0005-backend-resource-server.adoc[ADR 0005] keeps one petclinic-internal backend resource server.
+xref:0005-backend-resource-server.adoc[ADR 0005] keeps one petclinic-internal backend resource server.
 That cut still needs a runtime platform: the application framework that hosts the domain API (REST, GraphQL, persistence, security) and shapes skills, implementation guides, and the programming model for the backend server.
 The choice is expensive to reverse and must stay aligned with how petclinic already builds the closed resource server.
 
@@ -19,7 +19,7 @@ The choice is expensive to reverse and must stay aligned with how petclinic alre
 === Spring Boot
 
 Run the backend server on Spring Boot as the runtime platform.
-Spring Boot supplies the resource-server stack petclinic already targets (Spring Data JPA/REST, Spring GraphQL, Spring Security, and related starters) with little custom plumbing, and it matches Gradle multi-project delivery in xref:{relrootdir}/arc42/09-architecture-decisions/0002-module-build-management.adoc[ADR 0002].
+Spring Boot supplies the resource-server stack petclinic already targets (Spring Data JPA/REST, Spring GraphQL, Spring Security, and related starters) with little custom plumbing, and it matches Gradle multi-project delivery in xref:0002-module-build-management.adoc[ADR 0002].
 
 === Quarkus
 

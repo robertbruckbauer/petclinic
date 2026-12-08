@@ -41,9 +41,9 @@ Keep this template as the source of truth when creating or updating ADRs.
 - level 2 section: `Considered options` — every serious option, including the chosen one; each option is a level 3 section with a plain title (no `Option A:` / `Option B:` prefixes); option-local trade-offs belong here
 - level 2 section: `Decision` — which option was chosen and why; for `proposed`, record open questions or intended direction; for `rejected`, state the explicit decision against the ADR's suggestion
 - level 3 section under Decision: `Consequences` — decision-level outcomes as flat prose or bullets; no Advantages / Constraints subheadings; do not list concepts here
-- level 3 section under Decision: `Cross-cutting concepts` — one or more cross-cutting concept xrefs that evidence this ADR (bullet list when several). If none exist yet, the section body is exactly `None` and a risk is recorded for the issue via `arc42-risk-maintainer` (high risk: large impact)
+- level 3 section under Decision: `Cross-cutting concepts` — one or more cross-cutting concept **titles** as plain bullets (no `xref`, no `link`, no `include`). If none exist yet, the section body is exactly `None` and a risk is recorded for the issue via `arc42-risk-maintainer` (high risk: large impact)
 
-Cross-references may appear inline where they clarify context or the decision, using `xref:{relrootdir}/...` (and `link:../../...` when needed).
+Peer ADR cross-references use sibling-relative xrefs, e.g. `xref:0007-gateway-anti-corruption-layer.adoc[ADR 0007]`.
 
 ### Status meanings
 
@@ -72,7 +72,7 @@ One AsciiDoc file per decision under `arc42/09-architecture-decisions/`, followi
 
 Update the ADR's row in `arc42/09-architecture-decisions/overview.adoc`'s decision index.
 Columns: `ADR | Title | Status`.
-ADR column xref: `xref:{relrootdir}/arc42/09-architecture-decisions/{NNNN}-{title}.adoc[{NNNN}]`.
+ADR column xref (from overview included in the book): `xref:09-architecture-decisions/{NNNN}-{title}.adoc[{NNNN}]`.
 Title is the ADR document title (e.g. `ADR 0001: Self-Contained System`).
 
 Full content (including Created at, Updated at, Decided by) stays in the ADR file itself, never duplicated into the overview.
@@ -86,8 +86,8 @@ Do not wire individual ADRs..
 
 Every ADR MUST have a level 3 `Cross-cutting concepts` section under `Decision`.
 A cross-cutting concept describes a design idea without diving deep into implementation.
-Link from the ADR → the concept file(s) in `Cross-cutting concepts` (general → specific); several concepts are allowed.
-Put concept links only under `Cross-cutting concepts`, not under `Consequences`.
+List concept **titles** as plain bullets under `Cross-cutting concepts` (no `xref`, no `link`, no `include`); several titles are allowed.
+Put concept titles only under `Cross-cutting concepts`, not under `Consequences`.
 
 If the ADR has no cross-cutting concept yet, put `None` as the only body text of `Cross-cutting concepts` and record a risk for the issue via `arc42-risk-maintainer` (high risk: large impact).
 
@@ -95,12 +95,12 @@ If the ADR has no cross-cutting concept yet, put `None` as the only body text of
 
 This ADR sits on the **document linking chain** defined in `arc42/AGENTS.md`.
 
-1. Goal → ADR (from product or quality goals; confirm those goals after this ADR)
-2. ADR → cross-cutting concept
-3. Cross-cutting concept → implementation guides & skills
+1. Goal → ADR (xref from product or quality goals; confirm those goals after this ADR)
+2. ADR → cross-cutting concept (title bullets only)
+3. Cross-cutting concept → implementation guides & skills (title bullets only on the concept)
 
-When business requirements imply an important design idea, add a cross-cutting concept file for that idea and link the ADR to it.
-After creating or updating an ADR, ensure product and quality goals that it confirms gain a goal → ADR xref.
+When business requirements imply an important design idea, add a cross-cutting concept file for that idea and list its title on the ADR.
+After creating or updating an ADR, ensure product and quality goals that it confirms gain a goal → ADR xref (`xref:09-architecture-decisions/{NNNN}-{title}.adoc[...]`).
 
 ### Refer the ADR from `obsidian/` notes
 
@@ -117,8 +117,8 @@ If this ADR supersedes an earlier one, set the earlier ADR's status to `supersed
 - [ ] Status is one of `proposed`, `rejected`, `accepted`, `superseded`
 - [ ] Metadata table has columns `Status`, `Created at`, `Updated at`, `Decided by` in that order
 - [ ] Section order is: Context and problem statement → Considered options (with option level 3 sections) → Decision → Consequences → Cross-cutting concepts
-- [ ] `Cross-cutting concepts` lists ≥1 cross-cutting concept xref, or is exactly `None` with a risk via `arc42-risk-maintainer`
-- [ ] Concept links appear under `Cross-cutting concepts`, not under `Consequences`
+- [ ] `Cross-cutting concepts` lists ≥1 concept title as a plain bullet, or is exactly `None` with a risk via `arc42-risk-maintainer`
+- [ ] Concept titles appear under `Cross-cutting concepts`, not under `Consequences`; no `xref`/`link`/`include` to concepts
 - [ ] Confirming product or quality goals reference this ADR when applicable
 - [ ] `overview.adoc` index row matches this ADR's Title and Status
 - [ ] Complies with `arc42/AGENTS.md` § How a document is produced or updated

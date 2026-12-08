@@ -5,19 +5,19 @@
 Partners and channels talk to use-case-specific outward contracts at gateway servers, not catch-all mutations or KeyValue attribute bags.
 Gateway servers map those contracts onto the domain API; partner blast radius (rate limits, back-pressure, partner-specific caching) stays at the edge.
 
-Confirmed by xref:{relrootdir}/arc42/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007] and xref:{relrootdir}/arc42/09-architecture-decisions/0010-domain-model-api-triad.adoc[ADR 0010].
+Confirmed by xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007] and xref:09-architecture-decisions/0010-domain-model-api-triad.adoc[ADR 0010].
 
 === Dual scaling model
 
 Gateway servers scale out horizontally under partner peaks; the backend server stays a small set of memory-rich instances with high availability (≥3), scaled essentially vertically with a memory-rich database.
 
-Confirmed by xref:{relrootdir}/arc42/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007], xref:{relrootdir}/arc42/09-architecture-decisions/0005-backend-resource-server.adoc[ADR 0005], and xref:{relrootdir}/arc42/09-architecture-decisions/0003-primary-database-server.adoc[ADR 0003].
+Confirmed by xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007], xref:09-architecture-decisions/0005-backend-resource-server.adoc[ADR 0005], and xref:09-architecture-decisions/0003-primary-database-server.adoc[ADR 0003].
 
 === Closed Resource Server
 
 The backend server has no outward customer surface: only petclinic-controlled gateway servers may reach it (mTLS), so untrusted networks never talk to the domain API directly.
 
-Confirmed by xref:{relrootdir}/arc42/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007].
+Confirmed by xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007].
 
 === Anti-Corruption Layer
 
@@ -25,11 +25,11 @@ External and customer systems talk only to separately deployed anti-corruption a
 Gateway servers are anti-corruption inbound adapters that map partner APIs onto the domain API.
 Those adapters stay independently patchable (contract or protocol changes without redeploying the backend server) and scalable apart from the backend server.
 
-Confirmed by xref:{relrootdir}/arc42/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007].
+Confirmed by xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007].
 
 === Zero trust
 
 Least privilege, assume breach, security by design, privacy by default.
 Identity and protocol dialects stop at the edge; the backend server consumes a normalized trust model.
 
-Confirmed by xref:{relrootdir}/arc42/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007].
+Confirmed by xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007].

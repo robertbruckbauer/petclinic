@@ -6,39 +6,39 @@
 
 |Customer-facing authorization and JWT propagation to the backend server without confirming ADR
 |9 (3 × 3)
-|Record an ADR for partner auth at gateway servers and how tenant/permission context becomes JWT communication to the backend server (xref:{relrootdir}/arc42/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007] leaves this out of scope)
+|Record an ADR for partner auth at gateway servers and how tenant/permission context becomes JWT communication to the backend server (xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007] leaves this out of scope)
 
-|xref:{relrootdir}/arc42/09-architecture-decisions/0001-multi-module-repository.adoc[ADR 0001] without evidencing cross-cutting concept
+|xref:09-architecture-decisions/0001-multi-module-repository.adoc[ADR 0001] without evidencing cross-cutting concept
 |6 (2 × 3)
 |Add a cross-cutting concept for the multi-module repository layout (app/lib boundaries and multi-image delivery)
 
-|xref:{relrootdir}/arc42/09-architecture-decisions/0004-backend-runtime-platform.adoc[ADR 0004] without evidencing cross-cutting concept
+|xref:09-architecture-decisions/0004-backend-runtime-platform.adoc[ADR 0004] without evidencing cross-cutting concept
 |6 (2 × 3)
 |Add a cross-cutting concept for the Spring Boot backend runtime platform
 
-|xref:{relrootdir}/arc42/09-architecture-decisions/0006-gateway-runtime-platform.adoc[ADR 0006] without evidencing cross-cutting concept
+|xref:09-architecture-decisions/0006-gateway-runtime-platform.adoc[ADR 0006] without evidencing cross-cutting concept
 |6 (2 × 3)
 |Add a cross-cutting concept for the Spring Boot gateway runtime platform
 
-|xref:{relrootdir}/arc42/09-architecture-decisions/0002-module-build-management.adoc[ADR 0002] without evidencing cross-cutting concept
+|xref:09-architecture-decisions/0002-module-build-management.adoc[ADR 0002] without evidencing cross-cutting concept
 |6 (2 × 3)
 |Add a cross-cutting concept for Gradle module build management in the multi-module repository
 
-|xref:{relrootdir}/arc42/09-architecture-decisions/0013-domain-model-with-orm.adoc[ADR 0013] without evidencing cross-cutting concept
+|xref:09-architecture-decisions/0013-domain-model-with-orm.adoc[ADR 0013] without evidencing cross-cutting concept
 |6 (2 × 3)
 |Add a cross-cutting concept for Hibernate as the database object-relational mapper behind Spring Data JPA
 
-|xref:{relrootdir}/arc42/09-architecture-decisions/0014-kubernetes-deployment-tool.adoc[ADR 0014] without evidencing cross-cutting concept
+|xref:09-architecture-decisions/0014-kubernetes-deployment-tool.adoc[ADR 0014] without evidencing cross-cutting concept
 |6 (2 × 3)
 |Add a cross-cutting concept for Helm as the Kubernetes deployment tool for petclinic delivery artifacts
 
 |Gateway cardinality (per technology, partner, or domain slice) can still create an operational deploy-and-patch burden even with a single backend server
 |4 (2 × 2)
-|Keep gateway cardinality undecided until integration-partner needs are clearer; prefer the leanest cut that still isolates outward protocols and auth (xref:{relrootdir}/arc42/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007]); backend sprawl avoided by xref:{relrootdir}/arc42/09-architecture-decisions/0005-backend-resource-server.adoc[ADR 0005]
+|Keep gateway cardinality undecided until integration-partner needs are clearer; prefer the leanest cut that still isolates outward protocols and auth (xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007]); backend sprawl avoided by xref:09-architecture-decisions/0005-backend-resource-server.adoc[ADR 0005]
 
 |A monolithic backend server shares deploy, failure, and scale fate across domain slices that may later need isolation
 |4 (2 × 2)
-|Revisit xref:{relrootdir}/arc42/09-architecture-decisions/0005-backend-resource-server.adoc[ADR 0005] when a domain slice needs independent release or failure isolation the monolith cannot provide
+|Revisit xref:09-architecture-decisions/0005-backend-resource-server.adoc[ADR 0005] when a domain slice needs independent release or failure isolation the monolith cannot provide
 
 |Cross-cutting concept "Monolithic Resource Server" without implementation guides & skills
 |2 (1 × 2)

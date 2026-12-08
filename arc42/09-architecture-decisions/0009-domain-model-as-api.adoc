@@ -31,10 +31,6 @@ Relations are often write-only in JSON to avoid lazy loading and circular fetch 
 
 Rejected because it duplicates mapping work, lets the API drift from the domain, and pushes behavior off the entities.
 
-=== Public mutable setters everywhere, with business equality folded into equals / hashCode
-
-Rejected because unrestricted mutation and identity conflated with semantic equality make reasoning and collection use harder.
-
 == Decision
 
 Use the domain model as the API contract for default REST CRUD (JsonJpa entities as the shared JPA, JSON, and Spring Data REST type), with package-private construction, deliberate JSON visibility, identity-based `equals` / `hashCode`, and `isEqual` for business equality.
@@ -49,9 +45,9 @@ Use the domain model as the API contract for default REST CRUD (JsonJpa entities
 
 === Cross-cutting concepts
 
-* xref:{relrootdir}/arc42/08-cross-cutting-concepts/domain-model-as-api.adoc[Domain Model as API]
-* xref:{relrootdir}/arc42/08-cross-cutting-concepts/rest-api-pagination.adoc[REST API Pagination]
-* xref:{relrootdir}/arc42/08-cross-cutting-concepts/rest-api-filtering.adoc[REST API Filtering]
-* xref:{relrootdir}/arc42/08-cross-cutting-concepts/rest-api-sorting.adoc[REST API Sorting]
-* xref:{relrootdir}/arc42/08-cross-cutting-concepts/rest-api-concurrency.adoc[REST API Concurrency]
-* xref:{relrootdir}/arc42/08-cross-cutting-concepts/rest-api-exception-handling.adoc[REST API Exception Handling]
+* Domain Model as API
+* REST API Pagination
+* REST API Filtering
+* REST API Sorting
+* REST API Concurrency
+* REST API Exception Handling

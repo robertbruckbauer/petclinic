@@ -6,16 +6,35 @@ status: current
 updated: 2026-12-08
 ---
 
-# AsciiDoc path attributes: `{projectdir}` and `{relrootdir}` are both the repository root
+# AsciiDoc path attributes for GitHub Pages and IDE preview
 
-Root `.asciidoctorconfig` and the single Gradle `pages` task set `projectdir` and `relrootdir` to the repository root. Hard Gradle attributes override soft file attributes when `./gradlew pages` runs.
+GitHub Pages serves the `pages/` directory (`publish_dir: pages`). Rendered docs live under `/html/arc42/...` and `/html/doc/...`. Absolute filesystem xref targets (for example `C:/.../arc42/09-.../0001.html`) cannot work on that host.
 
-Do **not** redefine `:projectdir:` or `:relrootdir:` in a document (for example `:projectdir: ..` in `arc42/index.adoc`).
-A relative value is resolved against the nested include's directory, so `include::{projectdir}/lib/...` from `arc42/12-glossary/` becomes `arc42/lib/...` and fails.
-IDE preview follows the document soft attribute and breaks; `./gradlew pages` can still succeed because Gradle locks absolute root attributes.
+## Attributes
 
-Convention:
+| Attribute | IDE (`.asciidoctorconfig`) | `./gradlew pages` |
+|---|---|---|
+| `projectdir` | repository root (`{asciidoctorconfigdir}`) | absolute repository root (includes of `lib/...`, etc.) |
+| `relfilesuffix` | `.adoc` (open peer AsciiDoc in preview) | default `.html` (`outfilesuffix`) |
+| `relfileprefix` | empty | empty (`pages/html/` mirrors source relatives) |
 
-- Link another AsciiDoc file with `xref:{relrootdir}/...` from the repository root (for example `xref:{relrootdir}/arc42/09-architecture-decisions/0001-multi-module-repository.adoc[...]` or `xref:{relrootdir}/doc/project/setup-java.adoc[...]`).
-- Include any repository file with `include::{projectdir}/...` from the repository root (doc fragments, entity fact sheets under `lib/`, Java snippets, and so on).
-- Do not introduce a separate `includedir` attribute.
+Do **not** redefine `:projectdir:` in individual AsciiDoc files.
+Do **not** redefine `:relfileprefix:` in individual AsciiDoc files.
+Do **not** redefine `:relfilesuffix:` in individual AsciiDoc files.
+Do **not** use absolute path in xrefs.
+
+## Hyperlinked hops
+
+- From the arc42 book (`index.adoc`, basedir `arc42/`): `xref:09-architecture-decisions/NNNN-....adoc[...]`.
+- Between standalone ADR pages: `xref:NNNN-....adoc[...]`.
+- Between sibling `doc/project/` guides: `xref:setup-java.adoc[...]`.
+
+`arc42/index.adoc` includes only the ADR overview; numbered `NNNN-*.adoc` files are also `pages` sources so those xrefs resolve under `pages/html/arc42/09-architecture-decisions/`.
+
+## Title-only hops (no xref / link / include)
+
+Per `arc42/AGENTS.md` document linking chain evidence without hyperlinks:
+
+- ADR → cross-cutting concept: bullet list of concept titles (or `None`).
+- Concept → implementation guides: bullet list of guide titles (or `None`).
+- Concept → implementation skills: bullet list of skill titles (or `None`).
