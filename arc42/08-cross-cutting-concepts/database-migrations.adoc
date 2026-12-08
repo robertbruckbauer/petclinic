@@ -1,0 +1,43 @@
+== Database Migrations
+
+A dedicated migrate job applies database changes at a planned time with a deliberate job run — not as an incidental side effect of starting a backend server.
+Liquibase changesets live in versioned folders (for example `v1`) and stay incremental and compatible within a version so backend servers need not upgrade in lockstep with the database server.
+
+Compatibility window::
+Backend-server versions *n* and *n+1* both run against database version *n+1*.
+The migrate job therefore advances the database server first; every schema change in that step must stay compatible with the still-running older backend server as well as the newer one.
+
+Compatible changes must not break that older backend server.
+Examples of changes that are **not** allowed while the migration must stay compatible:
+
+* Dropping a table or view the older backend server may still use
+* Dropping a column the older backend server may still read or write
+* Renaming a table, view, or column (the older backend server still binds the previous name)
+* Changing a column type in an incompatible way (for example `NUMBER`/`NUMERIC` ↔ `VARCHAR`, `BOOLEAN` ↔ numeric/string, timestamp ↔ plain date when precision is required, binary ↔ text)
+* Narrowing a type so existing or still-written values no longer fit (for example shortening a `VARCHAR`/`CHAR` length, reducing numeric precision or scale, shrinking a fixed-width type)
+* Replacing a wide type with a stricter one that rejects previously valid values (for example free-form string → enum/check domain the older code does not honor)
+* Adding a `NOT NULL` constraint on a column the older backend server may still insert or update as null (without a prior backfill that both versions already satisfy)
+* Tightening or adding constraints the older backend server can still violate (`UNIQUE`, `CHECK`, `FOREIGN KEY`, exclusion constraints)
+* Changing primary-key or identity strategy in a way that invalidates keys the older backend server still holds or generates
+* Removing or altering defaults, sequences, or generated-value behavior the older backend server still relies on for inserts
+* Dropping or replacing indexes, functions, triggers, or procedures when that changes runtime behavior or errors the older backend server still depends on
+
+Destructive or incompatible reshaping belongs to between-version housekeeping, not to a compatible migrate-job step inside a version.
+
+The migrate job can also run fine-tuned SQL scripts for one-time data migration that stays within that compatible window.
+
+Typical path::
+Add a new required column nullable so existing rows stay untouched.
+Run SQL that computes values from other columns or at least set a default value.
+Then alter the column to not nullable.
+
+The following backend-server update is written against that non-nullable column.
+That sequence is a quality criterion: The backend server can keep non-nullable columns even when the path needs complex one-time logic in the migrate job.
+
+Implementation guides:
+
+None
+
+Implementation skills:
+
+None

@@ -1,0 +1,43 @@
+= ADR 0011: Backend Exception Handling
+
+[cols="1,3"]
+|===
+|Status |accepted
+|Created at |2026-11-12
+|Updated at |2026-12-08
+|Decided by |Architect
+|===
+
+== Context and problem statement
+
+Callers of the backend domain API need predictable error responses when something fails, and operators need technical failures logged for debugging and traceability.
+The architecture choice is how that mapping is implemented on the backend server: rely on a shared, framework-backed central handler, or hand-code exception handling locally at each call site or controller.
+
+Gateway-facing exception handling (generated controllers and REST API clients) is a separate decision; see xref:{relrootdir}/09-architecture-decisions/0012-gateway-exception-handling.adoc[ADR 0012].
+
+== Considered options
+
+=== Central exception handling via Spring capabilities
+
+Use Spring's exception-handling capabilities as the single place on the backend server that maps domain-API exceptions to status, caller-facing message, and logging.
+REST and GraphQL adapters stay thin delegates into that Spring-backed central handling so both transports stay aligned without a hand-written mapping table per endpoint.
+
+=== Local hand-coded exception handling
+
+Rejected as the default: each backend controller, resolver, or call site would hand-code its own status, message, and logging rules.
+That duplicates work, drifts between REST and GraphQL, and scatters filtering of technical internals across the backend codebase.
+
+== Decision
+
+Prefer central exception handling based on Spring framework capabilities over local hand-coded exception handling for the backend domain API.
+
+=== Consequences
+
+* Exception-to-response mapping and logging live in one Spring-backed place on the backend rather than in hand-coded local handlers.
+* Backend REST and GraphQL stay consistent without reimplementing mapping rules at each endpoint.
+* New exception kinds are extended once in the central Spring handling and apply across backend adapters.
+* Local hand-coded handlers remain an exception path only when a use case truly cannot use the central Spring mechanism.
+
+=== Cross-cutting concepts
+
+* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-exception-handling.adoc[REST API Exception Handling]

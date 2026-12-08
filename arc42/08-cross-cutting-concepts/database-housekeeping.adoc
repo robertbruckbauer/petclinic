@@ -1,0 +1,16 @@
+== Database Housekeeping
+
+A transition from Liquibase version `v1` to `v2` is a planned between-version quality step for the changelog and the live schema on the database server.
+Destructive schema changes and remnant cleanup run as that between-version step; afterward, `v2` opens with a ground-truth create of the current tables (preconditions skip that create when the tables already exist).
+
+Over a version’s life, many small fragments (for example repeated `addColumn` changes) accumulate; the between-version step consolidates them into a single coherent create-table ground truth for `v2`.
+Columns that were deprecated long ago, already removed from the backend codebase, and left only as database remnants are dropped from the Liquibase model and removed from the database with a dedicated SQL script (optimized where worthwhile).
+Versioned Liquibase plus those between-version SQL scripts make schema housekeeping deliberate and feasible without carrying every historical fragment forever.
+
+Implementation guides:
+
+None
+
+Implementation skills:
+
+None

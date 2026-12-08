@@ -1,0 +1,20 @@
+== REST API Exception Handling
+
+Exceptions are mapped in one shared place per deployable to a status and caller-facing message, with technical detail logged for debugging and traceability.
+Call sites do not define their own exception-to-response rules; new mapping rules go into that central place so errors stay uniform and technical internals can be filtered from responses.
+
+Backend::
+Maps domain-API exceptions for the closed resource server.
+REST and GraphQL adapters delegate into the same Spring-backed handler so both transports stay aligned.
+
+Gateway::
+Maps partner-facing failures around OpenAPI-generated controllers.
+Catches failures from REST API clients delegate into a Spring-backed handler.
+
+Implementation guides:
+
+None
+
+Implementation skills:
+
+None

@@ -1,0 +1,41 @@
+= ADR 0014: Kubernetes Deployment Tool
+
+[cols="1,3"]
+|===
+|Status |accepted
+|Created at |2026-11-30
+|Updated at |2026-11-30
+|Decided by |Architect
+|===
+
+== Context and problem statement
+
+petclinic delivery artifacts ship as container images and run on a Kubernetes cluster (see chapter 2 constraints).
+xref:{relrootdir}/09-architecture-decisions/0001-multi-module-repository.adoc[ADR 0001] and xref:{relrootdir}/09-architecture-decisions/0002-module-build-management.adoc[ADR 0002] produce those images; something must still describe how each image is installed, configured per environment, and upgraded on the cluster.
+The choice locks charts or overlays, CI/CD packaging, and how Hosting and STP-aligned pipelines promote petclinic services.
+
+== Considered options
+
+=== Helm
+
+Package each delivery artifact (backend server, gateway servers, migrate job, and similar) as a Helm chart: values files carry environment differences; releases upgrade through the same chart lifecycle Hosting and STP Spring services already use.
+Helm is the organisation's preferred Kubernetes deployment tool and matches the STP Docker/Helm path petclinic already targets for cloud services.
+
+=== Kustomize
+
+Rejected as the default: base manifests plus overlays can describe the same workloads without a chart engine, but would diverge from the organisation's Helm preference and from STP/Hosting habits that assume charts, without a need Helm cannot meet for petclinic's containerized services.
+
+== Decision
+
+Use Helm as the Kubernetes deployment tool for petclinic delivery artifacts; do not adopt Kustomize as the default packaging model.
+
+=== Consequences
+
+* Skills and implementation guides that add or change deployable apps assume Helm charts and values, not Kustomize overlays, as the primary path.
+* CI/CD and Hosting promotion stay aligned with organisation and STP Helm conventions.
+* Switching to Kustomize later would rewrite deployment packaging for every delivery artifact and its pipelines.
+* Local environments run a local single-node Kubernetes cluster with k3s and deploy with the same Helm charts as other environments.
+
+=== Cross-cutting concepts
+
+None

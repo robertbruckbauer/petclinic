@@ -1,49 +1,95 @@
-:relrootdir: ../..
-
 == Applications
 
-=== app/backend
+=== backend
 
-Backend server that uses the backend libraries to expose APIs and access a database.
+Runnable backend server: the monolithic resource server that exposes the petclinic-internal domain API.
 
-https://spring.io/projects/spring-boot
+=== gateway
 
-http://hsqldb.org
+Runnable gateway server: anti-corruption inbound adapter that maps external contracts to the domain API and is the only intended outward caller of the backend server.
 
-=== app/migrate
+=== migrate
 
-Standalone tool that applies the backend database schema changes.
-
-https://docs.liquibase.com
-
-=== app/deploy
-
-Deployment definitions for the backend and its database.
+Runnable for explicit schema and data migrations.
 
 == Libraries
 
-=== lib/backend-api
+=== backend-api
 
-Data model for the backend server of the application.
+Shared domain types used by the backend server and gateway servers.
 
-https://projectlombok.org/
+=== backend-data
 
-https://github.com/FasterXML/jackson-docs
+Persistence and domain logic for the backend server.
 
-=== lib/backend-data
+=== jOOQ
 
-REST and GraphQL implementation for the backend server of the application.
+Type-safe SQL for plan-sensitive and reporting-style queries on the backend server.
 
-https://spring.io/projects/spring-framework
+↪ https://github.com/jOOQ/jOOQ[]
 
-https://spring.io/projects/spring-restdocs
+=== queryDSL
 
-https://spring.io/projects/spring-data-jpa
+Type-safe predicates for filtering and sorting on repositories.
 
-https://spring.io/projects/spring-data-rest
+↪ https://github.com/OpenFeign/querydsl[]
 
-https://spring.io/projects/spring-graphql
+=== spring-boot-starter-actuator
 
-https://github.com/querydsl/querydsl
+Health and operational endpoints for Kubernetes probes.
 
-https://docs.liquibase.com/
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-data-jpa
+
+JPA persistence and repositories.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-data-rest
+
+Domain-model CRUD REST API.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-graphql
+
+Cross-table GraphQL API.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-jdbc
+
+JDBC access for the migrate job and Liquibase runs.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-jooq
+
+Plan-sensitive SQL queries.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-oauth2-resource-server
+
+JWT resource-server model on the backend server.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-security
+
+Endpoint protection and edge security.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-validation
+
+Bean Validation on the domain model.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-web
+
+HTTP surface for backend server and gateway servers.
+
+↪ https://github.com/spring-projects/spring-boot[]

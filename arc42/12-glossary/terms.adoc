@@ -1,7 +1,53 @@
-:relrootdir: ../..
-
 == Terms
 
-Self-Contained System::
+ADR::
+Architecture Decision Record: a recorded choice with context, options, decision, and consequences.
 
-The architecture style of this repository — one backend owns its data and exposes it through REST/GraphQL to independently deployable browser clients.
+Backend server::
+One delivery artifact: the monolithic resource server that protects petclinic’s data — validation, constraints, and propagation logic.
+It exposes the petclinic-internal domain API; gateway servers are the only intended callers.
+
+Container image::
+A buildable unit petclinic ships as a container image for deployment on a Kubernetes cluster (e.g. backend server, gateway server).
+
+Cross-cutting concept::
+A shared design idea that evidences one or more ADRs without diving into implementation how-tos.
+
+Database server::
+The PostgreSQL system of record for durable domain data owned by the backend server.
+
+Delivery artifact::
+A deployable application produced from an app module (backend, gateway, migrate).
+
+Domain::
+The problem space for petclinic.
+
+Domain slice::
+A coherent subset of the domain that can evolve together without forcing unrelated changes.
+
+Gateway server::
+Anti-corruption inbound adapter that maps outward partner contracts onto the petclinic-internal domain API and reaches the backend server over mTLS.
+
+Implementation guide::
+Bird’s-eye-adjacent how-to documentation under `doc/` that shows how to apply a cross-cutting concept in code.
+
+Kubernetes cluster::
+Where petclinic delivery artifacts run.
+
+Product goal::
+An outcome petclinic must achieve for stakeholders.
+
+Quality goal::
+A system-wide quality property petclinic must sustain.
+
+Requirement::
+A normative expectation of behaviour or quality that the architecture must support.
+
+Scenario::
+A concrete runtime or acceptance story used to validate architecture and delivery.
+
+SCS::
+Self-contained System: an independently deployable unit that owns its data and exposes standardized interfaces to neighboring applications.
+
+Skill::
+An agent playbook that applies an implementation guide to the codebase.

@@ -1,0 +1,57 @@
+= ADR 0009: Domain Model as API
+
+[cols="1,3"]
+|===
+|Status |accepted
+|Created at |2026-11-12
+|Updated at |2026-12-08
+|Decided by |Architect
+|===
+
+== Context and problem statement
+
+The backend needs an internal API that stays aligned with the domain without a parallel layer of DTOs and hand-written mappers for default CRUD.
+At the same time, the domain model must remain rich rather than anemic: validation and behavior belong on the entity, not only in services that shuffle data bags.
+See https://martinfowler.com/bliki/AnemicDomainModel.html[Anemic Domain Model].
+Whatever other surfaces exist (GraphQL, complex query APIs, gateway mapping), they must not drift from that domain contract.
+
+== Considered options
+
+=== Domain model as the shared persistence and REST CRUD contract
+
+Domain entities are the single type for JPA persistence, Jackson JSON, and Spring Data REST CRUD.
+Editing an entity updates the default REST CRUD surface; there is no separate mapping layer for that API.
+
+Construction is package-private: instances are built via Jackson or loaded by JPA.
+Controlled mutation and `verify()` keep invalid state out of persistence.
+Relations are often write-only in JSON to avoid lazy loading and circular fetch issues.
+`equals` / `hashCode` use identity; `isEqual` compares business fields.
+
+=== Anemic entities with services, DTOs, and hand-written controllers
+
+Rejected because it duplicates mapping work, lets the API drift from the domain, and pushes behavior off the entities.
+
+=== Public mutable setters everywhere, with business equality folded into equals / hashCode
+
+Rejected because unrestricted mutation and identity conflated with semantic equality make reasoning and collection use harder.
+
+== Decision
+
+Use the domain model as the API contract for default REST CRUD (JsonJpa entities as the shared JPA, JSON, and Spring Data REST type), with package-private construction, deliberate JSON visibility, identity-based `equals` / `hashCode`, and `isEqual` for business equality.
+
+=== Consequences
+
+* Every change to the domain model changes the REST-based CRUD operations that expose it.
+* GraphQL, the complex Query API, and gateway delegation must always follow those domain-model changes so internal and outward adaptation stay consistent with the same contract.
+* External systems do not consume this API directly; they talk to gateway servers (ADR 0007).
+* Entity fields and relations are the REST contract, so JSON visibility must be chosen deliberately.
+* Each entity must implement `isEqual`, withers, and `verify` consistently.
+
+=== Cross-cutting concepts
+
+* xref:{relrootdir}/08-cross-cutting-concepts/domain-model-as-api.adoc[Domain Model as API]
+* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-pagination.adoc[REST API Pagination]
+* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-filtering.adoc[REST API Filtering]
+* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-sorting.adoc[REST API Sorting]
+* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-concurrency.adoc[REST API Concurrency]
+* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-exception-handling.adoc[REST API Exception Handling]

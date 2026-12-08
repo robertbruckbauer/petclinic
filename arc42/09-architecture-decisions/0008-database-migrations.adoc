@@ -1,0 +1,41 @@
+= ADR 0008: Database Migrations
+
+[cols="1,3"]
+|===
+|Status |accepted
+|Created at |2026-11-11
+|Updated at |2026-12-08
+|Decided by |Architect
+|===
+
+== Context and problem statement
+
+The backend server's schema on the database server must evolve under version control with a repeatable migration tool.
+petclinic needs one standard for how those migrations are authored, applied, and verified across local, CI, and deployed environments.
+The organisation already has Liquibase practice and expects a single chosen tool rather than a mix of migration frameworks.
+
+== Considered options
+
+=== Liquibase
+
+Use Liquibase as the schema migration tool for the backend server's database server.
+Fits existing organisational skill, delivery habits, and the Spring-oriented stack petclinic uses; changelogs and tooling are already assumed in the template project path.
+
+=== Flyway
+
+Rejected as petclinic's migration tool: a capable alternative, but it would split organisational practice and force a second migration model beside the Liquibase know-how already in place, without a need Liquibase cannot meet for petclinic's schema evolution.
+
+== Decision
+
+Use Liquibase as the chosen database-migration tool for petclinic.
+
+=== Consequences
+
+* Schema changes are authored and applied as Liquibase changelogs.
+* Switching to Flyway later would be a repository-wide and organisational migration of practice.
+* How migrations and between-version housekeeping are structured is evidenced by the Database Migrations and Database Housekeeping concepts, not a second tool choice.
+
+=== Cross-cutting concepts
+
+* xref:{relrootdir}/08-cross-cutting-concepts/database-migrations.adoc[Database Migrations]
+* xref:{relrootdir}/08-cross-cutting-concepts/database-housekeeping.adoc[Database Housekeeping]

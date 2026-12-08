@@ -1,48 +1,67 @@
-:relrootdir: ../..
-
 == Business context
 
-[plantuml, target=business-context, format=svg]
+=== Systems
+
+customer::
+Customer care channels
+
+petclinic::
+Veterinary clinic register
+
+reporting::
+Management reports
+
+=== System Context - petclinic
+
+[plantuml, petclinic-system-context, svg]
 ----
 @startuml
-left to right direction
+!include <C4/C4_Context>
 
-actor "Clinic staff" as staff
+System_Ext(customer, "customer", "Customer care channels")
+System(hub, "petclinic", "Veterinary clinic register")
+System_Ext(reporting, "reporting", "Management reports")
 
-rectangle "Pet Clinic" {
-  usecase "Manage Owners" as UC1
-  usecase "Manage Pets" as UC2
-  usecase "Manage Vets" as UC3
-  usecase "Manage Skills" as UC31
-  usecase "Manage Species" as UC32
-  usecase "Manage Visits" as UC4
-}
-
-staff --> UC1
-UC1 --> UC2
-staff --> UC3
-UC3 --> UC31
-UC3 --> UC32
-staff --> UC4
-@enduml
+Rel(customer, hub, "Managing care data")
+Rel(hub, reporting, "Reporting extracts")
 ----
 
 == Technical context
 
-[plantuml, target=technical-context, format=svg]
+=== Components
+
+Gateway server::
+Anti-corruption inbound adapter for neighboring digital services.
+Maps outward contracts onto the petclinic-internal domain API.
+
+Backend server::
+Monolithic resource server that owns the petclinic-internal domain API.
+Only petclinic gateway servers are intended callers.
+
+Database server::
+Persistence for the backend server’s durable domain data.
+System of record inside the petclinic boundary.
+
+=== Component View - petclinic
+
+[plantuml, petclinic-technical-context, svg]
 ----
 @startuml
-!include <C4/C4_Context.puml>
+!include <C4/C4_Component>
 
 LAYOUT_LEFT_RIGHT()
 
-System_Ext(client, "API consumer", "External browser clients or other HTTP clients")
-System(server, "Backend server", "Spring Boot, Spring Data, Spring GraphQL")
-SystemDb(db, "Database", "HyperSQL or PostgreSQL")
+System_Ext(customer, "customer", "Customer care channels")
+System_Ext(reporting, "reporting", "Management reports")
 
-Rel(client, server, "REST / GraphQL", "HTTP")
-Rel(server, db, "reads/writes", "JDBC")
+System_Boundary(petclinic, "petclinic") {
+    Component(gateway, "Gateway", "anti-corruption inbound adapter")
+    Component(backend, "Backend", "Resource server")
+    ComponentDb(db, "Database", "persistence")
+}
 
-SHOW_LEGEND()
-@enduml
+Rel(customer, gateway, "REST")
+Rel(reporting, gateway, "REST")
+Rel(gateway, backend, "REST, GraphQL")
+Rel(backend, db, "JDBC")
 ----

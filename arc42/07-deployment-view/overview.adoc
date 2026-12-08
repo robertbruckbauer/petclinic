@@ -1,12 +1,13 @@
-:relrootdir: ../..
-
 == Applications
 
-=== app/backend
+=== backend
 
-Long-lived process exposing the HTTP API and connecting to the configured database (HyperSQL locally, PostgreSQL in production-shaped setups).
+Run as a resource server handling all persistence operation of the systems.
 
-=== app/migrate
+=== gateway
 
-One-shot job for updating the database schema.
-The PostgreSQL Compose deployment starts it before the backend.
+Run as an anti-corruption inbound adapter separately from the resource server so outward contracts and auth can be patched without a backend release.
+
+=== migrate
+
+Run as an operational job or tool when moving between database structure generations.

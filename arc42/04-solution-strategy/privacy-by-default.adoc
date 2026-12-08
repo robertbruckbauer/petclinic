@@ -1,0 +1,9 @@
+== Privacy by default
+
+Privacy and data protection are inherent in petclinic’s default behaviour.
+Sensitive and personal data must not leak through implicit permissions, weak isolation, or missing security configuration.
+
+Tenant isolation keeps every read and write scoped to the calling tenant’s boundary.
+Shared infrastructure must not become a shared data plane: queries, caches, jobs, and APIs use the authenticated tenant so one tenant cannot observe or change another’s data by accident or by probing.
+
+Endpoints are protected by default, with little and well documented exceptions, e.g. health checks for observability.

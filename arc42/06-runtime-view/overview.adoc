@@ -1,12 +1,13 @@
-:relrootdir: ../..
-
 == Applications
 
-=== app/backend
+=== backend
 
-Serves REST and GraphQL requests using the backend libraries and database.
-REST supports reads and writes; GraphQL supports reads.
+Serves the petclinic-internal domain API and persists domain data for callers that are already inside the trust boundary (gateways).
 
-=== app/migrate
+=== gateway
 
-Attempts to apply pending database schema changes, then exits.
+Anti-corruption inbound adapter: accepts external or customer traffic, maps it onto the domain API, and calls the resource server over mTLS.
+
+=== migrate
+
+Applies planned between-version schema and data changes outside the regular incremental migration path of a running resource server.
