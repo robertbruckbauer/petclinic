@@ -129,7 +129,7 @@ Visit the [Arc42 online documentation](https://docs.arc42.org/section-4/) for mo
 
 Each strategy is its own slug-named `.adoc` with an level 2 section and a short bird's-eye description without implementation details.
 
-For `enterprise-application-patterns.adoc`, keep the PlantUML mind map and the description list in sync. Use the mind map alone to show grouping under ISO/IEC 25010 product quality characteristics. The mind map root is `petclinic`; under it there are exactly two levels (characteristic → pattern). The description list is flat, alphabetical by pattern name. Every bullet in a pattern description MUST be an exact level-3 section title from level-2 `Applications` or `Libraries` in `arc42/05-building-block-view/overview.adoc`.
+For `enterprise-application-patterns.adoc`, keep the PlantUML mind map and the description list in sync. Use the mind map alone to show grouping under ISO/IEC 25010 product quality characteristics. The mind map root is the project name; under it there are exactly two levels (characteristic → pattern). The description list is flat, alphabetical by pattern name. Every bullet in a pattern description MUST be an exact level-3 section title from level-2 `Applications` or `Libraries` in `arc42/05-building-block-view/overview.adoc`.
 
 Accepted sources of truth for pattern links:
 - https://learn.microsoft.com/en-us/azure/architecture/patterns/
