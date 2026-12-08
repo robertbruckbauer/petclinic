@@ -15,13 +15,13 @@ GitHub Pages serves the `pages/` directory (`publish_dir: pages`). Rendered docs
 | Attribute | IDE (`.asciidoctorconfig`) | `./gradlew pages` |
 |---|---|---|
 | `projectdir` | repository root (`{asciidoctorconfigdir}`) | absolute repository root (includes of `lib/...`, etc.) |
+| `projectname` | `petclinic` (product identity for arc42 prose) | same hard attribute |
 | `relfilesuffix` | `.adoc` (open peer AsciiDoc in preview) | default `.html` (`outfilesuffix`) |
 | `relfileprefix` | empty | empty (`pages/html/` mirrors source relatives) |
 
-Do **not** redefine `:projectdir:` in individual AsciiDoc files.
-Do **not** redefine `:relfileprefix:` in individual AsciiDoc files.
-Do **not** redefine `:relfilesuffix:` in individual AsciiDoc files.
+Do **not** redefine `:projectdir:`, `:projectname:`, `:relfileprefix:`, or `:relfilesuffix:` in individual asciidoc files.
 Do **not** use absolute path in xrefs.
+In `arc42/`, refer to the project as `{projectname}`; sentence-initial wording is `The project {projectname} …`.
 
 ## Hyperlinked hops
 

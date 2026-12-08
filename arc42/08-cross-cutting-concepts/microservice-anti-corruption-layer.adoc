@@ -1,10 +1,13 @@
 == Microservice Anti-Corruption Layer
 
-Petclinic’s edge is many lightweight anti-corruption deployables so foreign contracts stay out of the closed backend server and each adapter stays independently patchable.
+The {projectname}'s edge is many lightweight anti-corruption deployables so foreign contracts stay out of the closed backend server and each adapter stays independently patchable.
 
 Inbound::
 Gateway servers are anti-corruption inbound adapters for one partner, protocol, or use-case cut.
 They map partner contracts onto the domain API, reach the backend server over mTLS, keep foreign protocols and auth out of the domain API, and scale horizontally under partner peaks.
+
+Outbound::
+None
 
 Implementation guides:
 

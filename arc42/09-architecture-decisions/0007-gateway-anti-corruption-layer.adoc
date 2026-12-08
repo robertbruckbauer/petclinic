@@ -11,7 +11,7 @@
 == Context and problem statement
 
 ADR 0009 exposes the domain model as the application server's JSON API.
-That full surface is appropriate inside the petclinic ecosystem, but it is not a feasible contract for customer and other external systems: their APIs diverge, may use protocols such as SOAP, and must not couple to our domain shape.
+That full surface is appropriate inside the {projectname} ecosystem, but it is not a feasible contract for customer and other external systems: their APIs diverge, may use protocols such as SOAP, and must not couple to our domain shape.
 
 Something must sit between those systems and the application server so external contracts can change without polluting the domain API, and so systems outside our control never call the backend directly.
 
@@ -32,11 +32,11 @@ Where an external system requires diverging communication protocols (REST, SOAP,
 Prefer a microservice-style split at the gateway layer: thin, fast-starting, independently scalable adapters rather than one heavyweight outward process that mixes every protocol and auth scheme.
 
 Trust boundary::
-Customer and other systems outside the petclinic ecosystem may talk only to gateways.
+Customer and other systems outside the {projectname} ecosystem may talk only to gateways.
 They must not call the application server.
 Gateways call the application server over mTLS.
-Only petclinic-controlled gateways are allowed that path.
-mTLS (private certificates under petclinic key management) is preferred over exposing the backend on ordinary HTTPS with bearer tokens alone, because the attack surface shrinks to known gateway identities.
+Only gateway servers are allowed that path.
+mTLS (private certificates under {projectname} key management) is preferred over exposing the backend on ordinary HTTPS with bearer tokens alone, because the attack surface shrinks to known gateway identities.
 
 Independent change::
 Gateways must be deployable and patchable without redeploying the application server, so an outward security-protocol or contract change does not force a backend release.
@@ -69,13 +69,13 @@ Rejected because it would change the backend for each external protocol (for exa
 
 == Decision
 
-Proposed direction: put external systems behind separately deployed gateway anti-corruption inbound adapters; only petclinic gateways reach the resource server via mTLS.
+Proposed direction: put external systems behind separately deployed gateway anti-corruption inbound adapters; only {projectname} gateways reach the resource server via mTLS.
 Gateway cardinality remains an open operational variable; customer-facing authorization and JWT propagation to the backend server are a separate decision.
 Accept when gateway implementation starts (see the Gateway server implementation debt).
 
 === Consequences
 
-* The domain model API stays clean and petclinic-internal; external divergence stops at the gateway.
+* The domain model API stays clean and internal; external divergence stops at the gateway.
 * Diverging protocols (including SOAP and messaging) can be supported without changing the application server's API.
 * OpenAPI-first contracts keep gateways thin and mostly generated rather than hand-mapped.
 * mTLS between gateway and backend limits who can reach the resource server; network and identity setup must enforce that.

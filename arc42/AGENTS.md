@@ -52,6 +52,7 @@ Record **debts** only in the debt register. Root cause of a debt is a **gap** (e
 
 ### All chapters
 
+- Use variable `{projectname}` for the project identity; do not redefine `:projectname:` in the file.
 - No implementation-level detail in arc42 chapters
 - No links to `obsidian/` from arc42 chapters
 - No links to `openspec/` from arc42 chapters

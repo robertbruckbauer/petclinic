@@ -10,7 +10,7 @@
 
 == Context and problem statement
 
-xref:0001-multi-module-repository.adoc[ADR 0001] places petclinic's delivery artifacts and shared libraries in one multi-module repository.
+xref:0001-multi-module-repository.adoc[ADR 0001] places delivery artifacts and shared libraries in one multi-module repository.
 That layout still needs a single build-management tool that declares module boundaries, resolves dependencies between app and lib modules, and produces the artifacts that become container images.
 The choice locks how teams and agents compile, test, and package every module in that repository.
 
@@ -31,7 +31,7 @@ Rejected because it would fragment dependency versions and CI across modules tha
 
 == Decision
 
-Use Gradle for module build management of the multi-module repository: one Gradle multi-project build packages the modules that become petclinic's delivery artifacts and shared libraries.
+Use Gradle for module build management of the multi-module repository: one Gradle multi-project build packages the modules that become delivery artifacts and shared libraries.
 
 === Consequences
 

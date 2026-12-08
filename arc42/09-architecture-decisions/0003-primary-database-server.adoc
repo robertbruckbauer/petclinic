@@ -10,7 +10,7 @@
 
 == Context and problem statement
 
-petclinic's backend server persists durable domain data under the PostgreSQL database constraint on system integration and production stages.
+The project {projectname}'s backend server persists durable domain data under the PostgreSQL database constraint on system integration and production stages.
 The open question is how that PostgreSQL footprint is shaped for the whole domain: one primary for all domain data, the same with a read-only replica for read scale-out, or separate PostgreSQL instances per domain slice.
 
 In-memory HyperSQL database for development (and typical automated tests) is a separate, accepted practice and is not what this ADR selects for system integration or production.
@@ -19,7 +19,7 @@ In-memory HyperSQL database for development (and typical automated tests) is a s
 
 === PostgreSQL for the whole domain
 
-One PostgreSQL primary holds the full petclinic domain as the system of record for the backend server on system integration and production stages.
+One PostgreSQL primary holds the full {projectname} domain as the system of record for the backend server on system integration and production stages.
 Schema evolution, migrations, and complex-query APIs target that single database.
 
 === PostgreSQL for the whole domain with read-only replica

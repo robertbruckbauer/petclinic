@@ -15,13 +15,13 @@ Confirmed by xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.a
 
 === Closed Resource Server
 
-The backend server has no outward customer surface: only petclinic-controlled gateway servers may reach it (mTLS), so untrusted networks never talk to the domain API directly.
+The backend server has no outward customer surface: only gateway servers may reach it (mTLS), so untrusted networks never talk to the domain API directly.
 
 Confirmed by xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007].
 
 === Anti-Corruption Layer
 
-External and customer systems talk only to separately deployed anti-corruption adapters that map their contracts onto petclinic’s internal model.
+External and customer systems talk only to separately deployed anti-corruption adapters that map their contracts onto the internal model.
 Gateway servers are anti-corruption inbound adapters that map partner APIs onto the domain API.
 Those adapters stay independently patchable (contract or protocol changes without redeploying the backend server) and scalable apart from the backend server.
 

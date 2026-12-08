@@ -2,12 +2,12 @@
 
 The mind map groups used patterns by https://iso25000.com/index.php/en/iso-25000-standards/iso-25010[ISO/IEC 25010] product quality characteristics (two levels: characteristic, then pattern).
 Only characteristics that have used patterns appear.
-The description list is alphabetical and states how petclinic uses each pattern; keyword bullets name the realizing building blocks.
+The description list is alphabetical and states where each pattern is used; keyword bullets name the realizing building blocks.
 
 [plantuml, enterprise-application-patterns-mindmap, svg]
 ----
 @startmindmap
-* petclinic
+* System
 ** Functional suitability
 *** [[https://martinfowler.com/eaaCatalog/domainModel.html Domain Model]]
 *** [[https://martinfowler.com/bliki/DDD_Aggregate.html Aggregate]]
@@ -104,7 +104,7 @@ Spring’s IoC container wires backend server, gateway server, and migrate colla
 * `migrate`
 
 https://martinfowler.com/eaaCatalog/domainModel.html[Domain Model]::
-Rich domain entities are the petclinic-internal API contract (Spring Data REST and Spring GraphQL bind to that model).
+Rich domain entities are the internal API contract (Spring Data REST and Spring GraphQL bind to that model).
 +
 * `backend-api`
 * `backend-data`
@@ -149,7 +149,7 @@ Partner identity providers authenticate at the edge; the backend resource server
 * `spring-boot-starter-oauth2-resource-server`
 
 https://learn.microsoft.com/en-us/azure/architecture/patterns/gatekeeper[Gatekeeper]::
-Only petclinic gateway servers reach the private backend resource server (mTLS); Spring Security protects the domain API endpoints behind that boundary.
+Only {projectname} gateway servers reach the private backend resource server (mTLS); Spring Security protects the domain API endpoints behind that boundary.
 +
 * `gateway`
 * `backend`

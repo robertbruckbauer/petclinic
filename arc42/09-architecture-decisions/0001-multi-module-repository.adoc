@@ -12,7 +12,7 @@
 
 Backend server and gateway servers share domain types and API contracts but must ship as separate delivery artifacts.
 If those concerns live in disconnected codebases or a single fat module, dependency edges become either duplicated and unsafe or too coarse to evolve gateways independently of the backend.
-petclinic needs one repository with a multi-module layout that makes shared dependencies efficient and safe while still producing multiple container images (for example gateway, backend, migrate-job).
+The project {projectname} needs one repository with a multi-module layout that makes shared dependencies efficient and safe while still producing multiple container images (for example gateway, backend, migrate-job).
 
 == Considered options
 
@@ -25,11 +25,11 @@ Module boundaries encode allowed dependencies so gateways stay thin and the back
 
 === Separate repositories per delivery artifact
 
-Rejected as the default for the playground and early petclinic path: shared domain contracts would duplicate or require published intermediate artifacts too early, slowing safe co-evolution of backend and gateways.
+Rejected as the default: shared domain contracts would duplicate or require published intermediate artifacts too early, slowing safe co-evolution of backend and gateways.
 
 === Single module producing one uber-artifact
 
-Rejected because it cannot produce independently patchable gateway images and a closed backend image with clear classpath boundaries.
+Rejected as the default: it cannot produce independently patchable gateway images and a closed backend image with clear classpath boundaries.
 
 == Decision
 

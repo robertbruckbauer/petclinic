@@ -11,7 +11,7 @@
 == Context and problem statement
 
 The backend server's schema on the database server must evolve under version control with a repeatable migration tool.
-petclinic needs one standard for how those migrations are authored, applied, and verified across local, CI, and deployed environments.
+The project {projectname} needs one standard for how those migrations are authored, applied, and verified across local, CI, and deployed environments.
 The organisation already has Liquibase practice and expects a single chosen tool rather than a mix of migration frameworks.
 
 == Considered options
@@ -19,15 +19,15 @@ The organisation already has Liquibase practice and expects a single chosen tool
 === Liquibase
 
 Use Liquibase as the schema migration tool for the backend server's database server.
-Fits existing organisational skill, delivery habits, and the Spring-oriented stack petclinic uses; changelogs and tooling are already assumed in the template project path.
+Fits existing organisational skill, delivery habits, and the Spring-oriented stack {projectname} uses; changelogs and tooling are already assumed in the template project path.
 
 === Flyway
 
-Rejected as petclinic's migration tool: a capable alternative, but it would split organisational practice and force a second migration model beside the Liquibase know-how already in place, without a need Liquibase cannot meet for petclinic's schema evolution.
+Rejected as schema migration tool: a capable alternative, but it would split organisational practice and force a second migration model beside the Liquibase know-how already in place, without a need Liquibase cannot meet for schema evolution.
 
 == Decision
 
-Use Liquibase as the chosen database-migration tool for petclinic.
+Use Liquibase as the chosen database-migration tool for {projectname}.
 
 === Consequences
 

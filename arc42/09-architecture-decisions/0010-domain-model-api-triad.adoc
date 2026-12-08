@@ -26,7 +26,7 @@ The backend server's domain API uses three complementary surfaces on the same do
 * GraphQL cross-table API via Spring GraphQL — selective nested reads and mutations that span related aggregates in one intentional use case and transactional unit of work.
 * REST-based complex queries implemented with jOOQ, QueryDSL, or native SQL — plan-sensitive or reporting-style reads that must not rely on catch-all ORM graphs.
 
-All three are the petclinic-internal domain API.
+All three are the internal domain API.
 External and customer systems reach them only through gateway servers (ADR 0007).
 Adding a GraphQL mutation or a complex-query endpoint does not replace default REST CRUD for the same entities.
 

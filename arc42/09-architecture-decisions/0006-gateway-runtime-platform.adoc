@@ -12,7 +12,7 @@
 
 xref:0007-gateway-anti-corruption-layer.adoc[ADR 0007] places external systems behind separately deployed gateway servers.
 Those gateways still need a runtime platform: the application framework that hosts OpenAPI-generated surfaces, thin delegation to the backend server, and partner-facing protocol adapters.
-Gateways are independent deployables from the backend, so their runtime can diverge in principle; petclinic must still record an explicit choice.
+Gateways are independent deployables from the backend, so their runtime can diverge in principle; {projectname} must still record an explicit choice.
 
 == Considered options
 
@@ -24,7 +24,7 @@ Spring Boot keeps gateways in the same JVM ecosystem as the backend server (xref
 === Quarkus
 
 Rejected as the default for gateway servers.
-Quarkus could favor smaller images or faster startup for edge adapters, but it would split the petclinic JVM stack, skills, and shared delivery habits across two frameworks without a proven need that outweighs keeping gateways on Spring Boot.
+Quarkus could favor smaller images or faster startup for edge adapters, but it would split the {projectname} JVM stack, skills, and shared delivery habits across two frameworks without a proven need that outweighs keeping gateways on Spring Boot.
 
 == Decision
 

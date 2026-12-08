@@ -11,7 +11,7 @@
 == Context and problem statement
 
 xref:0007-gateway-anti-corruption-layer.adoc[ADR 0007] places external systems behind gateway servers and keeps the backend server as an internal resource server.
-That decision does not say how many backend resource servers exist or whether petclinic-internal domain slices each get their own backend deployable.
+That decision does not say how many backend resource servers exist or whether internal domain slices each get their own backend deployable.
 
 One line of thinking cuts the product into domain slices and runs at least one backend server (and several gateway servers) per domain slice.
 Another keeps a single cohesive backend resource server and applies finer decomposition at the gateway-server layer instead.
@@ -20,9 +20,9 @@ Splitting that backend server by domain slice trades those gains for independent
 
 == Considered options
 
-=== One monolithic petclinic-internal backend resource server
+=== One monolithic internal backend resource server
 
-Run one monolithic backend server as the petclinic-internal resource server for the product, rather than one backend microservice per domain slice.
+Run one monolithic backend server as the internal resource server for the product, rather than one backend microservice per domain slice.
 
 Domain boundaries may still exist in the model and in modules, but they are not the default unit of backend-server deployment.
 Microservice-style decomposition for outward concerns stays with gateway servers; see xref:0007-gateway-anti-corruption-layer.adoc[ADR 0007].
@@ -38,7 +38,7 @@ Revisit if a domain slice needs independent scale, release, or failure isolation
 
 == Decision
 
-Keep one petclinic-internal backend resource server; do not split backends by domain slice by default.
+Keep one internal backend resource server; do not split backends by domain slice by default.
 The cut is a monolithic backend resource server (see Cross-cutting concepts).
 
 === Consequences

@@ -12,7 +12,7 @@
 
 Gateway servers (xref:0007-gateway-anti-corruption-layer.adoc[ADR 0007]) expose partner-facing APIs through OpenAPI-generated controllers and call the backend domain API through generated REST API clients.
 Failures arise on both sides: validation and protocol errors in the generated controller path, and HTTP or application errors from the REST client toward the backend.
-Partners need a stable outward error contract; operators need logs that distinguish partner-facing failures from backend-client failures without leaking petclinic internals.
+Partners need a stable outward error contract; operators need logs that distinguish partner-facing failures from backend-client failures without leaking {projectname} internals.
 
 Backend domain-API exception handling is a separate decision; see xref:0011-backend-exception-handling.adoc[ADR 0011].
 

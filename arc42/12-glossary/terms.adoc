@@ -4,11 +4,11 @@ ADR::
 Architecture Decision Record: a recorded choice with context, options, decision, and consequences.
 
 Backend server::
-One delivery artifact: the monolithic resource server that protects petclinic’s data — validation, constraints, and propagation logic.
-It exposes the petclinic-internal domain API; gateway servers are the only intended callers.
+One delivery artifact: the monolithic resource server that protects data — validation, constraints, and propagation logic.
+It exposes the internal domain API; gateway servers are the only intended callers.
 
 Container image::
-A buildable unit petclinic ships as a container image for deployment on a Kubernetes cluster (e.g. backend server, gateway server).
+A buildable unit ships as a container image for deployment on a Kubernetes cluster.
 
 Cross-cutting concept::
 A shared design idea that evidences one or more ADRs without diving into implementation how-tos.
@@ -20,25 +20,25 @@ Delivery artifact::
 A deployable application produced from an app module (backend, gateway, migrate).
 
 Domain::
-The problem space for petclinic.
+The problem space for the system.
 
 Domain slice::
 A coherent subset of the domain that can evolve together without forcing unrelated changes.
 
 Gateway server::
-Anti-corruption inbound adapter that maps outward partner contracts onto the petclinic-internal domain API and reaches the backend server over mTLS.
+Anti-corruption inbound adapter that maps outward partner contracts onto the internal domain API and reaches the backend server over secure connections.
 
 Implementation guide::
-Bird’s-eye-adjacent how-to documentation under `doc/` that shows how to apply a cross-cutting concept in code.
+Bird’s-eye-adjacent how-to documentation that shows how to apply a cross-cutting concept in code.
 
 Kubernetes cluster::
-Where petclinic delivery artifacts run.
+A Kubernetes cluster is a group of computers that work together as a single, unified system to run applications.
 
 Product goal::
-An outcome petclinic must achieve for stakeholders.
+An outcome must achieve for stakeholders.
 
 Quality goal::
-A system-wide quality property petclinic must sustain.
+A system-wide quality property must sustain.
 
 Requirement::
 A normative expectation of behaviour or quality that the architecture must support.

@@ -14,7 +14,7 @@ xref:0003-primary-database-server.adoc[ADR 0003] places durable domain data on a
 xref:0009-domain-model-as-api.adoc[ADR 0009] makes domain entities the shared contract for persistence and the default REST surface.
 Something must map those objects to relational tables under the Spring Boot backend runtime (xref:0004-backend-runtime-platform.adoc[ADR 0004]).
 
-petclinic needs one object-relational mapping choice: a JPA provider that fits Spring Data JPA, or an explicit decision to map without an ORM.
+The project {projectname} needs one object-relational mapping choice: a JPA provider that fits Spring Data JPA, or an explicit decision to map without an ORM.
 The choice locks skills, implementation guides, caching and lazy-load behaviour, and dialect/planner habits for the backend server.
 
 == Considered options
@@ -22,11 +22,11 @@ The choice locks skills, implementation guides, caching and lazy-load behaviour,
 === Hibernate
 
 Use Hibernate as the JPA object-relational mapper behind Spring Data JPA on the backend server.
-It is the default provider in the Spring Boot stack petclinic already targets, matches organisational Spring practice, and supports the domain-model-as-API path (identity map, lazy load, embedded values, optimistic locking) without a second persistence model.
+It is the default provider in the Spring Boot stack {projectname} already targets, matches organisational Spring practice, and supports the domain-model-as-API path (identity map, lazy load, embedded values, optimistic locking) without a second persistence model.
 
 === EclipseLink
 
-Rejected as petclinic's ORM: a capable JPA provider, but it would diverge from the Spring Boot default and from the Hibernate-centric habits already assumed for the template project, without a need Hibernate cannot meet for petclinic's domain mapping.
+Rejected as the default: a capable JPA provider, but it would diverge from the Spring Boot default and from the Hibernate-centric habits already assumed for the template project, without a need Hibernate cannot meet for domain mapping.
 
 === No ORM mapper
 

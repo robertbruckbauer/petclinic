@@ -5,13 +5,13 @@
 customer::
 Customer care channels
 
-petclinic::
+{projectname}::
 Veterinary clinic register
 
 reporting::
 Management reports
 
-=== System Context - petclinic
+=== System Context
 
 [plantuml, petclinic-system-context, svg]
 ----
@@ -32,17 +32,17 @@ Rel(hub, reporting, "Reporting extracts")
 
 Gateway server::
 Anti-corruption inbound adapter for neighboring digital services.
-Maps outward contracts onto the petclinic-internal domain API.
+Maps outward contracts onto the internal domain API.
 
 Backend server::
-Monolithic resource server that owns the petclinic-internal domain API.
-Only petclinic gateway servers are intended callers.
+Monolithic resource server that owns the internal domain API.
+Only gateway servers are intended callers.
 
 Database server::
 Persistence for the backend server’s durable domain data.
-System of record inside the petclinic boundary.
+System of record inside the {projectname} boundary.
 
-=== Component View - petclinic
+=== Component View
 
 [plantuml, petclinic-technical-context, svg]
 ----
