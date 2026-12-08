@@ -1,6 +1,6 @@
 ---
 name: arc42-risk-maintainer
-description: 'Add or update a row in the risk register of arc42 chapter 11; use for prompts like "Record a risk about ..." or "Update the mitigation for risk ...".'
+description: Add or update a row in the risk register of arc42 chapter 11; use for prompts like "Record a risk about ..." or "Update the mitigation for risk ...".
 ---
 
 ## Task preconditions

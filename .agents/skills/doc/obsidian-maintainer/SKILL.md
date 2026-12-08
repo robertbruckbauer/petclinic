@@ -1,6 +1,6 @@
 ---
 name: obsidian-maintainer
-description: 'Create or update an Obsidian knowledge note, verifying its claims against the current code first; use for prompts like "Add a knowledge note about ..." or "Update the note explaining ...".'
+description: Create or update an Obsidian knowledge note, verifying its claims against the current code first; use for prompts like "Add a knowledge note about ..." or "Update the note explaining ...".
 ---
 
 ## Task preconditions

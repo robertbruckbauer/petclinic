@@ -55,7 +55,7 @@ At the end of each request you MUST:
 
 For skill files (.agents/skills/**/SKILL.md):
 - [ ] Has markdown front matter
-- [ ] Has non-empty `description` field wrapped in single quotes
+- [ ] Has non-empty `description` field without quotes
 - [ ] Has `name` field matching the skill directory name
 - [ ] Skill directory name is lower case with hyphens
 

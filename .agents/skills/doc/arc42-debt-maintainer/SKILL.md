@@ -1,6 +1,6 @@
 ---
 name: arc42-debt-maintainer
-description: 'Add or update a row in the debt register of arc42 chapter 11; use for prompts like "Record a debt about ...".'
+description: Add or update a row in the debt register of arc42 chapter 11; use for prompts like "Record a debt about ...".
 ---
 
 ## Task preconditions

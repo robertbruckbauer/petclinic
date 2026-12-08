@@ -1,6 +1,6 @@
 ---
 name: change-impact-analyzer
-description: 'Determine which of arc42, OpenSpec, Obsidian, ADRs, and risks are affected by a change and produce a focused update checklist; use for prompts like "What documentation does this change affect?" or "Check documentation impact of ...".'
+description: Determine which of arc42, OpenSpec, Obsidian, ADRs, and risks are affected by a change and produce a focused update checklist; use for prompts like "What documentation does this change affect?" or "Check documentation impact of ...".
 ---
 
 ## Task steps

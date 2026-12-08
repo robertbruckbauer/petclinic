@@ -1,6 +1,6 @@
 ---
 name: bump-java-version
-description: 'Bump the Java runtime version, and validate the build workflow.'
+description: Bump the Java runtime version, and validate the build workflow.
 ---
 
 ## Task preconditions

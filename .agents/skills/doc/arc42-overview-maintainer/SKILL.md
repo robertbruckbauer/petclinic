@@ -1,6 +1,6 @@
 ---
 name: arc42-overview-maintainer
-description: 'Update an arc42 chapter, keeping it at bird''s-eye level; use for prompts like "Update arc42 chapter ... for ..." or "Reflect this architectural change in arc42" or "Add a architectural decision about ..." or "Add a architectural risk about ..." or "Add a architectural debt about ...".'
+description: Update an arc42 chapter, keeping it at bird's-eye level; use for prompts like "Update arc42 chapter ... for ..." or "Reflect this architectural change in arc42" or "Add a architectural decision about ..." or "Add a architectural risk about ..." or "Add a architectural debt about ...".
 ---
 
 ## Task preconditions

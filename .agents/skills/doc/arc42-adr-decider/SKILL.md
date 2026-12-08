@@ -1,6 +1,6 @@
 ---
 name: arc42-adr-decider
-description: 'Change the status and Decided by metadata of an architecture decision record; use for prompts like "Accept ADR ..." or "Mark ADR ... as superseded".'
+description: Change the status and Decided by metadata of an architecture decision record; use for prompts like "Accept ADR ..." or "Mark ADR ... as superseded".
 ---
 
 ## Task preconditions

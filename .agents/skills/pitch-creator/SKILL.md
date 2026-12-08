@@ -1,6 +1,6 @@
 ---
 name: pitch-creator
-description: 'Create a PowerPoint slide deck from PowerShell + PowerPoint COM automation using the Gofore slide master; use for prompts like "Create a pitch ..." or "Build slides for a pitch ...".'
+description: Create a PowerPoint slide deck from PowerShell + PowerPoint COM automation using the Gofore slide master; use for prompts like "Create a pitch ..." or "Build slides for a pitch ...".
 ---
 
 ## Task preconditions

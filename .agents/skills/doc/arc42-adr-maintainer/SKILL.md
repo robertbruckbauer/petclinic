@@ -1,6 +1,6 @@
 ---
 name: arc42-adr-maintainer
-description: 'Create or update an architecture decision record and link it from arc42 chapter 9; use for prompts like "Record a decision about ..." or "Update ADR ...".'
+description: Create or update an architecture decision record and link it from arc42 chapter 9; use for prompts like "Record a decision about ..." or "Update ADR ...".
 ---
 
 ## Task preconditions

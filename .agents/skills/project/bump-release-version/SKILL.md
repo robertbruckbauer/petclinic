@@ -1,6 +1,6 @@
 ---
 name: bump-release-version
-description: 'Bump the release version of this repository, validate consistency, commit changes with a dedicated message, and create a release tag to trigger the actions workflow.'
+description: Bump the release version of this repository, validate consistency, commit changes with a dedicated message, and create a release tag to trigger the actions workflow.
 ---
 
 ## Task preconditions

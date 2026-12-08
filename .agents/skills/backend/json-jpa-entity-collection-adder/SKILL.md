@@ -1,6 +1,6 @@
 ---
 name: json-jpa-entity-collection-adder
-description: 'Add a collection field to an existing backend entity and update dependent artifacts; use for prompts like "Add collection ... to entity ...".'
+description: Add a collection field to an existing backend entity and update dependent artifacts; use for prompts like "Add collection ... to entity ...".
 ---
 
 ## Task preconditions

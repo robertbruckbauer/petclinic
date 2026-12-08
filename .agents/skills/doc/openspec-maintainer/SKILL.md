@@ -1,6 +1,6 @@
 ---
 name: openspec-maintainer
-description: 'Maintain openspec/ as the normative behavior contract by editing capability specs directly; use for prompts like "Add a requirement for ..." or "Update the OpenSpec capability for ...".'
+description: Maintain openspec/ as the normative behavior contract by editing capability specs directly; use for prompts like "Add a requirement for ..." or "Update the OpenSpec capability for ...".
 ---
 
 ## Task preconditions
