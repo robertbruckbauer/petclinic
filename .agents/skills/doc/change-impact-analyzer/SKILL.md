@@ -15,7 +15,7 @@ For each touched area, check whether it's referenced by:
 - An `openspec/specs/<capability>/spec.md` or `openspec/specs/backend/<capability>/spec.md` requirement (per `AGENTS.md`'s "Artifact locations" and `openspec/project.md`'s capability list).
 - An `arc42/{NN}-{title}/` chapter whose documented content boundary covers the touched area (each of the 12 standard chapters is scoped to one facet — introduction/goals, constraints, context, strategy, building blocks, runtime, deployment, cross-cutting concepts, decisions, quality, risks, glossary).
 - An Obsidian note anywhere under `obsidian/` whose content makes a claim about the changed code.
-- An ADR (`arc42/09-architecture-decisions/`) or a row in `arc42/11-risks-and-debt/risks.adoc`'s risk table whose subject references the changed code.
+- An ADR (`arc42/09-architecture-decisions/`) or a row in `arc42/11-risks-and-debts/risks.adoc`'s risk table whose subject references the changed code.
 
 ### Flag potentially stale Obsidian notes
 

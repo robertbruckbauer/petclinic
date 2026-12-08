@@ -1,6 +1,6 @@
 ---
 name: bump-gradle-version
-description: Bump the Gradle runtime version, validate all plugin dependencies, and validate the build workflow.
+description: 'Bump the Gradle runtime version, validate all plugin dependencies, and validate the build workflow.'
 ---
 
 ## Task preconditions

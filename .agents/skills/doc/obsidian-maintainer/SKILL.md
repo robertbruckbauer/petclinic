@@ -38,7 +38,7 @@ Only the following kinds of content belong in `obsidian/` — if what triggered 
 
 Extract the note's topic and one of the eight allowed categories (domain, architecture, backend, security, database, testing, building, context) from the request.
 Check that the category is one of those eight — no ninth category may be invented.
-Replace placeholder `{category}` and `{topic}` accordingly; the file is `obsidian/{category}/{topic}.md`. Architecture decisions and risks are **not** created here — decisions live under `arc42/09-architecture-decisions/` (see `arc42-adr-maintainer`) and risks live as rows in `arc42/11-risks-and-debt/risks.adoc`'s table (see `arc42-risk-maintainer`); this skill only links to them.
+Replace placeholder `{category}` and `{topic}` accordingly; the file is `obsidian/{category}/{topic}.md`. Architecture decisions and risks are **not** created here — decisions live under `arc42/09-architecture-decisions/` (see `arc42-adr-maintainer`) and risks live as rows in `arc42/11-risks-and-debts/risks.adoc`'s table (see `arc42-risk-maintainer`); this skill only links to them.
 
 ### Verify the claim against the code
 

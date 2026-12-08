@@ -139,7 +139,7 @@ For Liquibase script files (*.xml):
 | Chapter folder | `{NN}-{title}/` | `arc42/` |
 | ADR | `{NNNN}-{title}.adoc` | `arc42/09-architecture-decisions/` |
 | ADR index | `overview.adoc` | `arc42/09-architecture-decisions/` |
-| Risks table | `risks.adoc` | `arc42/11-risks-and-debt/` |
+| Risks table | `risks.adoc` | `arc42/11-risks-and-debts/` |
 
 ### `doc`
 

@@ -1,6 +1,6 @@
 ---
 name: json-jpa-entity-one-to-many-relation-adder
-description: Add a one-to-many relation between existing entities and update dependent artifacts; use for prompts like "Add a one-to-many relation ...".
+description: 'Add a one-to-many relation between existing entities and update dependent artifacts; use for prompts like "Add a one-to-many relation ...".'
 ---
 
 ## Task preconditions

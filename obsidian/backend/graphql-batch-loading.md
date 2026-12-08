@@ -1,10 +1,10 @@
 ---
 category: backend
 related:
-  - ../../arc42/09-architecture-decisions/0003-rest-and-graphql-duality.adoc
+  - ../../arc42/09-architecture-decisions/0010-domain-model-api-triad.adoc
   - ../architecture/patterns/cqrs-style-rest-graphql-split.md
 status: current
-updated: 2026-11-30
+updated: 2026-12-08
 ---
 
 # GraphQL batch loading for relations

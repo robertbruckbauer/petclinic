@@ -1,6 +1,6 @@
 ---
 name: json-jpa-entity-property-adder
-description: Add or remove a property on an existing backend entity and update dependent artifacts; use for prompts like "Add property ... to entity ...".
+description: 'Add or remove a property on an existing backend entity and update dependent artifacts; use for prompts like "Add property ... to entity ...".'
 ---
 
 ## Task preconditions
