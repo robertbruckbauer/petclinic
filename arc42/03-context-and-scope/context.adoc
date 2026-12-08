@@ -1,0 +1,67 @@
+== Business context
+
+=== Systems
+
+customer::
+Customer care channels
+
+{projectname}::
+Veterinary clinic register
+
+reporting::
+Management reports
+
+=== System Context
+
+[plantuml, petclinic-system-context, svg]
+----
+@startuml
+!include <C4/C4_Context>
+
+System_Ext(customer, "customer", "Customer care channels")
+System(hub, "petclinic", "Veterinary clinic register")
+System_Ext(reporting, "reporting", "Management reports")
+
+Rel(customer, hub, "Managing care data")
+Rel(hub, reporting, "Reporting extracts")
+----
+
+== Technical context
+
+=== Components
+
+Gateway server::
+Anti-corruption inbound adapter for neighboring digital services.
+Maps outward contracts onto the internal domain API.
+
+Backend server::
+Monolithic resource server that owns the internal domain API.
+Only gateway servers are intended callers.
+
+Database server::
+Persistence for the backend server’s durable domain data.
+System of record inside the {projectname} boundary.
+
+=== Component View
+
+[plantuml, petclinic-technical-context, svg]
+----
+@startuml
+!include <C4/C4_Component>
+
+LAYOUT_LEFT_RIGHT()
+
+System_Ext(customer, "customer", "Customer care channels")
+System_Ext(reporting, "reporting", "Management reports")
+
+System_Boundary(petclinic, "petclinic") {
+    Component(gateway, "Gateway", "anti-corruption inbound adapter")
+    Component(backend, "Backend", "Resource server")
+    ComponentDb(db, "Database", "persistence")
+}
+
+Rel(customer, gateway, "REST")
+Rel(reporting, gateway, "REST")
+Rel(gateway, backend, "REST, GraphQL")
+Rel(backend, db, "JDBC")
+----

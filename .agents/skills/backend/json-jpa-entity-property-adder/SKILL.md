@@ -26,8 +26,8 @@ Replace placeholder '{column}' with snake case of the the given name.
 ### Identify property type
 
 Extract the property type from the request.
-For an enum type, check if the implementation guide doc/concept/spring/_json-jpa-entity-column-enum.adoc exists.
-For other types, check if the implementation guide doc/concept/spring/_json-jpa-entity-column-{type}.adoc exists.
+For an enum type, check if the implementation guide doc/backend/json-jpa-entity/column-enum.adoc exists.
+For other types, check if the implementation guide doc/backend/json-jpa-entity/column-{type}.adoc exists.
 Replace placeholder '{Type}' with the given type.
 Replace placeholder '{type}' with camel case of the the given type.
 
@@ -44,7 +44,7 @@ Add a short description for the new property with its type, constraints, and a o
 
 ### Update Liquibase changeset {table}.xml
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 Create a new change set without any preconditions.
 Add a new column with name `{column}`.
 Match nullability, default values and constraints to the implementation guide.
@@ -52,7 +52,7 @@ Add uniqueness constraints only if requested.
 
 ### Update entity class {Entity}.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 Add property with name `{name}` of type `{Type}` and annotations.
 Update constructor initialization.
 Update operation `isEqual`.
@@ -63,7 +63,7 @@ Add operation `set{Name}` only when requested.
 
 ### Update entity test class {Entity}Test.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 If property is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new property.
 Add `json{Name}` test.
@@ -75,7 +75,7 @@ No changes.
 
 ### Update repository test {Entity}RepositoryTest.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 If property is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new property.
 Do not create a new test for the relation.
@@ -86,14 +86,14 @@ No changes.
   
 ### Update REST API test {Entity}RestApiTest.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 If property is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new property.
 Add `patchApi{Entity}{Name}` test.
 
 ### Update GraphQL schema {Entity}.gqls
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 Add `{name}: {Type}` to GraphQL type `{Entity}` in `{Entity}.gqls` with correct nullability.
 Do not add new queries in `Query.gqls`.
 
@@ -103,7 +103,7 @@ No changes.
 
 ### Update GraphQL test {Entity}GraphqlTest.java
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 If property is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new property.
 Do not create a new test for the relation.

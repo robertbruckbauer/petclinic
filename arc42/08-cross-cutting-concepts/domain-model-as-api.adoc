@@ -1,0 +1,13 @@
+== Domain Model as API
+
+The domain model is the contract for default REST CRUD: the same entity type serves JPA persistence, Jackson JSON, and Spring Data REST, so editing the domain updates that surface without a parallel DTO layer.
+GraphQL, complex-query APIs, and gateway-server delegation must follow those domain-model changes.
+
+Implementation guides:
+
+* json-jpa-entity
+
+Implementation skills:
+
+* json-jpa-entity-creator
+* json-jpa-entity-property-adder

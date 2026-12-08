@@ -1,0 +1,20 @@
+== Balanced test pyramid
+
+A balance of feedback speed and confidence is an essential consideration: a four-layer test pyramid with many fast tests at the base, fewer slower tests toward the top.
+
+Unit tests::
+The base verifies domain capabilities without a database.
+Entity tests cover JsonJpaEntity behavior (for example verify, merge, withId, and domain events).
+Mocked service tests cover business logic for cross-table mutations; mocked change-handler tests cover business logic for cross-table transactions.
+
+Database tests::
+The next layer runs against a database: in-memory HyperSQL is accepted for development and typical automated tests and keeps CI simpler; Testcontainers (e.g. PostgreSQL) is an option when closer engine parity is needed.
+Repository tests cover Spring Data JPA persistence; GraphQL tests cover cross-table queries and mutations; RestApi tests cover Spring Data JPA CRUD endpoints; QueryApi tests cover POST endpoints for complex and handcrafted queries.
+
+Service-stack tests (Playwright)::
+The next layer exercises a running gateway-and-backend stack.
+Phase 1 drives the gateway API surface in real time with Playwright, starting from a real database with the current schema and known reference data.
+Phase 2 checks expectations in that database so the use cases from phase 1 match the persisted data.
+
+System tests (Kubernetes)::
+The top layer runs against the complete system on a Kubernetes cluster: continuous load tests whenever significant changes land, regression tests (to be defined), and system integration tests on the Operations Team stages.

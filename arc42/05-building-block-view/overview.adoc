@@ -1,0 +1,95 @@
+== Applications
+
+=== backend
+
+Runnable backend server: the monolithic resource server that exposes the internal domain API.
+
+=== gateway
+
+Runnable gateway server: anti-corruption inbound adapter that maps external contracts to the domain API and is the only intended outward caller of the backend server.
+
+=== migrate
+
+Runnable for explicit schema and data migrations.
+
+== Libraries
+
+=== backend-api
+
+Shared domain types used by the backend server and gateway servers.
+
+=== backend-data
+
+Persistence and domain logic for the backend server.
+
+=== jOOQ
+
+Type-safe SQL for plan-sensitive and reporting-style queries on the backend server.
+
+↪ https://github.com/jOOQ/jOOQ[]
+
+=== queryDSL
+
+Type-safe predicates for filtering and sorting on repositories.
+
+↪ https://github.com/OpenFeign/querydsl[]
+
+=== spring-boot-starter-actuator
+
+Health and operational endpoints for Kubernetes probes.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-data-jpa
+
+JPA persistence and repositories.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-data-rest
+
+Domain-model CRUD REST API.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-graphql
+
+Cross-table GraphQL API.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-jdbc
+
+JDBC access for the migrate job and Liquibase runs.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-jooq
+
+Plan-sensitive SQL queries.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-oauth2-resource-server
+
+JWT resource-server model on the backend server.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-security
+
+Endpoint protection and edge security.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-validation
+
+Bean Validation on the domain model.
+
+↪ https://github.com/spring-projects/spring-boot[]
+
+=== spring-boot-starter-web
+
+HTTP surface for backend server and gateway servers.
+
+↪ https://github.com/spring-projects/spring-boot[]

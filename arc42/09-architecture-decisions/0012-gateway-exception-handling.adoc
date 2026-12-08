@@ -1,0 +1,48 @@
+= ADR 0012: Gateway Exception Handling
+
+[cols="1,3"]
+|===
+|Status |proposed
+|Created at |2026-11-30
+|Updated at |2026-12-08
+|Decided by |
+|===
+
+== Context and problem statement
+
+Gateway servers (xref:0007-gateway-anti-corruption-layer.adoc[ADR 0007]) expose partner-facing APIs through OpenAPI-generated controllers and call the backend domain API through generated REST API clients.
+Failures arise on both sides: validation and protocol errors in the generated controller path, and HTTP or application errors from the REST client toward the backend.
+Partners need a stable outward error contract; operators need logs that distinguish partner-facing failures from backend-client failures without leaking {projectname} internals.
+
+Backend domain-API exception handling is a separate decision; see xref:0011-backend-exception-handling.adoc[ADR 0011].
+
+== Considered options
+
+=== Central gateway exception handling around generated controllers and clients
+
+Keep a single gateway-side mapping layer that sits outside generated controller and REST-client code: it translates controller-path failures and client/backend failures into the partner-facing status and message, and logs technical detail once.
+Generated artifacts stay thin; regeneration does not rewrite hand-coded per-operation catch blocks.
+
+=== Hand-coded handling inside generated controllers and client call sites
+
+Rejected as the default: customizing each generated controller operation or each REST-client invocation with local try/catch and status mapping duplicates rules, breaks on regeneration, and drifts across gateways and partners.
+
+=== Pass-through of backend error bodies without gateway mapping
+
+Rejected as the default: forwarding backend domain-API error shapes (or raw client exceptions) to partners couples outward contracts to the internal API and risks leaking internal detail that the anti-corruption layer is meant to absorb.
+
+== Decision
+
+Proposed direction: use central gateway exception handling around generated controllers and REST API clients so partner-facing errors stay stable across regeneration and backend-client failures are mapped once at the gateway boundary.
+Accept when gateway implementation starts (see the Gateway server implementation debt).
+
+=== Consequences
+
+* Partner-facing error mapping and logging live outside generated controller and client code, so OpenAPI regeneration does not rewrite exception rules.
+* Backend client failures are translated at the gateway rather than exposed as domain-API error shapes to partners.
+* Each gateway still owns its outward error contract; shared patterns should stay consistent across gateways without forcing one global partner schema.
+* Hand-coded local handlers remain an exception path only when a generated surface cannot use the central gateway mechanism.
+
+=== Cross-cutting concepts
+
+* REST API Exception Handling

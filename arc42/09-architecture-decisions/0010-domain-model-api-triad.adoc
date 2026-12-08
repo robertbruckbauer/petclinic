@@ -1,0 +1,65 @@
+= ADR 0010: Domain Model API Triad
+
+[cols="1,3"]
+|===
+|Status |accepted
+|Created at |2026-11-12
+|Updated at |2026-12-08
+|Decided by |Architect
+|===
+
+== Context and problem statement
+
+xref:0009-domain-model-as-api.adoc[ADR 0009] makes the domain model the contract for default REST CRUD.
+That surface covers paging, sorting, filtering, and optimistic concurrency well for one aggregate at a time.
+Clients also need nested graph reads and writes across related entities, and complex queries that need plan-sensitive SQL beyond default ORM graphs.
+Orchestrating cross-table work as a sequence of REST CRUD calls is fragile; forcing every heavy query through the same ORM path recreates fragile load risk.
+The internal domain API therefore needs a deliberate triad of surfaces on the same domain model.
+
+== Considered options
+
+=== REST CRUD, GraphQL cross-table, and complex-query REST
+
+The backend server's domain API uses three complementary surfaces on the same domain model:
+
+* REST-based CRUD via Spring Data JPA / Spring Data REST — create, read, update, and delete one aggregate, including association linking when related entities already exist.
+* GraphQL cross-table API via Spring GraphQL — selective nested reads and mutations that span related aggregates in one intentional use case and transactional unit of work.
+* REST-based complex queries implemented with jOOQ, QueryDSL, or native SQL — plan-sensitive or reporting-style reads that must not rely on catch-all ORM graphs.
+
+All three are the internal domain API.
+External and customer systems reach them only through gateway servers (ADR 0007).
+Adding a GraphQL mutation or a complex-query endpoint does not replace default REST CRUD for the same entities.
+
+=== GraphQL as the only domain API
+
+Rejected because Spring Data REST already delivers entity-aligned CRUD, paging, filtering, and concurrency with little custom code; discarding that would force every simple resource operation through schema and resolver work.
+
+=== REST CRUD only, with hand-written controllers for multi-aggregate and heavy queries
+
+Rejected because cross-table orchestration and plan-tuned SQL deserve explicit surfaces rather than ad-hoc controllers that drift from the domain model.
+
+=== Limit GraphQL to read-only queries beside REST CRUD
+
+Rejected because cross-table writes need the same use-case-shaped GraphQL surface as nested reads; limiting GraphQL to queries leaves multi-aggregate mutations as fragile multi-call REST choreography.
+
+== Decision
+
+Use the domain-model API triad: Spring Data JPA/REST for CRUD, Spring GraphQL for cross-table operations, and REST complex queries with jOOQ, QueryDSL, or native SQL where the execution plan matters.
+
+=== Consequences
+
+* Single-resource CRUD stays free and aligned with the domain-model-as-API contract.
+* Cross-table reads and writes have an explicit GraphQL surface instead of client-side REST sequences.
+* Heavy or plan-sensitive reads have an intentional complex-query REST path instead of overloading ORM CRUD.
+* Gateways and internal clients choose the surface that fits the operation; all three must track domain-model changes (ADR 0009).
+* Three domain API surfaces must be maintained and kept consistent with the shared repositories and entities.
+
+=== Cross-cutting concepts
+
+* Domain Model API Triad
+* Domain Model as API
+* REST API Pagination
+* REST API Filtering
+* REST API Sorting
+* REST API Concurrency
+* REST API Exception Handling

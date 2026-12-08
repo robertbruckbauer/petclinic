@@ -1,6 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
-:graphqldir: {includedir}/lib/backend-data/src/main/resources/graphql
 = Pet GraphQL API
 
 GraphQL API for querying pets in the pet clinic application.
@@ -10,14 +7,14 @@ It provides query operations to retrieve all pets or individual pets by identifi
 
 === Pet
 
-include::{includedir}/lib/backend-api/src/main/java/esy/api/client/Pet.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/Pet.adoc[]
 
 The schema type `Pet` defines properties, collections and relations.
 
 .Schema
 [source,graphql,options="nowrap"]
 ----
-include::{graphqldir}/Pet.gqls[]
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Pet.gqls[]
 ----
 
 The property `born` uses the custom scalar type `LocalDate` which maps to Java's `java.time.LocalDate` type for representing calendar dates with format `yyyy-MM-dd`.
@@ -28,12 +25,12 @@ The relation `owner` uses batch loading via `@BatchMapping` to efficiently load 
 
 === Sex
 
-include::{includedir}/lib/backend-api/src/main/java/esy/api/basis/Sex.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/basis/Sex.adoc[]
 
 .Schema
 [source,graphql,options="nowrap"]
 ----
-include::{graphqldir}/Sex.gqls[]
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Sex.gqls[]
 ----
 
 == Queries

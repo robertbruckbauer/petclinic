@@ -1,6 +1,6 @@
 ---
 name: skill-creator
-description: 'Create a new skill under .agents/skills using the structure already established there; use for prompts like "Create a skill for ..." or "Add a skill that ...".'
+description: Create a new skill under .agents/skills using the structure already established there; use for prompts like "Create a skill for ..." or "Add a skill that ...".
 ---
 
 ## Task preconditions
@@ -25,12 +25,12 @@ Create `.agents/skills/{skill-name}/SKILL.md`.
 ```yaml
 ---
 name: {skill-name}
-description: '{one sentence describing what the skill does}; use for prompts like "..." or "...".'
+description: {one sentence describing what the skill does}; use for prompts like "..." or "...".
 ---
 ```
 
 - `name` must equal the directory name exactly.
-- `description` is non-empty and always wrapped in single quotes, per the skill-file checklist in `AGENTS.md`.
+- `description` is non-empty and not wrapped in quotes, per the skill-file checklist in `AGENTS.md`.
 
 ### Author "Task preconditions"
 
@@ -62,7 +62,7 @@ State exactly what summary the skill must produce at the end — don't leave the
 
 ## Validation checklist
 
-- [ ] Front matter has `name` and `description`; `description` is non-empty and wrapped in single quotes
+- [ ] Front matter has `name` and `description`; `description` is non-empty and not wrapped in quotes
 - [ ] `name` matches the directory name exactly; directory name is lower-case with hyphens
 - [ ] Section order is: front matter → (optional) Task preconditions → Task steps → (optional supplementary rule sections) → (optional) Validation checklist → (optional) Task output
 - [ ] No section is left empty.

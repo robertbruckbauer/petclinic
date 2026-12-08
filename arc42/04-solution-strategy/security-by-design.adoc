@@ -1,0 +1,18 @@
+== Security by design
+
+Security is built into {projectname}'s default architecture, not added later.
+
+Zero Trust means no service or caller is trusted by network location alone.
+Every hop assumes breach: identity and authorization are verified, privileges stay minimal (least privilege), and anything not explicitly allowed is denied (default deny).
+Partner-specific identity stops at the edge; the gateway normalizes it into a signed JWT with tenant and roles that the backend consumes.
+Defense in depth stacks independent controls so compromise of one gate does not open the system.
+A security perimeter is the trust boundary around a protected asset: only callers that pass the perimeter’s controls may reach what lies inside.
+For the backend, that perimeter is the closed resource-server boundary — untrusted networks never talk to the domain API directly.
+One layer hardens that perimeter (for example mTLS); another authorizes the caller inside it (signed JWT with tenant and roles).
+Neither layer alone is enough; together they shrink blast radius if one control fails.
+
+The foundation for Zero Trust is Google's https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/[BeyondCorp approach].
+Learn from Microsoft's https://learn.microsoft.com/en-us/security/zero-trust/[Zero Trust Guidance Center].
+
+A Software Bill of Materials (SBOM) accompanies delivery artifacts: a machine-readable inventory of the software components and dependencies in each image.
+It makes supply-chain and vulnerability exposure visible so {projectname} can track, assess, and remediate what it ships.

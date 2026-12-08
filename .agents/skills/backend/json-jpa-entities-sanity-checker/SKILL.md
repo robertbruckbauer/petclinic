@@ -11,23 +11,23 @@ Compare entity fact sheets with entity implementation.
 
 ### Verify Liquibase changes
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 - Check database models against entity definitions
 
 ### Verify domain entity changes
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 - Check coverage with tests
 
 ### Verify REST endpoints changes
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 - Check response models against entity definitions
 - Check coverage with tests
 
 ### Verify GraphQL operations changes
 
-Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+Use doc/backend/endpoint.adoc as the implementation baseline.
 - Check schema files against entity definitions
 - Check coverage with tests
 

@@ -17,31 +17,35 @@ Use it.
 
 This repository has six documentation approaches with a clear separation of concerns:
 
-- **`doc/arc42`** — bird's-eye architecture facts for stakeholders, and staff new to the project.
-- **`doc/concept`** — implementation concepts per technology stack.
-- **`doc/manual`** — development and maintenance guides.
+- **`arc42`** — bird's-eye architecture facts for stakeholders, and staff new to the project.
+- **`doc/backend`** — implementation guides for the backend resource server.
+- **`doc/project`** — development and maintenance guides.
 - **`doc/service`** — API reference documentation.
 - **`openspec`** — the normative, implementable behavior contract for the backend.
 - **`obsidian`** — the knowledge graph maintained exclusively by AI agents — never by direct human edit.
 
 No `doc`, `openspec`, or `obsidian` artifact references a file under `plans/` directly — a plan is a transient working document for a single change, not part of the durable documentation graph. A fact from a plan that needs to persist is written directly into the artifact instead.
 
+This repository has a `README.md` acting as a command register for developers.
+Update the command register on changes in the tooling.
+
 ## Truth model and precedence
 
 This repository has five artifacts that can describe the same current-state fact. When two of them disagree, resolve in this order:
 
 1. Code and tests — the ground truth.
-2. `doc/arc42` — the bird's-eye view.
-3. `doc/concept` — the implementation guides.
+2. `arc42` — the bird's-eye view.
+3. `doc/backend` — the implementation guides for the backend resource server.
 4. `openspec` — the normative contract.
 5. `obsidian` — the explanatory knowledge graph written only by AI agents through its maintenance skills — never by direct human edit.
 
 ## Instructions
 
 At the end of each successful request you MUST:
-1. Invoke the `run-unit-tests` skill and report the result.
-2. Invoke the `obsidian-maintainer` skill and update the knowledge graph.
-3. Invoke the `consistency-checker` skill and report the result.
+1. Run `./gradlew format`, and report the result.
+2. Run `./gradlew check`, and report the result.
+3. Invoke the `obsidian-maintainer` skill and update the knowledge graph.
+4. Invoke the `consistency-checker` skill and report the result.
 
 At the end of each request you MUST:
 - Show a list of applied skills.
@@ -51,19 +55,22 @@ At the end of each request you MUST:
 
 For skill files (.agents/skills/**/SKILL.md):
 - [ ] Has markdown front matter
-- [ ] Has non-empty `description` field wrapped in single quotes
+- [ ] Has non-empty `description` field without quotes
 - [ ] Has `name` field matching the skill directory name
 - [ ] Skill directory name is lower case with hyphens
 
 For asciidoc files (*.adoc)
 - [ ] Create a newline after each sentence in a paragraph.
 - [ ] No line breaks within a sentence in a paragraph.
-- [ ] Use the `xref` directive with for linking other asciidoc files, e.g. `xref:{relrootdir}/adr/0001-self-contained-system.adoc[0001]` with `relrootdir` defined in the same file. 
+- [ ] Use `xref` directives when linking another asciidoc file.
+- [ ] Use document-relative path in `xref` directives; do not redefine `:relfileprefix:` or `:relfilesuffix:` in the file.
+- [ ] Use base path variable `{projectdir}` for `include` directives; do not redefine it in the file.
 
-For java files (*.java):
-- [ ] Follow examples from the implementation guides if available.
-- [ ] Keep style consistent with existing code.
-- [ ] Format with spotless.
+For Java files (*.java)
+- [ ] Local variables use `final` and `var`.
+- [ ] Method parameters use `final`.
+- [ ] Local variables with a collection type use the `all` prefix followed by the domain term in the singular.
+- [ ] Class properties with a collection type use the `all` prefix followed by the domain term in the singular.
 
 For GraphQL schema files (*.gqls):
 - [ ] Follow examples from the implementation guides if available.
@@ -73,34 +80,38 @@ For GraphQL schema files (*.gqls):
 For Liquibase script files (*.xml):
 - [ ] Follow examples from the implementation guides if available.
 - [ ] Keep style consistent with existing code.
-- [ ] File name matches the table name, i.e. snake case is mandatory.
+- [ ] File name matches the table name.
 
 ## Repository Structure
 
 ```
 .
-├── app/deploy         # Source for deployments
-├── app/migrate        # Source for database migration job
-├── app/backend        # Source for backend runner
-├── buildSrc           # Source for build management
-├── doc                # Documentation
-│   └── arc42          # Bird's-eye architecture view
-│   └── concept        # Implementation concepts
-│   └── manual         # Development guides
-│   └── service        # Reference documentation 
-├── obsidian           # Knowledge graph
-├── openspec           # Normative specifications
-├── lib/backend-api    # Source for backend api
-├── lib/backend-data   # Source for backend operations
-├── pages              # Source for GitHub pages
-├── plans              # Implementation plans
 ├── .agents/skills
 │   ├── backend        # Backend implementation skills
-│   └── doc            # Documentation maintenance skills
+│   ├── doc            # Documentation maintenance skills
+│   └── project        # Project maintenance skills
+├── app                # Delivery artifacts
+│   ├── backend        # Source for backend resource server
+│   ├── deploy         # Source for deployments
+│   └── migrate        # Source for database migration job
+├── arc42              # Bird's-eye architecture view
+├── buildSrc           # Source for build management
+├── doc                # Documentation
+│   ├── backend        # Implementation guides
+│   ├── project        # Development and maintenance guides
+│   └── service        # Reference documentation
+├── obsidian           # Knowledge graph
+├── openspec           # Normative specifications
+├── lib                # Shared libraries
+│   ├── backend-api    # Source for backend api types
+│   └── backend-data   # Source for backend operations
+├── pages              # Source for GitHub pages
+├── plans              # Implementation plans (not durable)
 ├── AGENTS.md          # Instructions for agents
+├── gradle.properties  # Configuration for gradle
 ├── HUMANS.md          # Instructions for humans
 ├── README.md          # Command register
-├── settings.gradle    # Gradle settings
+├── settings.gradle    # Configuration for gradle
 └── VERSION            # Version of this application
 ```
 
@@ -120,18 +131,26 @@ For Liquibase script files (*.xml):
 | Category map of contents | `moc.md` | `obsidian/{category}/` |
 | Vault index | `index.md` | `obsidian/` |
 
+### `arc42`
+
+| Artifact | Pattern | Location |
+|---|---|---|
+| Assemble document | `index.adoc` | `arc42/` |
+| Chapter folder | `{NN}-{title}/` | `arc42/` |
+| ADR | `{NNNN}-{title}.adoc` | `arc42/09-architecture-decisions/` |
+| ADR index | `overview.adoc` | `arc42/09-architecture-decisions/` |
+| Risks table | `risks.adoc` | `arc42/11-risks-and-debts/` |
+
 ### `doc`
 
 | Artifact | Pattern | Location |
 |---|---|---|
-| arc42 | `{NN}-{title}.adoc` | `arc42/` |
-| ADR | `{NNNN}-{title}.adoc` | `arc42/adr/` |
 | REST API documentation | `{entity}-restapi.adoc` | `service/` |
 | REST API documentation template | `service/template/spring-restapi.adoc` |
 | GraphQL API documentation | `{entity}-graphql.adoc` | `service/` |
 | GraphQL API documentation template | `service/template/spring-graphql.adoc` |
-| Database specification | `concept/spring/database.adoc` |
-| Endpoint specification | `concept/spring/endpoint.adoc` |
+| Database specification | `backend/database.adoc` |
+| Endpoint specification | `backend/endpoint.adoc` |
 
 ### `lib/backend-api`
 

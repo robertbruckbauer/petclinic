@@ -1,0 +1,51 @@
+= ADR 0003: Primary Database Server
+
+[cols="1,3"]
+|===
+|Status |accepted
+|Created at |2026-11-28
+|Updated at |2026-12-08
+|Decided by |Architect
+|===
+
+== Context and problem statement
+
+The project {projectname}'s backend server persists durable domain data under the PostgreSQL database constraint on system integration and production stages.
+The open question is how that PostgreSQL footprint is shaped for the whole domain: one primary for all domain data, the same with a read-only replica for read scale-out, or separate PostgreSQL instances per domain slice.
+
+In-memory HyperSQL database for development (and typical automated tests) is a separate, accepted practice and is not what this ADR selects for system integration or production.
+
+== Considered options
+
+=== PostgreSQL for the whole domain
+
+One PostgreSQL primary holds the full {projectname} domain as the system of record for the backend server on system integration and production stages.
+Schema evolution, migrations, and complex-query APIs target that single database.
+
+=== PostgreSQL for the whole domain with read-only replica
+
+Same single-primary domain database, plus one or more read-only replicas for read-heavy or reporting paths.
+Writes stay on the primary; read routing and replication lag become part of the runtime topology.
+
+=== PostgreSQL for domain slices
+
+Split the domain across multiple PostgreSQL databases, one per domain slice.
+Each domain slice owns its schema and migrations; cross-slice consistency and joins move to the application or integration layer.
+
+== Decision
+
+Use PostgreSQL for the whole domain on system integration and production stages: one primary database as the system of record for the backend server.
+Read-only replicas and domain-sliced databases remain optional later moves; they are not required for the accepted baseline.
+In-memory HyperSQL is accepted for development only.
+
+=== Consequences
+
+* Backend persistence, migrations, and complex-query APIs on system integration and production target one PostgreSQL primary for the whole domain.
+* Delivery and POC evidence (including Kubernetes deployment and load tests) include that database under test.
+* Dialect- and ops-specific practices follow PostgreSQL on that single-primary shape until a later decision adds replicas or slices.
+* The database server remains part of the runtime topology with the backend server, not a detail hidden inside application code.
+* In-memory HyperSQL remains accepted for development (and typical automated tests); Testcontainers with PostgreSQL remains an option when closer engine parity is needed.
+
+=== Cross-cutting concepts
+
+* Database Server

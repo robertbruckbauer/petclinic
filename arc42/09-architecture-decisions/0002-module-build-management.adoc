@@ -1,0 +1,45 @@
+= ADR 0002: Module Build Management
+
+[cols="1,3"]
+|===
+|Status |accepted
+|Created at |2026-11-28
+|Updated at |2026-12-08
+|Decided by |Architect
+|===
+
+== Context and problem statement
+
+xref:0001-multi-module-repository.adoc[ADR 0001] places delivery artifacts and shared libraries in one multi-module repository.
+That layout still needs a single build-management tool that declares module boundaries, resolves dependencies between app and lib modules, and produces the artifacts that become container images.
+The choice locks how teams and agents compile, test, and package every module in that repository.
+
+== Considered options
+
+=== Gradle multi-project build
+
+Use Gradle as the module build management for the multi-module repository: a settings file and project scripts coordinate modules, dependency management, and reactor builds so lib modules and app modules (backend server, gateway servers, migrate, and similar) build and test in one graph.
+Gradle fits this repository's existing wrapper, tasks, and delivery habits without introducing a second build model.
+
+=== Maven multi-module build
+
+Rejected as the default for this repository: another viable JVM multi-module tool, but it would diverge from the Gradle wrapper and tasks already used for versioning, format, and check in this project, without a strong need that Gradle cannot meet for module layout and artifact production.
+
+=== Separate build tools or scripts per module
+
+Rejected because it would fragment dependency versions and CI across modules that must co-evolve as one multi-module repository (ADR 0001).
+
+== Decision
+
+Use Gradle for module build management of the multi-module repository: one Gradle multi-project build packages the modules that become delivery artifacts and shared libraries.
+
+=== Consequences
+
+* Module boundaries and shared dependency versions are declared in Gradle build scripts rather than ad-hoc scripts.
+* CI and local builds use the same Gradle multi-project build for backend server, gateway servers, and shared lib modules.
+* Switching build systems later would be a large, repository-wide migration.
+* Skills and implementation guides that create or change modules must assume Gradle conventions.
+
+=== Cross-cutting concepts
+
+None

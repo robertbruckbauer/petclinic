@@ -31,7 +31,7 @@ Add a short description of the main purpose of the entity.
 
 ### Create Liquibase changeset {entity}.xml
 
-Use `doc/concept/spring/_json-jpa-entity.adoc` as the implementation baseline.
+Use `doc/backend/json-jpa-entity.adoc` as the implementation baseline.
 Create a new change set with:
 - A column with name `id` of type `UUID` (not null).
 - A column with name `version` of type `BIGINT` (not null).
@@ -40,11 +40,11 @@ Include the new file `{entity}.xml` in `changelog.xml` at the end of the list.
 
 ### Create entity class {Entity}.java
 
-Use `doc/concept/spring/_json-jpa-entity.adoc` as the implementation baseline.
+Use `doc/backend/json-jpa-entity.adoc` as the implementation baseline.
 Annotate with `@Entity`, `@Table(name = "{entity}")`.
 Add package-visible constructors.
-Add property `id` property following `_json-jpa-entity-version-id.adoc`.
-Add property `version` property following `_json-jpa-entity-version-id.adoc`.
+Add property `id` property following `json-jpa-entity/version-id.adoc`.
+Add property `version` property following `json-jpa-entity/version-id.adoc`.
 Add operation `isEqual`.
 Add operation `withId`.
 Add operation `verify` only when requested.
@@ -52,25 +52,25 @@ Add operation `extraJson` only when requested as it may have negative impact on 
 
 ### Create entity test class {Entity}Test.java
 
-Use `doc/concept/spring/_json-jpa-entity.adoc` as the implementation baseline.
+Use `doc/backend/json-jpa-entity.adoc` as the implementation baseline.
 Implement tests from the test approach example only.
 
 ### Create repository interface {Entity}Repository.java
 
-Use `doc/concept/spring/_json-jpa-repository.adoc` as the implementation baseline.
+Use `doc/backend/json-jpa-repository.adoc` as the implementation baseline.
 
 ### Create repository test {Entity}RepositoryTest.java
 
-Use `doc/concept/spring/_json-jpa-repository.adoc` as the implementation baseline.
+Use `doc/backend/json-jpa-repository.adoc` as the implementation baseline.
 Implement tests from the test approach example only.
 
 ### Create REST API controller class {Entity}RestController.java
 
-Use `doc/concept/spring/_json-jpa-rest-controller.adoc` as the implementation baseline.
+Use `doc/backend/json-jpa-rest-controller.adoc` as the implementation baseline.
 
 ### Create REST API test {Entity}RestApiTest.java
 
-Use `doc/concept/spring/_json-jpa-rest-controller.adoc` as the implementation baseline.
+Use `doc/backend/json-jpa-rest-controller.adoc` as the implementation baseline.
 Add `DELETE` statement for database table `{table}` in DatabaseCleaner class.
 Add `getApi{Entity}NoElement` test.
 Add `postApi{Entity}` test.
@@ -87,16 +87,16 @@ Add `delete{Entity}NotFound` test.
 
 ### Create GraphQL schema {Entity}.gqls
 
-Use `doc/concept/spring/_graphql-controller.adoc` as the implementation baseline.
+Use `doc/backend/json-jpa-graphql-controller.adoc` as the implementation baseline.
 Add `all{Entity}: [{Entity}]` in `Query.gqls`. 
 Add `{entity}ById(id: ID!): {Entity}` in `Query.gqls`.
 Do not add other queries.   
 
 ### Create GraphQL controller class {Entity}GraphqlController.java
 
-Use `doc/concept/spring/_graphql-controller.adoc` as the implementation baseline.
+Use `doc/backend/json-jpa-graphql-controller.adoc` as the implementation baseline.
 
 ### Create GraphQL test {Entity}GraphqlTest.java
 
-Use `doc/concept/spring/_graphql-controller.adoc` as the implementation baseline.
+Use `doc/backend/json-jpa-graphql-controller.adoc` as the implementation baseline.
 Implement tests from the test approach example only.

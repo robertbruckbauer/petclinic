@@ -1,0 +1,40 @@
+= ADR 0004: Backend Runtime Platform
+
+[cols="1,3"]
+|===
+|Status |accepted
+|Created at |2026-11-28
+|Updated at |2026-11-30
+|Decided by |Architect
+|===
+
+== Context and problem statement
+
+xref:0005-backend-resource-server.adoc[ADR 0005] keeps one internal backend resource server.
+That cut still needs a runtime platform: the application framework that hosts the domain API (REST, GraphQL, persistence, security) and shapes skills, implementation guides, and the programming model for the backend server.
+The choice is expensive to reverse and must stay aligned with how {projectname} already builds the closed resource server.
+
+== Considered options
+
+=== Spring Boot
+
+Run the backend server on Spring Boot as the runtime platform.
+Spring Boot supplies the resource-server stack {projectname} already targets (Spring Data JPA/REST, Spring GraphQL, Spring Security, and related starters) with little custom plumbing, and it matches Gradle multi-project delivery in xref:0002-module-build-management.adoc[ADR 0002].
+
+=== Quarkus
+
+Rejected as the default for the backend server.
+Quarkus is a viable JVM alternative with a different programming model and extension ecosystem; adopting it would fork skills, guides, and the Spring-centric domain API already assumed by the backend ADRs without a compelling need the Spring Boot stack does not meet.
+
+== Decision
+
+Use Spring Boot as the backend runtime platform; do not adopt Quarkus for the backend server.
+
+=== Consequences
+
+* Backend skills and implementation guides assume Spring Boot starters and conventions.
+* Switching the backend to another runtime later is a full rewrite of the resource-server application and its guides.
+
+=== Cross-cutting concepts
+
+None

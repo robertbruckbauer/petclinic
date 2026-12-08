@@ -1,0 +1,41 @@
+= ADR 0006: Gateway Runtime Platform
+
+[cols="1,3"]
+|===
+|Status |proposed
+|Created at |2026-11-28
+|Updated at |2026-12-08
+|Decided by |
+|===
+
+== Context and problem statement
+
+xref:0007-gateway-anti-corruption-layer.adoc[ADR 0007] places external systems behind separately deployed gateway servers.
+Those gateways still need a runtime platform: the application framework that hosts OpenAPI-generated surfaces, thin delegation to the backend server, and partner-facing protocol adapters.
+Gateways are independent deployables from the backend, so their runtime can diverge in principle; {projectname} must still record an explicit choice.
+
+== Considered options
+
+=== Spring Boot
+
+Run gateway servers on Spring Boot as the runtime platform.
+Spring Boot keeps gateways in the same JVM ecosystem as the backend server (xref:0004-backend-runtime-platform.adoc[ADR 0004]), fits OpenAPI-driven generation and thin REST clients, and aligns with Gradle multi-project delivery in xref:0002-module-build-management.adoc[ADR 0002].
+
+=== Quarkus
+
+Rejected as the default for gateway servers.
+Quarkus could favor smaller images or faster startup for edge adapters, but it would split the {projectname} JVM stack, skills, and shared delivery habits across two frameworks without a proven need that outweighs keeping gateways on Spring Boot.
+
+== Decision
+
+Proposed direction: use Spring Boot as the gateway runtime platform; do not adopt Quarkus for gateway servers.
+Accept when gateway implementation starts (see the Gateway server implementation debt).
+
+=== Consequences
+
+* Gateway skills and implementation guides assume Spring Boot starters and conventions.
+* Switching gateways to another runtime later rewrites every gateway deployable and its guides.
+
+=== Cross-cutting concepts
+
+None

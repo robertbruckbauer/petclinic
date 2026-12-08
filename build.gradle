@@ -109,16 +109,21 @@ import org.asciidoctor.gradle.jvm.AsciidoctorTask
 tasks.register('pages', AsciidoctorTask) {
     group = 'documentation'
     description = 'Builds api documentation'
-    sourceDir = file('doc')
-    sources { 
-        include '**/*.adoc'
+    sourceDir = file('.')
+    sources {
+        include 'arc42/index.adoc'
+        include 'arc42/09-architecture-decisions/????-*.adoc'
+        include 'doc/backend/*.adoc'
+        include 'doc/project/*.adoc'
+        include 'doc/service/*.adoc'
         exclude '**/_*.adoc'
         exclude '**/template'
     }
-    outputDir = file('pages/html/server')
-    baseDir = file('.') // == includedir
+    outputDir = file('pages/html')
+    baseDirFollowsSourceFile()
     attributes = [
-        'includedir': rootProject.projectDir.absolutePath.replace('\\', '/'),
+        'projectdir': rootProject.projectDir.absolutePath.replace('\\', '/'),
+        'projectname': 'petclinic',
         'source-highlighter': 'coderay',
         'toc': 'left',
         'toclevels': 4,
@@ -126,7 +131,7 @@ tasks.register('pages', AsciidoctorTask) {
         'sectlinks': true,
         'linkattrs': true,
         'allow-uri-read': true,
-        'icons': 'font'             
+        'icons': 'font'
     ]
 }
 

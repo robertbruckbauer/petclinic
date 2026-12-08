@@ -10,7 +10,7 @@ Because it is mechanically derived from code and tests rather than authored as a
 
 An `{entity}-restapi.adoc` file is derived from:
 
-- Asciidoc snippets (`lib/backend-data/build/generated-snippets`, via `{restdocdir}`), produced by a passing controller and component tests.
+- Asciidoc snippets (`{projectdir}/lib/backend-data/build/generated-snippets`), produced by a passing controller and component tests.
 - Entity classes, repository interfaces, and controller classes, and their annotations.
 - Liquibase changeset for the aggregate root's table and sibling tables.
 
@@ -20,7 +20,7 @@ This is what lets the document describe real requests, responses, status codes, 
 
 An `{entity}-graphql.adoc` file is derived from:
 
-- The GraphQL schema (`lib/backend-data/src/main/resources/graphql`, via `{graphqldir}`).
+- The GraphQL schema (`{projectdir}/lib/backend-data/src/main/resources/graphql`).
 - Entity classes, repository interfaces, and controller classes, and their annotations.
 - Custom scalars and enums — each mentioned individually; built-in scalar types are not.
 

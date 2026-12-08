@@ -1,6 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
-:restdocdir: {includedir}/lib/backend-data/build/generated-snippets
 = Base REST API
 
 REST-API for general application operations, e.g., health probes or version queries.
@@ -11,7 +8,7 @@ REST-API for general application operations, e.g., health probes or version quer
 
 [source,java,options="nowrap"]
 ----
-include::{includedir}/lib/backend-api/src/main/java/esy/api/Version.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/Version.java[indent=0,tags=properties]
 ----
 
 == Operations
@@ -35,13 +32,13 @@ This operation returns the overall health status of the application.
 ****
 
 .Command
-include::{restdocdir}/get-health/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-health/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-health/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-health/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-health/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-health/response-body.adoc[]
 
 ****
 
@@ -50,7 +47,7 @@ This built-in operation must be enabled.
 .endpoint.properties
 [source,properties,options="nowrap"]
 ----
-include::{includedir}/lib/backend-data/src/main/resources/endpoint.properties[tags=management]
+include::{projectdir}/lib/backend-data/src/main/resources/endpoint.properties[tags=management]
 ----
 
 See https://docs.spring.io/spring-boot/reference/actuator/endpoints.html[Spring Boot Actuator Endpoints] for more information.
@@ -62,13 +59,13 @@ The _liveness probe_ indicates whether the application is running.
 ****
 
 .Command
-include::{restdocdir}/get-health-liveness/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-health-liveness/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-health-liveness/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-health-liveness/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-health-liveness/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-health-liveness/response-body.adoc[]
 
 ****
 
@@ -77,7 +74,7 @@ This built-in operation must be enabled.
 .endpoint.properties
 [source,properties,options="nowrap"]
 ----
-include::{includedir}/lib/backend-data/src/main/resources/endpoint.properties[tags=management]
+include::{projectdir}/lib/backend-data/src/main/resources/endpoint.properties[tags=management]
 ----
 
 See https://docs.spring.io/spring-boot/reference/actuator/endpoints.html[Spring Boot Actuator Endpoints] for more information.
@@ -89,13 +86,13 @@ The _readiness probe_ indicates whether the application is ready to respond to r
 ****
 
 .Command
-include::{restdocdir}/get-health-readiness/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-health-readiness/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-health-readiness/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-health-readiness/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-health-readiness/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-health-readiness/response-body.adoc[]
 
 ****
 
@@ -104,7 +101,7 @@ This built-in operation must be enabled.
 .endpoint.properties
 [source,properties,options="nowrap"]
 ----
-include::{includedir}/lib/backend-data/src/main/resources/endpoint.properties[tags=management]
+include::{projectdir}/lib/backend-data/src/main/resources/endpoint.properties[tags=management]
 ----
 
 See https://docs.spring.io/spring-boot/reference/actuator/endpoints.html[Spring Boot Actuator Endpoints] for more information.
@@ -117,13 +114,13 @@ This operation loads the current application version from the `VERSION` file in 
 ****
 
 .Command
-include::{restdocdir}/get-version-json/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-version-json/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-version-json/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-version-json/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-version-json/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-version-json/response-body.adoc[]
 
 ****
 
@@ -131,13 +128,13 @@ include::{restdocdir}/get-version-json/response-body.adoc[]
 ****
 
 .Command
-include::{restdocdir}/get-version-adoc/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-version-adoc/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-version-adoc/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-version-adoc/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-version-adoc/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-version-adoc/response-body.adoc[]
 
 ****
 
@@ -145,13 +142,13 @@ include::{restdocdir}/get-version-adoc/response-body.adoc[]
 ****
 
 .Command
-include::{restdocdir}/get-version-html/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-version-html/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-version-html/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-version-html/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-version-html/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-version-html/response-body.adoc[]
 
 ****
 

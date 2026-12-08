@@ -1,0 +1,14 @@
+== Template and product repositories
+
+A dedicated template project lives in its own repository and implements and proves the fundamental technologies that realize ADRs and the cross-cutting concepts derived from them.
+Realization means creating and maintaining skills and implementation guides, and providing baseline implementations with extension points so business logic integrates clearly and simply.
+A matching agile development process supports the flow between template and product.
+
+Template project::
+Develops, proves, and releases skills, implementation guides, and baseline implementations (for example with load tests) before they may be transferred.
+When a product feature needs a new capability in a skill, implementation guide, or baseline implementation, that capability is built and proven here first.
+
+Product project::
+The customer-facing product lives in a separate repository.
+It receives only transferred, proven, and released skills, implementation guides, and baseline implementations from the template project and uses those skills to develop and improve the product continuously.
+Skills, implementation guides, and baseline implementations are not changed in the product project — only the product-specific part changes — so the product runs a stable AI-supported implementation process.

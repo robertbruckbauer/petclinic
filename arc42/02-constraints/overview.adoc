@@ -1,0 +1,34 @@
+== Constraints
+
+Project name::
+The product and platform are named *{projectname}*.
+Repositories, delivery artifacts, and documentation use that name as the durable project identity.
+The project {projectname} is experimental: it shows the use of a complex Spring Boot stack and a non-trivial domain model with sophisticated support from an AI agent as the so-called digital team member.
+
+Domain language::
+English is the only domain and documentation language.
+Shared model names, APIs, and architecture wording stay in English so teams share one vocabulary.
+
+Java LTS only::
+Services run on the current Java LTS line only — not non-LTS feature releases, and not an older LTS held back by tooling pins.
+Adopt each new Java LTS as soon as possible.
+
+Java base package::
+All Java code uses the base package `esy`.
+The link to the project name stays in the repository name only.
+
+Version control::
+The project {projectname} uses Git for version control in this repository, hosted by GitHub.
+
+Database platform::
+PostgreSQL is the primary choice as the database server for system integration and production stages.
+Other major database platforms are supported and limited through the Liquibase abstraction.
+In-memory HyperSQL is accepted for development only (e.g. for test automation).
+
+Container-image delivery::
+Every delivery artifact ships as a container image.
+That is the unit promoted through pipelines and environments; bare JVM archives are not the deployment form.
+
+Kubernetes deployment::
+Services run on a Kubernetes cluster.
+Hosting, scaling, and rolling updates follow that platform design principles.

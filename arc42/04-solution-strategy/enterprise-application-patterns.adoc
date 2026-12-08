@@ -1,0 +1,265 @@
+== Enterprise Application Patterns
+
+The mind map groups used patterns by https://iso25000.com/index.php/en/iso-25000-standards/iso-25010[ISO/IEC 25010] product quality characteristics (two levels: characteristic, then pattern).
+Only characteristics that have used patterns appear.
+The description list is alphabetical and states where each pattern is used; keyword bullets name the realizing building blocks.
+
+[plantuml, enterprise-application-patterns-mindmap, svg]
+----
+@startmindmap
+* System
+** Functional suitability
+*** [[https://martinfowler.com/eaaCatalog/domainModel.html Domain Model]]
+*** [[https://martinfowler.com/bliki/DDD_Aggregate.html Aggregate]]
+*** [[https://martinfowler.com/eaaCatalog/repository.html Repository]]
+** Performance efficiency
+*** [[https://learn.microsoft.com/en-us/azure/architecture/patterns/compute-resource-consolidation Compute Resource Consolidation]]
+*** [[https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs CQRS]]
+*** [[https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-aggregation Gateway Aggregation]]
+*** [[https://martinfowler.com/eaaCatalog/queryObject.html Query Object]]
+*** [[https://martinfowler.com/eaaCatalog/lazyLoad.html Lazy Load]]
+*** [[https://martinfowler.com/eaaCatalog/identityMap.html Identity Map]]
+*** [[https://martinfowler.com/eaaCatalog/embeddedValue.html Embedded Value]]
+** Compatibility
+*** [[https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer Anti-Corruption Layer]]
+*** [[https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-routing Gateway Routing]]
+*** [[https://martinfowler.com/eaaCatalog/mapper.html Mapper]]
+left side
+** Reliability
+*** [[https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead Bulkhead]]
+*** [[https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring Health Endpoint Monitoring]]
+*** [[https://martinfowler.com/eaaCatalog/unitOfWork.html Unit of Work]]
+*** [[https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html Optimistic Offline Lock]]
+*** [[https://martinfowler.com/eaaDev/DomainEvent.html Domain Event]]
+*** [[https://martinfowler.com/bliki/ParallelChange.html Parallel Change]]
+** Security
+*** [[https://learn.microsoft.com/en-us/azure/architecture/patterns/federated-identity Federated Identity]]
+*** [[https://learn.microsoft.com/en-us/azure/architecture/patterns/gatekeeper Gatekeeper]]
+*** [[https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-offloading Gateway Offloading]]
+** Maintainability
+*** [[https://martinfowler.com/eaaCatalog/separatedInterface.html Separated Interface]]
+*** [[https://martinfowler.com/eaaCatalog/dataMapper.html Data Mapper]]
+*** [[https://martinfowler.com/articles/injection.html Dependency Injection]]
+*** [[https://martinfowler.com/eaaCatalog/layerSupertype.html Layer Supertype]]
+*** [[https://martinfowler.com/articles/evodb.html Evolutionary Database Design]]
+** Portability
+*** [[https://learn.microsoft.com/en-us/azure/architecture/patterns/external-configuration-store External Configuration Store]]
+*** [[https://martinfowler.com/bliki/ImmutableServer.html Immutable Server]]
+@endmindmap
+----
+
+https://martinfowler.com/bliki/DDD_Aggregate.html[Aggregate]::
+Aggregate roots own consistency boundaries in the domain model.
++
+* `backend-api`
+* `backend-data`
+* `spring-boot-starter-data-jpa`
+* `spring-boot-starter-validation`
+
+https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer[Anti-Corruption Layer]::
+Gateway servers as anti-corruption inbound adapters map partner contracts onto the domain API so foreign models do not leak into the backend server.
++
+* `gateway`
+* `backend-api`
+* `spring-boot-starter-web`
+
+https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead[Bulkhead]::
+Noisy or failing partners stay isolated in their own gateway server so one integration cannot exhaust the backend resource server.
++
+* `gateway`
+* `spring-boot-starter-web`
+
+https://learn.microsoft.com/en-us/azure/architecture/patterns/compute-resource-consolidation[Compute Resource Consolidation]::
+Domain API work runs in one monolithic backend resource server (few memory-rich instances) rather than one backend microservice per domain slice.
++
+* `backend`
+* `backend-data`
+* `spring-boot-starter-web`
+* `spring-boot-starter-data-jpa`
+* `spring-boot-starter-data-rest`
+* `spring-boot-starter-graphql`
+
+https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs[CQRS]::
+Writes stay on Spring Data REST CRUD against the domain model; cross-table and plan-sensitive reads use Spring GraphQL and dedicated query APIs instead of overloading the same CRUD surface.
++
+* `backend`
+* `backend-data`
+* `jOOQ`
+* `queryDSL`
+* `spring-boot-starter-data-rest`
+* `spring-boot-starter-graphql`
+* `spring-boot-starter-jooq`
+
+https://martinfowler.com/eaaCatalog/dataMapper.html[Data Mapper]::
+Hibernate maps entities to the database server via Spring Data JPA (not Active Record as the API style).
++
+* `backend-data`
+* `spring-boot-starter-data-jpa`
+
+https://martinfowler.com/articles/injection.html[Dependency Injection]::
+Spring’s IoC container wires backend server, gateway server, and migrate collaborators (prefer constructor injection) so application code depends on interfaces and configuration, not on manual lookups or service locators.
++
+* `backend`
+* `gateway`
+* `migrate`
+
+https://martinfowler.com/eaaCatalog/domainModel.html[Domain Model]::
+Rich domain entities are the internal API contract (Spring Data REST and Spring GraphQL bind to that model).
++
+* `backend-api`
+* `backend-data`
+* `spring-boot-starter-data-jpa`
+* `spring-boot-starter-data-rest`
+* `spring-boot-starter-graphql`
+* `spring-boot-starter-validation`
+
+https://martinfowler.com/eaaDev/DomainEvent.html[Domain Event]::
+Domain events propagate aggregate changes inside the domain model so side effects stay intentional and traceable.
++
+* `backend-api`
+* `backend-data`
+* `spring-boot-starter-data-jpa`
+
+https://martinfowler.com/eaaCatalog/embeddedValue.html[Embedded Value]::
+Owned embeds replace global attribute soup and keep reads lean.
++
+* `backend-api`
+* `spring-boot-starter-data-jpa`
+* `spring-boot-starter-validation`
+
+https://martinfowler.com/articles/evodb.html[Evolutionary Database Design]::
+Every schema and data change is a versioned Liquibase migration kept with the code; the migrate job applies those migrations as a planned delivery step, not as a side effect of starting a backend server.
++
+* `migrate`
+* `spring-boot-starter-jdbc`
+
+https://learn.microsoft.com/en-us/azure/architecture/patterns/external-configuration-store[External Configuration Store]::
+Runtime settings for container instances come from outside the image (for example Kubernetes config and secrets) so the same image runs in every environment.
++
+* `backend`
+* `gateway`
+* `migrate`
+
+https://learn.microsoft.com/en-us/azure/architecture/patterns/federated-identity[Federated Identity]::
+Partner identity providers authenticate at the edge; the backend resource server consumes a normalized JWT (tenant, roles) instead of every outward identity dialect.
++
+* `gateway`
+* `backend`
+* `spring-boot-starter-security`
+* `spring-boot-starter-oauth2-resource-server`
+
+https://learn.microsoft.com/en-us/azure/architecture/patterns/gatekeeper[Gatekeeper]::
+Only {projectname} gateway servers reach the private backend resource server (mTLS); Spring Security protects the domain API endpoints behind that boundary.
++
+* `gateway`
+* `backend`
+* `spring-boot-starter-security`
+* `spring-boot-starter-oauth2-resource-server`
+
+https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-aggregation[Gateway Aggregation]::
+A gateway composes multiple backend domain-API calls into one partner-facing operation when the outward use case needs it.
++
+* `gateway`
+* `backend`
+* `spring-boot-starter-web`
+
+https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-offloading[Gateway Offloading]::
+Partner-specific authentication, protocol dialects, and edge concerns stay on the gateway so the backend server keeps a normalized trust model.
++
+* `gateway`
+* `spring-boot-starter-web`
+* `spring-boot-starter-security`
+
+https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-routing[Gateway Routing]::
+Partner and channel traffic is steered to the gateway (and backend surfaces) that match the use case; gateways remain thin Spring Boot delivery artifacts that scale out at the edge.
++
+* `gateway`
+* `spring-boot-starter-web`
+
+https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring[Health Endpoint Monitoring]::
+Backend server and gateway servers expose health endpoints so the Kubernetes cluster and operators can probe readiness and liveness.
++
+* `backend`
+* `gateway`
+* `spring-boot-starter-actuator`
+
+https://martinfowler.com/eaaCatalog/identityMap.html[Identity Map]::
+Same-session identity via the JPA / Hibernate persistence context.
++
+* `backend-data`
+* `spring-boot-starter-data-jpa`
+
+https://martinfowler.com/bliki/ImmutableServer.html[Immutable Server]::
+Each delivery artifact is built once as a container image and never patched in place; new versions replace running instances on the Kubernetes cluster.
++
+* `backend`
+* `gateway`
+* `migrate`
+
+https://martinfowler.com/eaaCatalog/layerSupertype.html[Layer Supertype]::
+Shared entity and controller bases give uniform lifecycle hooks for logging and consistent extension points.
++
+* `backend-api`
+* `backend-data`
+* `spring-boot-starter-data-jpa`
+* `spring-boot-starter-web`
+
+https://martinfowler.com/eaaCatalog/lazyLoad.html[Lazy Load]::
+Associations stay controlled so default CRUD payloads do not pull unexpected graphs.
++
+* `backend-data`
+* `spring-boot-starter-data-jpa`
+* `spring-boot-starter-data-rest`
+
+https://martinfowler.com/eaaCatalog/mapper.html[Mapper]::
+OpenAPI-driven mapping of partner contracts onto the domain API inside gateway servers.
++
+* `gateway`
+* `backend-api`
+* `spring-boot-starter-web`
+
+https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html[Optimistic Offline Lock]::
+Version / ETag concurrency on the domain API so stale writes fail safely.
++
+* `backend-data`
+* `spring-boot-starter-data-jpa`
+* `spring-boot-starter-data-rest`
+
+https://martinfowler.com/bliki/ParallelChange.html[Parallel Change]::
+Database and software roll out expand–migrate–contract style: Liquibase changes stay compatible so backend versions *n* and *n+1* run against database *n+1* after the migrate job; on Kubernetes, new container image replicas come up beside old ones and traffic moves over without stopping the whole system.
++
+* `migrate`
+* `backend`
+* `gateway`
+* `spring-boot-starter-jdbc`
+
+https://martinfowler.com/eaaCatalog/queryObject.html[Query Object]::
+QueryDSL predicates on Spring Data JPA, and jOOQ where the execution plan matters.
++
+* `backend-data`
+* `jOOQ`
+* `queryDSL`
+* `spring-boot-starter-data-jpa`
+* `spring-boot-starter-jooq`
+
+https://martinfowler.com/eaaCatalog/repository.html[Repository]::
+Spring Data repositories are the database abstraction behind the backend domain API.
++
+* `backend-data`
+* `spring-boot-starter-data-jpa`
+
+https://martinfowler.com/eaaCatalog/separatedInterface.html[Separated Interface]::
+Shared API types stay in a light module while the heavy Spring Data / Hibernate stack stays with the backend runtime.
++
+* `backend-api`
+* `backend-data`
+* `spring-boot-starter-data-jpa`
+* `spring-boot-starter-data-rest`
+* `spring-boot-starter-graphql`
+
+https://martinfowler.com/eaaCatalog/unitOfWork.html[Unit of Work]::
+JPA / Hibernate persistence context; GraphQL cross-table work commits as one unit.
++
+* `backend-data`
+* `spring-boot-starter-data-jpa`
+* `spring-boot-starter-graphql`

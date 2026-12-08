@@ -1,0 +1,86 @@
+= ADR 0007: Gateway as Anti-Corruption inbound adapter
+
+[cols="1,3"]
+|===
+|Status |proposed
+|Created at |2026-11-12
+|Updated at |2026-12-08
+|Decided by |
+|===
+
+== Context and problem statement
+
+ADR 0009 exposes the domain model as the application server's JSON API.
+That full surface is appropriate inside the {projectname} ecosystem, but it is not a feasible contract for customer and other external systems: their APIs diverge, may use protocols such as SOAP, and must not couple to our domain shape.
+
+Something must sit between those systems and the application server so external contracts can change without polluting the domain API, and so systems outside our control never call the backend directly.
+
+A related challenge is whether that adaptation must be a *separate* deployable at all: colocating OpenAPI (or equivalent) gateway concerns in the application server would avoid an extra hop and the serialization cost between gateway and backend, especially if many gateways multiply that path.
+The counter-pressure is security and change isolation: the backend should remain an internal resource server with no outward surface, while external-facing adapters must absorb diverse protocols and auth schemes and be patchable without redeploying the resource server.
+
+How the application server itself is decomposed (one resource server versus one per domain slice) is a separate decision; see xref:0005-backend-resource-server.adoc[ADR 0005].
+
+== Considered options
+
+=== Separately deployed gateways as anti-corruption inbound adapters
+
+Introduce one or more gateways beside the application server as separate deployables — not only a logical mapping layer inside the backend.
+
+A gateway is an anti-corruption inbound adapter: it maps the API a given customer or external system needs onto the application server's domain model API.
+Gateways are kept simple and are driven mainly from OpenAPI (or equivalent contract) documentation with code generation from that contract.
+Where an external system requires diverging communication protocols (REST, SOAP, messaging such as RabbitMQ, and similar), only the gateway adapts; the domain model API stays unchanged.
+Prefer a microservice-style split at the gateway layer: thin, fast-starting, independently scalable adapters rather than one heavyweight outward process that mixes every protocol and auth scheme.
+
+Trust boundary::
+Customer and other systems outside the {projectname} ecosystem may talk only to gateways.
+They must not call the application server.
+Gateways call the application server over mTLS.
+Only gateway servers are allowed that path.
+mTLS (private certificates under {projectname} key management) is preferred over exposing the backend on ordinary HTTPS with bearer tokens alone, because the attack surface shrinks to known gateway identities.
+
+Independent change::
+Gateways must be deployable and patchable without redeploying the application server, so an outward security-protocol or contract change does not force a backend release.
+
+Cardinality of gateway deployables (one shared gateway with adapters, technology-oriented gateways such as REST vs SOAP vs messaging, or one gateway per customer / integration partner) is left open; all remain viable.
+Technology-oriented splits are the minimum useful cut when they keep each gateway lean enough for fast start and low-risk patching.
+That choice is independent of how many resource servers exist behind the gateways.
+
+Authorization between customer systems and a gateway, and how tenant or permission context becomes JWT communication from gateway to backend, is out of scope here and needs a separate ADR.
+The intended direction is that the gateway normalizes partner-specific auth into a standard JWT (tenant, roles) so the resource server does not implement every outward auth variant.
+
+This option accepts an extra hop and (de)serialization between gateway and backend as the cost of the trust boundary.
+
+=== Expose the backend domain model as API directly to external systems
+
+Rejected because the full domain surface is unsuitable as a customer contract and would force external concerns into the domain model.
+
+=== Colocate gateway / OpenAPI adaptation inside the application server
+
+Rejected as the default: it saves an internal hop and duplicate (de)serialization, but couples external protocol and auth changes to backend releases, enlarges the outward attack surface of the resource server, and mixes anti-corruption concerns into the domain API process.
+A logical ACL without process isolation does not meet the trust-boundary and independent-patch goals above.
+
+=== Hand-written DTOs and controllers on the application server per customer
+
+Rejected because that mixes anti-corruption mapping into the backend and couples domain evolution to each external API.
+
+=== Protocol-specific clients embedded in the application server
+
+Rejected because it would change the backend for each external protocol (for example SOAP there) instead of isolating adaptation in the gateway.
+
+== Decision
+
+Proposed direction: put external systems behind separately deployed gateway anti-corruption inbound adapters; only {projectname} gateways reach the resource server via mTLS.
+Gateway cardinality remains an open operational variable; customer-facing authorization and JWT propagation to the backend server are a separate decision.
+Accept when gateway implementation starts (see the Gateway server implementation debt).
+
+=== Consequences
+
+* The domain model API stays clean and internal; external divergence stops at the gateway.
+* Diverging protocols (including SOAP and messaging) can be supported without changing the application server's API.
+* OpenAPI-first contracts keep gateways thin and mostly generated rather than hand-mapped.
+* mTLS between gateway and backend limits who can reach the resource server; network and identity setup must enforce that.
+* Outward auth and contract patches can target gateways alone when the backend stays closed to the outside.
+
+=== Cross-cutting concepts
+
+* Microservice Anti-Corruption Layer

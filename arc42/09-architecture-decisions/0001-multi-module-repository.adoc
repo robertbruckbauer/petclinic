@@ -1,0 +1,47 @@
+= ADR 0001: Multi-Module Repository
+
+[cols="1,3"]
+|===
+|Status |accepted
+|Created at |2026-11-28
+|Updated at |2026-11-30
+|Decided by |Architect
+|===
+
+== Context and problem statement
+
+Backend server and gateway servers share domain types and API contracts but must ship as separate delivery artifacts.
+If those concerns live in disconnected codebases or a single fat module, dependency edges become either duplicated and unsafe or too coarse to evolve gateways independently of the backend.
+The project {projectname} needs one repository with a multi-module layout that makes shared dependencies efficient and safe while still producing multiple container images (for example gateway, backend, migrate-job).
+
+== Considered options
+
+=== Multi-module monorepo with app and lib modules
+
+One repository holds runnable `app/` modules and shared `lib/` modules.
+`lib/` modules expose only the types and contracts gateways and backends may share (for example domain/API types without pulling the full server stack).
+`app/` modules are the delivery artifacts built into distinct container images: gateway server(s), backend server, migrate job, and similar jobs.
+Module boundaries encode allowed dependencies so gateways stay thin and the backend remains the closed resource server.
+
+=== Separate repositories per delivery artifact
+
+Rejected as the default: shared domain contracts would duplicate or require published intermediate artifacts too early, slowing safe co-evolution of backend and gateways.
+
+=== Single module producing one uber-artifact
+
+Rejected as the default: it cannot produce independently patchable gateway images and a closed backend image with clear classpath boundaries.
+
+== Decision
+
+Use a multi-module setup in one repository so backend and gateway dependencies stay efficient and safe, while the build produces multiple container images (gateway, backend, migrate-job, and further apps as needed).
+
+=== Consequences
+
+* Shared domain/API libraries can be depended on without pulling the full backend runtime into every gateway.
+* Each delivery artifact maps to its own container image and can be patched or scaled on its own lifecycle where the architecture requires it.
+* Module dependency rules must be enforced so thin edge apps do not accidentally become a second backend.
+* Repository merge with the arc42 overview remains a later step (deferred repository merge); this ADR governs module layout inside the implementation repository.
+
+=== Cross-cutting concepts
+
+None

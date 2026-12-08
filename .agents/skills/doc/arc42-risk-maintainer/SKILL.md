@@ -1,48 +1,73 @@
 ---
 name: arc42-risk-maintainer
-description: 'Add or update a row in arc42 chapter 11''s risk table; use for prompts like "Record a risk about ..." or "Update the mitigation for risk ...".'
+description: Add or update a row in the risk register of arc42 chapter 11; use for prompts like "Record a risk about ..." or "Update the mitigation for risk ...".
 ---
 
 ## Task preconditions
 
-You MUST NOT generate a risk table edit if even one of the preconditions is not met.
+You MUST NOT modify the risk register edit if even one of the preconditions is not met.
 
 ### Identify target risk
 
 Extract the risk's name from the request.
-Check `doc/arc42/11-risks-and-technical-debt.adoc`'s table for an existing row with the same or an equivalent name (if one exists, this is an update to that row, not a new one).
-Risks use **no numbering** — a risk is identified only by its name in the Risk column.
-
-### Determine likelihood and impact
-
-Extract or estimate likelihood and impact, each on a 1 (low) – 3 (high) scale, grounded in what was actually verified about the system (read the relevant code/config first — do not guess). Compute `Score = likelihood × impact`.
+Check the risk register in `arc42/11-risks-and-debts/risks.adoc`'s table for an existing row with the same or an equivalent name.
+If one exists, this is an update to that row, not a new one.
 
 ## Task steps
 
-### Add or update the table row
+See `arc42/AGENTS.md` on how a document is produced or updated.
 
-`doc/arc42/11-risks-and-technical-debt.adoc` holds exactly one table, columns `Risk | Score | Mitigation`:
+### Create or update a risk
 
-- **Risk** — the risk's name, no ID prefix.
-- **Score** — formatted as `{score} ({likelihood} × {impact})`, e.g. `3 (1 × 3)`.
-- **Mitigation** — leave empty if none is planned yet, or state what mitigates it (may reference an ADR under `doc/arc42/adr/` or an OpenSpec capability).
+The root cause of a risk is an **issue**.
+Add a risk on request or through a calling skill such as `arc42-overview-maintainer`.
+Name should make the issue obvious.
+Mitigation should state how to resolve the issue.
+Do not invent compensating ADRs or cross-cutting concepts.
+ADR `xref`s may be used when they add clarity.
 
-There is no separate file per risk — everything lives in this one table. Do not create a risk note under `obsidian/`.
+The following table shows some examples:
 
-### Cross-link an ADR, if the mitigation is a planned future change
+| Issue | Severity | Score guidance | Why |
+| --- | --- | --- | --- |
+| Product or quality goal without confirming ADR | Very high | `9 (3 × 3)` | Strategic importance; an unbacked goal leaves architecture undirected |
+| ADR without evidencing cross-cutting concept | High | `6 (2 × 3)` | Large impact; decision without a shared design idea is hard to apply consistently |
+| Cross-cutting concept without implementation guides & skills | Low | `2 (1 × 2)` | Usually delayed writing, or experiments during implementation take longer than planned |
 
-If the mitigation references a decision not yet made, point at its ADR (`doc/arc42/adr/{NNNN}-{title}.adoc`) rather than restating the decision's content in the Mitigation cell.
+For risks outside this table, continue with a relentless interview with the `grilling` skill to clarify the issue, estimate likelihood and impact for the risk score and identify a risk mitigation.
+
+### Update the risk register
+
+The risk register in `arc42/11-risks-and-debts/risks.adoc` holds risks in the level 2 section `Risks` in a table with columns `Risk | Score | Mitigation`:
+
+- **Risk** — the risk's name.
+- **Score** — risk score displayed as `{score} ({likelihood} × {impact})`, e.g. `3 (1 × 3)`.
+- **Mitigation** — risk mitigation.
+
+Risks use **no numbering** — a risk is identified only by its name in the Risk column.
+
+Keep the table ordered by **Score** descending (highest score first). After every change, sort the table.
+
+There is no separate file per risk — everything lives in this one table.
+
+### Remove a risk
+
+A risk may be removed when its issue is resolved.
+Do **not** remove a risk automatically.
+Always grill the user with the `grilling` skill on whether they really think the risk is gone.
+Remove the risk row only if the user confirms; otherwise leave it.
+Do not keep a history.
 
 ## Validation checklist
 
-- [ ] The risk has no numeric ID — only a name in the Risk column
-- [ ] Score is written as `{score} ({likelihood} × {impact})` with both factors in 1–3
-- [ ] Mitigation is either empty or names a concrete mitigation/ADR, not a vague placeholder
-- [ ] No risk exists as a separate file anywhere in `obsidian/` or elsewhere — the table in chapter 11 is the only copy
-- [ ] Likelihood/impact were grounded in something actually checked, not guessed
-- [ ] The Mitigation cell references no file under `plans/`
-- [ ] No file under `plans/` is referenced from the risk table
+- [ ] Risk name makes the issue obvious
+- [ ] Mitigation states how to resolve the issue
+- [ ] Row lives only in `arc42/11-risks-and-debts/risks.adoc`
+- [ ] Table rows are ordered by the score in descending order
+- [ ] A risk was removed only after user confirmation via grilling
+- [ ] Complies with `arc42/AGENTS.md` on how a document is produced or updated
 
 ## Task output
 
-Report the risk's name, its score, and whether this was a new row or an update to an existing one.
+Report the risk's name, its score, and mitigation.
+When a risk was removed, report that and the confirmation.

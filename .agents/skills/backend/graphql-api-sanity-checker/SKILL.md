@@ -26,7 +26,7 @@ Use doc/service/template/spring-graphql.adoc as the reference template.
 
 ### Verify implementation files alignment
 
-  Use doc/concept/spring/endpoint.adoc as the implementation baseline.
+  Use doc/backend/endpoint.adoc as the implementation baseline.
   - Compare documentation descriptions with actual implementation changes
   - Verify new/modified queries and mutations are documented
   - Validate parameter descriptions against updated resolver method signatures

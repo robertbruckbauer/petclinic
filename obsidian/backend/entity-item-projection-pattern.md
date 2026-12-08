@@ -3,7 +3,7 @@ category: backend
 related:
   - spring-data-rest-conventions.md
 status: current
-updated: 2026-09-08
+updated: 2026-11-30
 ---
 
 # Entity/Item projection pattern
@@ -12,4 +12,4 @@ Every entity (`Owner`, `Pet`, `Vet`, ...) has a companion `{Entity}Item` class â
 
 The same `{Entity}Item` classes have a second use beyond that dedicated endpoint: any entity's own JSON also embeds one wherever it has a relation, computed on the fly (e.g. `Pet`'s response carries `ownerItem`, not the `owner` relation itself, which is write-only). See `openspec/specs/backend/backend-api-conventions/spec.md`'s relation-item requirement â€” same projection class, different call site.
 
-Implementation baseline: `doc/concept/spring/_json-jpa-entity.adoc`.
+Implementation baseline: `doc/backend/json-jpa-entity.adoc`.

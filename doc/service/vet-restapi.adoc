@@ -1,6 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
-:restdocdir: {includedir}/lib/backend-data/build/generated-snippets
 = Vet REST API
 
 REST-API for managing veterinarians in the pet clinic application.
@@ -10,16 +7,16 @@ It provides standard CRUD operations and a search endpoint that returns items.
 
 === Vet
 
-include::{includedir}/lib/backend-api/src/main/java/esy/api/clinic/Vet.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/Vet.adoc[]
 
 The liquibase script defines the database table.
 
 .Liquibase
 [source,xml,options="nowrap"]
 ----
-include::{includedir}/lib/backend-data/src/main/resources/liquibase/v1/vet.xml[]
-include::{includedir}/lib/backend-data/src/main/resources/liquibase/v1/vet_skill.xml[]
-include::{includedir}/lib/backend-data/src/main/resources/liquibase/v1/vet_species.xml[]
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v1/vet.xml[]
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v1/vet_skill.xml[]
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v1/vet_species.xml[]
 ----
 
 NOTE: The `vet_skill` and `vet_species` tables do not have a unique constraint on the `(id, skill)` or `(id, species)` column pairs.
@@ -31,7 +28,7 @@ The entity class `Vet` is the aggregate root.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{includedir}/lib/backend-api/src/main/java/esy/api/clinic/Vet.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/Vet.java[indent=0,tags=properties]
 ----
 
 The item class `VetItem` is a simplified representation of the entity `Vet` for item selection purposes.
@@ -39,7 +36,7 @@ The item class `VetItem` is a simplified representation of the entity `Vet` for 
 .Item
 [source,java,options="nowrap"]
 ----
-include::{includedir}/lib/backend-api/src/main/java/esy/api/clinic/VetItem.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/VetItem.java[indent=0,tags=properties]
 ----
 
 == Operations
@@ -52,13 +49,13 @@ Response is of type `Vet`.
 ****
 
 .Command
-include::{restdocdir}/post-api-vet/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-vet/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/post-api-vet/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-vet/http-request.adoc[]
 
 .Response
-include::{restdocdir}/post-api-vet/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-vet/response-body.adoc[]
 
 ****
 
@@ -76,13 +73,13 @@ Response is of type `Vet`.
 ****
 
 .Command
-include::{restdocdir}/put-api-vet/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-vet/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/put-api-vet/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-vet/http-request.adoc[]
 
 .Response
-include::{restdocdir}/put-api-vet/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-vet/response-body.adoc[]
 
 ****
 
@@ -106,13 +103,13 @@ Response is of type `Vet`.
 ****
 
 .Command
-include::{restdocdir}/patch-api-vet-name/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-vet-name/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/patch-api-vet-name/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-vet-name/http-request.adoc[]
 
 .Response
-include::{restdocdir}/patch-api-vet-name/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-vet-name/response-body.adoc[]
 
 ****
 
@@ -133,13 +130,13 @@ TIP: The descriptions of attributes other than name are omitted for simplicity b
 ****
 
 .Command
-include::{restdocdir}/patch-api-vet-skill/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-vet-skill/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/patch-api-vet-skill/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-vet-skill/http-request.adoc[]
 
 .Response
-include::{restdocdir}/patch-api-vet-skill/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-vet-skill/response-body.adoc[]
 
 ****
 
@@ -158,13 +155,13 @@ This operation reports `Precondition Failed` or code 412 if the entity is outdat
 ****
 
 .Command
-include::{restdocdir}/patch-api-vet-species/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-vet-species/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/patch-api-vet-species/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-vet-species/http-request.adoc[]
 
 .Response
-include::{restdocdir}/patch-api-vet-species/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-vet-species/response-body.adoc[]
 
 ****
 
@@ -207,13 +204,13 @@ Find 10 vets on page 1
 ****
 
 .Command
-include::{restdocdir}/get-api-vet/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-vet/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-api-vet/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-vet/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-api-vet/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-vet/response-body.adoc[]
 
 ****
 
@@ -238,13 +235,13 @@ It always returns the full filtered result set.
 ****
 
 .Command
-include::{restdocdir}/get-api-vet-item/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-vet-item/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-api-vet-item/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-vet-item/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-api-vet-item/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-vet-item/response-body.adoc[]
 
 ****
 
@@ -253,13 +250,13 @@ The following example shows a filtered request:
 ****
 
 .Command
-include::{restdocdir}/get-api-vet-item-filtered/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-vet-item-filtered/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-api-vet-item-filtered/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-vet-item-filtered/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-api-vet-item-filtered/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-vet-item-filtered/response-body.adoc[]
 
 ****
 
@@ -273,13 +270,13 @@ The response is of type `Vet`.
 ****
 
 .Command
-include::{restdocdir}/get-api-vet-by-id/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-vet-by-id/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-api-vet-by-id/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-vet-by-id/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-api-vet-by-id/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-vet-by-id/response-body.adoc[]
 
 ****
 
@@ -295,13 +292,13 @@ The response is of type `Vet`.
 ****
 
 .Command
-include::{restdocdir}/delete-api-vet/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-vet/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/delete-api-vet/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-vet/http-request.adoc[]
 
 .Response
-include::{restdocdir}/delete-api-vet/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-vet/response-body.adoc[]
 
 ****
 

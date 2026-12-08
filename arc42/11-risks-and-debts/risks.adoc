@@ -1,0 +1,82 @@
+== Risks
+
+[cols="3,1,3"]
+|===
+|Risk |Score |Mitigation
+
+|Customer-facing authorization and JWT propagation to the backend server without confirming ADR
+|9 (3 × 3)
+|Record an ADR for partner auth at gateway servers and how tenant/permission context becomes JWT communication to the backend server (xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007] leaves this out of scope)
+
+|xref:09-architecture-decisions/0001-multi-module-repository.adoc[ADR 0001] without evidencing cross-cutting concept
+|6 (2 × 3)
+|Add a cross-cutting concept for the multi-module repository layout (app/lib boundaries and multi-image delivery)
+
+|xref:09-architecture-decisions/0004-backend-runtime-platform.adoc[ADR 0004] without evidencing cross-cutting concept
+|6 (2 × 3)
+|Add a cross-cutting concept for the Spring Boot backend runtime platform
+
+|xref:09-architecture-decisions/0006-gateway-runtime-platform.adoc[ADR 0006] without evidencing cross-cutting concept
+|6 (2 × 3)
+|Add a cross-cutting concept for the Spring Boot gateway runtime platform
+
+|xref:09-architecture-decisions/0002-module-build-management.adoc[ADR 0002] without evidencing cross-cutting concept
+|6 (2 × 3)
+|Add a cross-cutting concept for Gradle module build management in the multi-module repository
+
+|xref:09-architecture-decisions/0013-domain-model-with-orm.adoc[ADR 0013] without evidencing cross-cutting concept
+|6 (2 × 3)
+|Add a cross-cutting concept for Hibernate as the database object-relational mapper behind Spring Data JPA
+
+|xref:09-architecture-decisions/0014-kubernetes-deployment-tool.adoc[ADR 0014] without evidencing cross-cutting concept
+|6 (2 × 3)
+|Add a cross-cutting concept for Helm as the Kubernetes deployment tool for delivery artifacts
+
+|Gateway cardinality (per technology, partner, or domain slice) can still create an operational deploy-and-patch burden even with a single backend server
+|4 (2 × 2)
+|Keep gateway cardinality undecided until integration-partner needs are clearer; prefer the leanest cut that still isolates outward protocols and auth (xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007]); backend sprawl avoided by xref:09-architecture-decisions/0005-backend-resource-server.adoc[ADR 0005]
+
+|A monolithic backend server shares deploy, failure, and scale fate across domain slices that may later need isolation
+|4 (2 × 2)
+|Revisit xref:09-architecture-decisions/0005-backend-resource-server.adoc[ADR 0005] when a domain slice needs independent release or failure isolation the monolith cannot provide
+
+|Cross-cutting concept "Monolithic Resource Server" without implementation guides & skills
+|2 (1 × 2)
+|Add an implementation guide under `doc/` for the monolithic backend server as the default resource-server cut, plus the skill that applies it
+
+|Cross-cutting concept "Microservice Anti-Corruption Layer" without implementation guides & skills
+|2 (1 × 2)
+|Add an implementation guide under `doc/` for many lightweight gateway servers as the partner-facing anti-corruption layer (horizontal scale at the edge), plus the skill that applies it
+
+|Cross-cutting concept "Database Server" without implementation guides & skills
+|2 (1 × 2)
+|Add an implementation guide under `doc/` for the PostgreSQL database-server role (ops parity, dialect/planner practices), plus the skill that applies it
+
+|Cross-cutting concept "Database Migrations" without implementation guides & skills
+|2 (1 × 2)
+|Add an implementation guide under `doc/` for the migrate job (planned Liquibase runs and one-time data-migration SQL), plus the skill that applies it
+
+|Cross-cutting concept "Database Housekeeping" without implementation guides & skills
+|2 (1 × 2)
+|Add an implementation guide under `doc/` for between-version changelog consolidation and remnant-column cleanup, plus the skill that applies it
+
+|Cross-cutting concept "REST API Exception Handling" without implementation guides & skills
+|2 (1 × 2)
+|Add an implementation guide under `doc/` for shared exception mapping on the backend (REST and GraphQL) and on gateways (generated controllers and REST API clients), plus the skill that applies it
+
+|Cross-cutting concept "Domain Model API Triad" without implementation guides & skills
+|2 (1 × 2)
+|Add a skill that applies the existing triad implementation guides (entity, repository, REST/GraphQL/query controllers)
+
+|Cross-cutting concept "REST API Filtering" without implementation guides & skills
+|2 (1 × 2)
+|Add a skill that applies the existing filtering implementation guide (`json-jpa-rest-controller`)
+
+|Cross-cutting concept "REST API Pagination" without implementation guides & skills
+|2 (1 × 2)
+|Add a skill that applies the existing pagination implementation guide (`json-jpa-rest-controller`)
+
+|Cross-cutting concept "REST API Sorting" without implementation guides & skills
+|2 (1 × 2)
+|Add a skill that applies the existing sorting implementation guide (`json-jpa-rest-controller`)
+|===

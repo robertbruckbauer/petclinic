@@ -3,7 +3,7 @@ category: backend
 related:
   - spring-data-rest-conventions.md
 status: current
-updated: 2026-09-05
+updated: 2026-11-30
 ---
 
 # QueryDSL repository pattern
@@ -15,4 +15,4 @@ Every entity repository extends two of this repo's own base interfaces (`lib/bac
 
 This is why REST filtering (`openspec/specs/backend/backend-api-conventions/spec.md`'s "request filtering" requirement) can support arbitrary case-insensitive substring/prefix filters per field without a bespoke query method for every combination — the `QuerydslBinderCustomizer` customizes how each field binds to a predicate.
 
-Implementation baseline: `doc/concept/spring/_querydsl-repository.adoc`.
+Implementation baseline: `doc/backend/json-jpa-querydsl-repository.adoc`.
