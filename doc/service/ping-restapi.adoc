@@ -1,6 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
-:restdocdir: {includedir}/lib/backend-data/build/generated-snippets
 = Ping REST API
 
 REST-API for checking service reachability and responsiveness.
@@ -14,14 +11,14 @@ TIP: This API uses a custom controller, not the standard endpoints provided by S
 
 === Ping
 
-include::{includedir}/lib/backend-api/src/main/java/esy/api/basis/Ping.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/basis/Ping.adoc[]
 
 The liquibase script defines the database table.
 
 .Liquibase
 [source,xml,options="nowrap"]
 ----
-include::{includedir}/lib/backend-data/src/main/resources/liquibase/v1/ping.xml[]
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v1/ping.xml[]
 ----
 
 The entity class `Ping` is the aggregate root.
@@ -29,7 +26,7 @@ The entity class `Ping` is the aggregate root.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{includedir}/lib/backend-api/src/main/java/esy/api/basis/Ping.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/basis/Ping.java[indent=0,tags=properties]
 ----
 
 == Operations
@@ -51,13 +48,13 @@ Response is of type `Ping`.
 ****
 
 .Command
-include::{restdocdir}/put-api-ping/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-ping/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/put-api-ping/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-ping/http-request.adoc[]
 
 .Response
-include::{restdocdir}/put-api-ping/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-ping/response-body.adoc[]
 
 ****
 
@@ -82,13 +79,13 @@ This operation returns a single persisted entity.
 ****
 
 .Command
-include::{restdocdir}/get-api-ping-by-id/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-ping-by-id/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-api-ping-by-id/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-ping-by-id/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-api-ping-by-id/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-ping-by-id/response-body.adoc[]
 
 ****
 

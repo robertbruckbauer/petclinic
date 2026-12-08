@@ -1,6 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
-:restdocdir: {includedir}/lib/backend-data/build/generated-snippets
 = Visit REST API
 
 REST-API for managing veterinary visits in the pet clinic application.
@@ -10,14 +7,14 @@ It provides standard CRUD operations, partial updates via PATCH, and advanced qu
 
 === Visit
 
-include::{includedir}/lib/backend-api/src/main/java/esy/api/clinic/Visit.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/Visit.adoc[]
 
 The liquibase script defines the database table.
 
 .Liquibase
 [source,xml,options="nowrap"]
 ----
-include::{includedir}/lib/backend-data/src/main/resources/liquibase/v1/visit.xml[]
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v1/visit.xml[]
 ----
 
 The entity class `Visit` is the aggregate root.
@@ -25,12 +22,12 @@ The entity class `Visit` is the aggregate root.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{includedir}/lib/backend-api/src/main/java/esy/api/clinic/Visit.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/Visit.java[indent=0,tags=properties]
 ----
 
 === Pet
 
-include::{includedir}/lib/backend-api/src/main/java/esy/api/client/Pet.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/Pet.adoc[]
 
 The entity class `Pet` is referenced.
 The pet is being treated.
@@ -38,7 +35,7 @@ The pet is being treated.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{includedir}/lib/backend-api/src/main/java/esy/api/client/Pet.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/Pet.java[indent=0,tags=properties]
 ----
 
 The item class `PetItem` is a simplified representation of the entity `Pet` for item selection purposes.
@@ -46,12 +43,12 @@ The item class `PetItem` is a simplified representation of the entity `Pet` for 
 .Item
 [source,java,options="nowrap"]
 ----
-include::{includedir}/lib/backend-api/src/main/java/esy/api/client/PetItem.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/PetItem.java[indent=0,tags=properties]
 ----
 
 === Vet
 
-include::{includedir}/lib/backend-api/src/main/java/esy/api/clinic/Vet.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/Vet.adoc[]
 
 The entity class `Vet` is referenced.
 The vet conducts the treatment.
@@ -59,7 +56,7 @@ The vet conducts the treatment.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{includedir}/lib/backend-api/src/main/java/esy/api/clinic/Vet.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/Vet.java[indent=0,tags=properties]
 ----
 
 The item class `VetItem` is a simplified representation of the entity `Vet` for item selection purposes.
@@ -67,7 +64,7 @@ The item class `VetItem` is a simplified representation of the entity `Vet` for 
 .Item
 [source,java,options="nowrap"]
 ----
-include::{includedir}/lib/backend-api/src/main/java/esy/api/clinic/VetItem.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/VetItem.java[indent=0,tags=properties]
 ----
 
 == Operations
@@ -80,13 +77,13 @@ Response is of type `Visit`.
 ****
 
 .Command
-include::{restdocdir}/post-api-visit/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-visit/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/post-api-visit/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-visit/http-request.adoc[]
 
 .Response
-include::{restdocdir}/post-api-visit/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-visit/response-body.adoc[]
 
 ****
 
@@ -104,13 +101,13 @@ Response is of type `Visit`.
 ****
 
 .Command
-include::{restdocdir}/put-api-visit/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-visit/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/put-api-visit/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-visit/http-request.adoc[]
 
 .Response
-include::{restdocdir}/put-api-visit/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-visit/response-body.adoc[]
 
 ****
 
@@ -134,13 +131,13 @@ Response is of type `Visit`.
 ****
 
 .Command
-include::{restdocdir}/patch-api-visit-date/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-visit-date/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/patch-api-visit-date/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-visit-date/http-request.adoc[]
 
 .Response
-include::{restdocdir}/patch-api-visit-date/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-visit-date/response-body.adoc[]
 
 ****
 
@@ -161,13 +158,13 @@ TIP: The descriptions of attributes other than `date` are omitted for simplicity
 ****
 
 .Command
-include::{restdocdir}/patch-api-visit-pet/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-visit-pet/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/patch-api-visit-pet/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-visit-pet/http-request.adoc[]
 
 .Response
-include::{restdocdir}/patch-api-visit-pet/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-visit-pet/response-body.adoc[]
 
 ****
 
@@ -186,13 +183,13 @@ This operation reports `Precondition Failed` or code 412 if data is outdated (in
 ****
 
 .Command
-include::{restdocdir}/patch-api-visit-vet/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-visit-vet/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/patch-api-visit-vet/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-visit-vet/http-request.adoc[]
 
 .Response
-include::{restdocdir}/patch-api-visit-vet/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-visit-vet/response-body.adoc[]
 
 ****
 
@@ -245,13 +242,13 @@ Find 10 visits on page 1
 ****
 
 .Command
-include::{restdocdir}/get-api-visit/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-visit/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-api-visit/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-visit/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-api-visit/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-visit/response-body.adoc[]
 
 ****
 
@@ -265,13 +262,13 @@ The response is of type `Visit`.
 ****
 
 .Command
-include::{restdocdir}/get-api-visit-by-id/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-visit-by-id/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-api-visit-by-id/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-visit-by-id/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-api-visit-by-id/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-visit-by-id/response-body.adoc[]
 
 ****
 
@@ -287,13 +284,13 @@ The response is of type `Pet`.
 ****
 
 .Command
-include::{restdocdir}/get-api-visit-pet/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-visit-pet/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-api-visit-pet/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-visit-pet/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-api-visit-pet/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-visit-pet/response-body.adoc[]
 
 ****
 
@@ -309,13 +306,13 @@ The response is of type `Vet`.
 ****
 
 .Command
-include::{restdocdir}/get-api-visit-vet/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-visit-vet/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/get-api-visit-vet/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-visit-vet/http-request.adoc[]
 
 .Response
-include::{restdocdir}/get-api-visit-vet/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-visit-vet/response-body.adoc[]
 
 ****
 
@@ -331,13 +328,13 @@ The response is of type `Visit`.
 ****
 
 .Command
-include::{restdocdir}/delete-api-visit/curl-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-visit/curl-request.adoc[]
 
 .Request
-include::{restdocdir}/delete-api-visit/http-request.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-visit/http-request.adoc[]
 
 .Response
-include::{restdocdir}/delete-api-visit/response-body.adoc[]
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-visit/response-body.adoc[]
 
 ****
 

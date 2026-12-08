@@ -1,5 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
 = Setup java
 
 This manual contains information on configuring Java in this repository.
@@ -13,7 +11,7 @@ A configuration for the `JavaPlugin` sets the java version required to compile t
 .build.gradle
 [source,gradle]
 ----
-include::{includedir}/build.gradle[tag=setup-java,indent=0]
+include::{projectdir}/build.gradle[tag=setup-java,indent=0]
 ----
 
 The Paketo buildpack configuration in the `bootBuildImage` task specifies the java version for the container runtime.
@@ -22,7 +20,7 @@ It uses a distribution provided by Liberica.
 .build.gradle
 [source,gradle]
 ----
-include::{includedir}/app/backend/build.gradle[tag=bootBuildImage,indent=0]
+include::{projectdir}/app/backend/build.gradle[tag=bootBuildImage,indent=0]
 ----
 
 The Jib configuration in the `jibDockerBuild` task specifies the java version for the container runtime.
@@ -31,7 +29,7 @@ It uses a distribution provided by Temurin.
 .build.gradle
 [source,gradle]
 ----
-include::{includedir}/app/backend/build.gradle[tag=jibDockerBuild,indent=0]
+include::{projectdir}/app/backend/build.gradle[tag=jibDockerBuild,indent=0]
 ----
 
 == Github
@@ -42,7 +40,7 @@ It uses a distribution provided by Eclipse Temurin (formerly AdoptOpenJDK).
 .build.yml
 [source,gradle]
 ----
-include::{includedir}/.github/workflows/build.yml[tag=setup-java,indent=0]
+include::{projectdir}/.github/workflows/build.yml[tag=setup-java,indent=0]
 ----
 
 The Github devcontainer adds the java feature.
@@ -50,5 +48,5 @@ The Github devcontainer adds the java feature.
 .devcontainer.json
 [source,gradle]
 ----
-include::{includedir}/.devcontainer/devcontainer.json[tag=setup-java,indent=0]
+include::{projectdir}/.devcontainer/devcontainer.json[tag=setup-java,indent=0]
 ----

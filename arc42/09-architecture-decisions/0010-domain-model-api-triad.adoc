@@ -10,7 +10,7 @@
 
 == Context and problem statement
 
-xref:{relrootdir}/09-architecture-decisions/0009-domain-model-as-api.adoc[ADR 0009] makes the domain model the contract for default REST CRUD.
+xref:{relrootdir}/arc42/09-architecture-decisions/0009-domain-model-as-api.adoc[ADR 0009] makes the domain model the contract for default REST CRUD.
 That surface covers paging, sorting, filtering, and optimistic concurrency well for one aggregate at a time.
 Clients also need nested graph reads and writes across related entities, and complex queries that need plan-sensitive SQL beyond default ORM graphs.
 Orchestrating cross-table work as a sequence of REST CRUD calls is fragile; forcing every heavy query through the same ORM path recreates fragile load risk.
@@ -56,10 +56,10 @@ Use the domain-model API triad: Spring Data JPA/REST for CRUD, Spring GraphQL fo
 
 === Cross-cutting concepts
 
-* xref:{relrootdir}/08-cross-cutting-concepts/domain-model-api-triad.adoc[Domain Model API Triad]
-* xref:{relrootdir}/08-cross-cutting-concepts/domain-model-as-api.adoc[Domain Model as API]
-* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-pagination.adoc[REST API Pagination]
-* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-filtering.adoc[REST API Filtering]
-* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-sorting.adoc[REST API Sorting]
-* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-concurrency.adoc[REST API Concurrency]
-* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-exception-handling.adoc[REST API Exception Handling]
+* xref:{relrootdir}/arc42/08-cross-cutting-concepts/domain-model-api-triad.adoc[Domain Model API Triad]
+* xref:{relrootdir}/arc42/08-cross-cutting-concepts/domain-model-as-api.adoc[Domain Model as API]
+* xref:{relrootdir}/arc42/08-cross-cutting-concepts/rest-api-pagination.adoc[REST API Pagination]
+* xref:{relrootdir}/arc42/08-cross-cutting-concepts/rest-api-filtering.adoc[REST API Filtering]
+* xref:{relrootdir}/arc42/08-cross-cutting-concepts/rest-api-sorting.adoc[REST API Sorting]
+* xref:{relrootdir}/arc42/08-cross-cutting-concepts/rest-api-concurrency.adoc[REST API Concurrency]
+* xref:{relrootdir}/arc42/08-cross-cutting-concepts/rest-api-exception-handling.adoc[REST API Exception Handling]

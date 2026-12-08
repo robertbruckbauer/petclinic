@@ -72,7 +72,7 @@ One AsciiDoc file per decision under `arc42/09-architecture-decisions/`, followi
 
 Update the ADR's row in `arc42/09-architecture-decisions/overview.adoc`'s decision index.
 Columns: `ADR | Title | Status`.
-ADR column xref: `xref:{relrootdir}/09-architecture-decisions/{NNNN}-{title}.adoc[{NNNN}]`.
+ADR column xref: `xref:{relrootdir}/arc42/09-architecture-decisions/{NNNN}-{title}.adoc[{NNNN}]`.
 Title is the ADR document title (e.g. `ADR 0001: Self-Contained System`).
 
 Full content (including Created at, Updated at, Decided by) stays in the ADR file itself, never duplicated into the overview.

@@ -13,7 +13,7 @@
 Callers of the backend domain API need predictable error responses when something fails, and operators need technical failures logged for debugging and traceability.
 The architecture choice is how that mapping is implemented on the backend server: rely on a shared, framework-backed central handler, or hand-code exception handling locally at each call site or controller.
 
-Gateway-facing exception handling (generated controllers and REST API clients) is a separate decision; see xref:{relrootdir}/09-architecture-decisions/0012-gateway-exception-handling.adoc[ADR 0012].
+Gateway-facing exception handling (generated controllers and REST API clients) is a separate decision; see xref:{relrootdir}/arc42/09-architecture-decisions/0012-gateway-exception-handling.adoc[ADR 0012].
 
 == Considered options
 
@@ -40,4 +40,4 @@ Prefer central exception handling based on Spring framework capabilities over lo
 
 === Cross-cutting concepts
 
-* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-exception-handling.adoc[REST API Exception Handling]
+* xref:{relrootdir}/arc42/08-cross-cutting-concepts/rest-api-exception-handling.adoc[REST API Exception Handling]

@@ -1,5 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
 = Specification for scheduler
 
 == Configuration overview
@@ -10,7 +8,7 @@ It is only read when the application starts.
 .schedule.properties
 [source,text]
 ----
-include::{includedir}/lib/backend-data/src/main/resources/schedule.properties[]
+include::{projectdir}/lib/backend-data/src/main/resources/schedule.properties[]
 ----
 
 Backend services use the autoconfiguration capabilities provides by _Spring Boot_.
@@ -18,7 +16,7 @@ Backend services use the autoconfiguration capabilities provides by _Spring Boot
 .configuration
 [source,java,options="nowrap"]
 ----
-include::{includedir}/lib/backend-data/src/main/java/esy/app/EsyScheduleConfiguration.java[tags=configuration,indent=0]
+include::{projectdir}/lib/backend-data/src/main/java/esy/app/EsyScheduleConfiguration.java[tags=configuration,indent=0]
 ----
 
 A `@PropertySource` annotation tells Spring where to find the properties file.

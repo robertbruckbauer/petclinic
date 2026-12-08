@@ -1,6 +1,3 @@
-:includedir: ../../..
-:relrootdir: ../../..
-:restdocdir: {includedir}/lib/backend-data/build/generated-snippets
 = Name of the API
 
 In this preamble write a brief summary of the model and operations of this controller.
@@ -14,40 +11,40 @@ Take in account the names, properties and methods from entity classes used in th
 Create a level 2 section for the aggregate root with the entity name as title.
 
 Add the entity fact sheet.
-Use the include directive with variable `{includedir}` to embed the asciidoc fragment.
+Use the include directive with variable `{projectdir}` to embed the asciidoc fragment.
 
 Add the liquibase script from `resources/liquibase/v1` for the database table with a source block and title `Liquibase`.
-Use the include directive with variable `{includedir}` to include the whole file in the source block.
+Use the include directive with variable `{projectdir}` to include the whole file in the source block.
 
 Add a note that the entity class is the aggregate root.
 Add the entity class in source block with title `Entity`.
-Use the include directive with variable `{includedir}` and tag `properties` in the source block.
+Use the include directive with variable `{projectdir}` and tag `properties` in the source block.
 
 Add a note that the item class is simplified representation of the entity class.
 Add a separate section for a item class with a short description, a source block and the title `Item`.
-Use the include directive with variable `{includedir}` and tag `properties` in the source block.
+Use the include directive with variable `{projectdir}` and tag `properties` in the source block.
 Skip this block if no item class exists.
 
 Create a level 2 section for each related enum with the enum name as title.
 
 Add the enum fact sheet.
-Use the include directive with variable `{includedir}` to embed the asciidoc fragment.
+Use the include directive with variable `{projectdir}` to embed the asciidoc fragment.
 
 Add the enum class in a source block with title `Enum`
-Use the include directive with variable `{includedir}` and tag `enumerations` in the source block.
+Use the include directive with variable `{projectdir}` and tag `enumerations` in the source block.
 
 Create a level 2 section for each related entity with the entity name as title.
 
 Add the entity fact sheet.
-Use the include directive with variable `{includedir}` to embed the asciidoc fragment.
+Use the include directive with variable `{projectdir}` to embed the asciidoc fragment.
 
 Add a note the role of this entity class.
 Add the entity class with in source block with title `Entity`.
-Use the include directive with variable `{includedir}` and tag `properties` in the source block.
+Use the include directive with variable `{projectdir}` and tag `properties` in the source block.
 
 Add a note that the item class is simplified representation of the entity class.
 Add a separate section for a item class with a short description, a source block and the title `Item`.
-Use the include directive with variable `{includedir}` and tag `properties` in the source block.
+Use the include directive with variable `{projectdir}` and tag `properties` in the source block.
 Skip this block if no item class exists.
 
 Let included code fragments be a major part of the documentation.
@@ -63,7 +60,7 @@ Take in account the mapping from exceptions to status codes:
 
 [source,java,options="nowrap"]
 ----
-include::{includedir}/lib/backend-data/src/main/java/esy/app/EsyBackendRestControllerAdvice.java[indent=0,tags=resolveStatus]
+include::{projectdir}/lib/backend-data/src/main/java/esy/app/EsyBackendRestControllerAdvice.java[indent=0,tags=resolveStatus]
 ----
 
 Create level 2 sections in the following order:
@@ -97,7 +94,7 @@ Take in account the mapping from exceptions to status codes:
 
 [source,java,options="nowrap"]
 ----
-include::{includedir}/lib/backend-data/src/main/java/esy/app/EsyBackendRestControllerAdvice.java[indent=0,tags=resolveStatus]
+include::{projectdir}/lib/backend-data/src/main/java/esy/app/EsyBackendRestControllerAdvice.java[indent=0,tags=resolveStatus]
 ----
 
 Create a description for at least the following status codes depending on the operation:
@@ -136,7 +133,7 @@ Let included snippets be a major part of the documentation.
 Use snippets for the `curl` command with title `Command`.
 Use snippets for the request body with title `Request`.
 Use snippets for the response body with title `Response`, except for `No Content` or code 204.
-Use variable `{restdocdir}` for root path.
+Use path `{projectdir}/lib/backend-data/build/generated-snippets` for root path.
 
 ---
 

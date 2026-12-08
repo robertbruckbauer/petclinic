@@ -1,6 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
-:graphqldir: {includedir}/lib/backend-data/src/main/resources/graphql
 = Enum GraphQL API
 
 GraphQL API for querying configurable enumerations in the pet clinic application.
@@ -14,7 +11,7 @@ For create, update, and delete operations, use the REST API.
 
 === Enum
 
-include::{includedir}/lib/backend-api/src/main/java/esy/api/basis/Enum.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/basis/Enum.adoc[]
 
 TIP: The discriminator is called `art`.
 This is a historical flaw.
@@ -25,7 +22,7 @@ The schema type `Enum` defines properties, collections and relations.
 .Schema
 [source,graphql,options="nowrap"]
 ----
-include::{graphqldir}/Enum.gqls[]
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Enum.gqls[]
 ----
 
 NOTE: The `code` field is declared as `Int!` in the GraphQL schema but the corresponding Java entity field is of type `Long` (backed by `BIGINT` in the database).

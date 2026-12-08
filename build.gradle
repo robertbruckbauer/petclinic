@@ -120,8 +120,10 @@ tasks.register('pages', AsciidoctorTask) {
     }
     outputDir = file('pages/html')
     baseDirFollowsSourceFile()
+    def repoRoot = rootProject.projectDir.absolutePath.replace('\\', '/')
     attributes = [
-        'includedir': rootProject.projectDir.absolutePath.replace('\\', '/'),
+        'projectdir': repoRoot,
+        'relrootdir': repoRoot,
         'source-highlighter': 'coderay',
         'toc': 'left',
         'toclevels': 4,

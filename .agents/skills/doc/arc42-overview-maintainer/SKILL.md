@@ -199,7 +199,7 @@ Create or update decisions via `arc42-adr-maintainer`.
 
 `overview.adoc` holds an index of decisions in a level 2 section `Decision index` in a table with columns `ADR | Title | Status`:
 
-- **ADR** — xref of `NNNN-*.adoc` with label `NNNN`, e.g. `xref:{relrootdir}/09-architecture-decisions/0001-self-contained-system.adoc[0001]`.
+- **ADR** — xref of `NNNN-*.adoc` with label `NNNN`, e.g. `xref:{relrootdir}/arc42/09-architecture-decisions/0001-self-contained-system.adoc[0001]`.
 - **Title** - Title of `NNNN-*.adoc` 
 - **Status** - Status of `NNNN-*.adoc`
 
@@ -257,8 +257,8 @@ Nest under level 1 section `12. Glossary` in `arc42/index.adoc`.
 - [ ] Cross-cutting concepts follow the guides/skills styling rule
 - [ ] Cross-cutting concepts each reference ≥1 implementation guide and applying skill(s), or a risk was recorded
 - [ ] Glossary terms are ordered alphabetically
-- [ ] When the file uses `include::`, targets use `{includedir}` as base path
-- [ ] When the file uses `xref`, targets use `{relrootdir}` as base path
+- [ ] When the file uses `include::`, targets use `{projectdir}` as base path (repository root)
+- [ ] When the file uses `xref`, targets use `{relrootdir}` as base path (repository root)
 
 ## Task output
 

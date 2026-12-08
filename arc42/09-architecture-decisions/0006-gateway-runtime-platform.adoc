@@ -10,7 +10,7 @@
 
 == Context and problem statement
 
-xref:{relrootdir}/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007] places external systems behind separately deployed gateway servers.
+xref:{relrootdir}/arc42/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007] places external systems behind separately deployed gateway servers.
 Those gateways still need a runtime platform: the application framework that hosts OpenAPI-generated surfaces, thin delegation to the backend server, and partner-facing protocol adapters.
 Gateways are independent deployables from the backend, so their runtime can diverge in principle; petclinic must still record an explicit choice.
 
@@ -19,7 +19,7 @@ Gateways are independent deployables from the backend, so their runtime can dive
 === Spring Boot
 
 Run gateway servers on Spring Boot as the runtime platform.
-Spring Boot keeps gateways in the same JVM ecosystem as the backend server (xref:{relrootdir}/09-architecture-decisions/0004-backend-runtime-platform.adoc[ADR 0004]), fits OpenAPI-driven generation and thin REST clients, and aligns with Gradle multi-project delivery in xref:{relrootdir}/09-architecture-decisions/0002-module-build-management.adoc[ADR 0002].
+Spring Boot keeps gateways in the same JVM ecosystem as the backend server (xref:{relrootdir}/arc42/09-architecture-decisions/0004-backend-runtime-platform.adoc[ADR 0004]), fits OpenAPI-driven generation and thin REST clients, and aligns with Gradle multi-project delivery in xref:{relrootdir}/arc42/09-architecture-decisions/0002-module-build-management.adoc[ADR 0002].
 
 === Quarkus
 

@@ -1,6 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
-:graphqldir: {includedir}/lib/backend-data/src/main/resources/graphql
 = Owner GraphQL API
 
 GraphQL API for querying pet owners in the pet clinic application.
@@ -10,7 +7,7 @@ It provides query operations to retrieve all owners, find owners by identifier o
 
 === Owner
 
-include::{includedir}/lib/backend-api/src/main/java/esy/api/client/Owner.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/Owner.adoc[]
 
 NOTE: The `contact` field is declared as `contact: String` (nullable) in the GraphQL schema, but the underlying database column has `nullable=false`.
 The Java entity initializes `contact` to an empty string and `verify()` does not enforce a non-empty value.
@@ -22,7 +19,7 @@ The schema type `Owner` defines properties, collections and relations.
 .Schema
 [source,graphql,options="nowrap"]
 ----
-include::{graphqldir}/Owner.gqls[]
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Owner.gqls[]
 ----
 
 The relation `allPet` uses batch loading via `@BatchMapping` to efficiently load pets for multiple owners.

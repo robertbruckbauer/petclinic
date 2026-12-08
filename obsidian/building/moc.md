@@ -4,7 +4,7 @@ type: moc
 related:
   - ../index.md
 status: current
-updated: 2026-11-22
+updated: 2026-12-08
 ---
 
 # Building — map of contents
@@ -15,5 +15,6 @@ Build, tooling, and CI/CD conventions for the Gradle multi-module backend build.
 - [github-actions-workflows.md](github-actions-workflows.md) — what `build.yml` and `renovate.yml` run, and when.
 - [dependency-management-renovate.md](dependency-management-renovate.md) — how dependency updates are proposed and reviewed.
 - [asciidoctor-plantuml-diagrams.md](asciidoctor-plantuml-diagrams.md) — why a `[plantuml]` block needs the diagram module enabled, or it silently renders as text.
+- [asciidoctor-path-attributes.md](asciidoctor-path-attributes.md) — `{projectdir}` / `{relrootdir}` are both the repository root.
 
 ↑ [Vault index](../index.md)

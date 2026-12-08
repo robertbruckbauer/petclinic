@@ -1,6 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
-:graphqldir: {includedir}/lib/backend-data/src/main/resources/graphql
 = Visit GraphQL API
 
 GraphQL API for querying veterinary treatments during a visit in the pet clinic application.
@@ -10,14 +7,14 @@ It provides query operations to retrieve all visits, filter visits by date, and 
 
 === Visit
 
-include::{includedir}/lib/backend-api/src/main/java/esy/api/clinic/Visit.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/Visit.adoc[]
 
 The schema type `Visit` defines properties, collections and relations.
 
 .Schema
 [source,graphql,options="nowrap"]
 ----
-include::{graphqldir}/Visit.gqls[]
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Visit.gqls[]
 ----
 
 The property `date` uses the custom scalar type `LocalDate` which maps to Java's `java.time.LocalDate` type for representing calendar dates with format `yyyy-MM-dd`.

@@ -62,8 +62,8 @@ For skill files (.agents/skills/**/SKILL.md):
 For asciidoc files (*.adoc)
 - [ ] Create a newline after each sentence in a paragraph.
 - [ ] No line breaks within a sentence in a paragraph.
-- [ ] Use the `xref` directive with for linking other asciidoc files with base path `relrootdir` defined in the same file. 
-- [ ] Use the `include` directive for embedding other files with base path `includedir` defined in the same file.
+- [ ] Use `xref:{relrootdir}/...` when linking another AsciiDoc file (`relrootdir` is the repository root from `.asciidoctorconfig`; do not redefine it in the file).
+- [ ] Use `include::{projectdir}/...` for embeds (`projectdir` is the repository root from `.asciidoctorconfig`; do not redefine it in the file).
 
 For Java files (*.java)
 - [ ] Local variables use `final` and `var`.

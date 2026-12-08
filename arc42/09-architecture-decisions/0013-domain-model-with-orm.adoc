@@ -10,9 +10,9 @@
 
 == Context and problem statement
 
-xref:{relrootdir}/09-architecture-decisions/0003-primary-database-server.adoc[ADR 0003] places durable domain data on a dedicated relational database server.
-xref:{relrootdir}/09-architecture-decisions/0009-domain-model-as-api.adoc[ADR 0009] makes domain entities the shared contract for persistence and the default REST surface.
-Something must map those objects to relational tables under the Spring Boot backend runtime (xref:{relrootdir}/09-architecture-decisions/0004-backend-runtime-platform.adoc[ADR 0004]).
+xref:{relrootdir}/arc42/09-architecture-decisions/0003-primary-database-server.adoc[ADR 0003] places durable domain data on a dedicated relational database server.
+xref:{relrootdir}/arc42/09-architecture-decisions/0009-domain-model-as-api.adoc[ADR 0009] makes domain entities the shared contract for persistence and the default REST surface.
+Something must map those objects to relational tables under the Spring Boot backend runtime (xref:{relrootdir}/arc42/09-architecture-decisions/0004-backend-runtime-platform.adoc[ADR 0004]).
 
 petclinic needs one object-relational mapping choice: a JPA provider that fits Spring Data JPA, or an explicit decision to map without an ORM.
 The choice locks skills, implementation guides, caching and lazy-load behaviour, and dialect/planner habits for the backend server.
@@ -31,7 +31,7 @@ Rejected as petclinic's ORM: a capable JPA provider, but it would diverge from t
 === No ORM mapper
 
 Rejected as the default: mapping every aggregate with hand-written SQL or a non-ORM API would abandon Spring Data JPA repositories as the database abstraction, force a parallel persistence style beside the domain-model-as-API contract, and multiply custom mapping code for CRUD that Hibernate already covers.
-Plan-sensitive SQL remains available via jOOQ where the execution plan matters (xref:{relrootdir}/09-architecture-decisions/0010-domain-model-api-triad.adoc[ADR 0010]); that does not replace ORM for the default domain path.
+Plan-sensitive SQL remains available via jOOQ where the execution plan matters (xref:{relrootdir}/arc42/09-architecture-decisions/0010-domain-model-api-triad.adoc[ADR 0010]); that does not replace ORM for the default domain path.
 
 == Decision
 

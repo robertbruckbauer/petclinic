@@ -1,5 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
 = Setup version
 
 This manual contains information on configuring version information in this repository.
@@ -12,7 +10,7 @@ The main location for the major and minor numbers is the `VERSION` file in the r
 .VERSION
 [source,gradle]
 ----
-include::{includedir}/VERSION[]
+include::{projectdir}/VERSION[]
 ----
 
 The major and minor numbers from the `VERSION` file is provided as a global variable for use in the build process, e.g. labels in a container image.
@@ -20,7 +18,7 @@ The major and minor numbers from the `VERSION` file is provided as a global vari
 .build.gradle
 [source,gradle]
 ----
-include::{includedir}/build.gradle[tag=version,indent=0]
+include::{projectdir}/build.gradle[tag=version,indent=0]
 ----
 
 The `VERSION` file is included in the container image of the backend server.
@@ -28,7 +26,7 @@ The `VERSION` file is included in the container image of the backend server.
 .app/backend/build.gradle
 [source,gradle]
 ----
-include::{includedir}/app/backend/build.gradle[tag=processResources,indent=0]
+include::{projectdir}/app/backend/build.gradle[tag=processResources,indent=0]
 ----
 
 The major and minor numbers from the `VERSION` file and the version property in the `Chart.yaml` file must match.
@@ -37,7 +35,7 @@ A patch number is only used for internal purposes.
 .app/deploy/Chart.yaml
 [source,yaml]
 ----
-include::{includedir}/app/deploy/Chart.yaml[lines=5]
+include::{projectdir}/app/deploy/Chart.yaml[lines=5]
 ----
 
 The Gradle task `versionCheck`, executed in the repository root, checks the validity of version numbers of all modules in the repository.
@@ -74,5 +72,5 @@ The `gh` command create the release.
 .build.yml
 [source,gradle]
 ----
-include::{includedir}/.github/workflows/build.yml[tag=release,indent=0]
+include::{projectdir}/.github/workflows/build.yml[tag=release,indent=0]
 ----

@@ -1,6 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
-:graphqldir: {includedir}/lib/backend-data/src/main/resources/graphql
 = Vet GraphQL API
 
 GraphQL API for querying veterinarians in the pet clinic application.
@@ -10,7 +7,7 @@ It provides query operations to retrieve all vets, individual vets by identifier
 
 === Vet
 
-include::{includedir}/lib/backend-api/src/main/java/esy/api/clinic/Vet.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/Vet.adoc[]
 
 NOTE: The `vet_skill` and `vet_species` database tables (see `vet_skill.xml` and `vet_species.xml`) do not have a unique constraint on the `(id, skill)` or `(id, species)` column pairs.
 Uniqueness is enforced at the application layer via `SortedSet<String>` in the Java entity.
@@ -21,7 +18,7 @@ The schema type `Vet` defines properties, collections and relations.
 .Schema
 [source,graphql,options="nowrap"]
 ----
-include::{graphqldir}/Vet.gqls[]
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Vet.gqls[]
 ----
 
 == Queries

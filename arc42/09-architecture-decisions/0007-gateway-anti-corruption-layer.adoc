@@ -18,7 +18,7 @@ Something must sit between those systems and the application server so external 
 A related challenge is whether that adaptation must be a *separate* deployable at all: colocating OpenAPI (or equivalent) gateway concerns in the application server would avoid an extra hop and the serialization cost between gateway and backend, especially if many gateways multiply that path.
 The counter-pressure is security and change isolation: the backend should remain an internal resource server with no outward surface, while external-facing adapters must absorb diverse protocols and auth schemes and be patchable without redeploying the resource server.
 
-How the application server itself is decomposed (one resource server versus one per domain slice) is a separate decision; see xref:{relrootdir}/09-architecture-decisions/0005-backend-resource-server.adoc[ADR 0005].
+How the application server itself is decomposed (one resource server versus one per domain slice) is a separate decision; see xref:{relrootdir}/arc42/09-architecture-decisions/0005-backend-resource-server.adoc[ADR 0005].
 
 == Considered options
 
@@ -83,4 +83,4 @@ Accept when gateway implementation starts (see the Gateway server implementation
 
 === Cross-cutting concepts
 
-* xref:{relrootdir}/08-cross-cutting-concepts/microservice-anti-corruption-layer.adoc[Microservice Anti-Corruption Layer]
+* xref:{relrootdir}/arc42/08-cross-cutting-concepts/microservice-anti-corruption-layer.adoc[Microservice Anti-Corruption Layer]

@@ -10,11 +10,11 @@
 
 == Context and problem statement
 
-Gateway servers (xref:{relrootdir}/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007]) expose partner-facing APIs through OpenAPI-generated controllers and call the backend domain API through generated REST API clients.
+Gateway servers (xref:{relrootdir}/arc42/09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007]) expose partner-facing APIs through OpenAPI-generated controllers and call the backend domain API through generated REST API clients.
 Failures arise on both sides: validation and protocol errors in the generated controller path, and HTTP or application errors from the REST client toward the backend.
 Partners need a stable outward error contract; operators need logs that distinguish partner-facing failures from backend-client failures without leaking petclinic internals.
 
-Backend domain-API exception handling is a separate decision; see xref:{relrootdir}/09-architecture-decisions/0011-backend-exception-handling.adoc[ADR 0011].
+Backend domain-API exception handling is a separate decision; see xref:{relrootdir}/arc42/09-architecture-decisions/0011-backend-exception-handling.adoc[ADR 0011].
 
 == Considered options
 
@@ -45,4 +45,4 @@ Accept when gateway implementation starts (see the Gateway server implementation
 
 === Cross-cutting concepts
 
-* xref:{relrootdir}/08-cross-cutting-concepts/rest-api-exception-handling.adoc[REST API Exception Handling]
+* xref:{relrootdir}/arc42/08-cross-cutting-concepts/rest-api-exception-handling.adoc[REST API Exception Handling]

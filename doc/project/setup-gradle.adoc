@@ -1,5 +1,3 @@
-:includedir: ../..
-:relrootdir: ../..
 = Setup gradle
 
 This manual contains information on configuring Gradle in this repository.
@@ -14,7 +12,7 @@ The `gradle-wrapper.properties` file sets the gradle version and other propertie
 .gradle-wrapper.properties
 [source,gradle]
 ----
-include::{includedir}/gradle/wrapper/gradle-wrapper.properties[]
+include::{projectdir}/gradle/wrapper/gradle-wrapper.properties[]
 ----
 
 The `settings.gradle` file shows plugins and their version used in build scripts.
@@ -22,7 +20,7 @@ The `settings.gradle` file shows plugins and their version used in build scripts
 .settings.gradle
 [source,gradle]
 ----
-include::{includedir}/settings.gradle[tags=plugins,indent=0]
+include::{projectdir}/settings.gradle[tags=plugins,indent=0]
 ----
 
 The `settings.gradle` file shows repositories used to load dependencies.
@@ -30,7 +28,7 @@ The `settings.gradle` file shows repositories used to load dependencies.
 .settings.gradle
 [source,gradle]
 ----
-include::{includedir}/settings.gradle[tags=repositories,indent=0]
+include::{projectdir}/settings.gradle[tags=repositories,indent=0]
 ----
 
 gradlePluginPortal::
@@ -46,7 +44,7 @@ The GitHub actions workflow configures gradle for automated builds and tests.
 .build.yml
 [source,gradle]
 ----
-include::{includedir}/.github/workflows/build.yml[tag=setup-gradle,indent=0]
+include::{projectdir}/.github/workflows/build.yml[tag=setup-gradle,indent=0]
 ----
 
 The Github devcontainer adds the gradle feature.
@@ -54,5 +52,5 @@ The Github devcontainer adds the gradle feature.
 .devcontainer.json
 [source,gradle]
 ----
-include::{includedir}/.devcontainer/devcontainer.json[tag=setup-gradle,indent=0]
+include::{projectdir}/.devcontainer/devcontainer.json[tag=setup-gradle,indent=0]
 ----
