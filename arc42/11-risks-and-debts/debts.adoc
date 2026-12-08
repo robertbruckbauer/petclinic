@@ -8,4 +8,12 @@
 |Gateway is planned architecture (xref:09-architecture-decisions/0006-gateway-runtime-platform.adoc[ADR 0006], xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007], xref:09-architecture-decisions/0012-gateway-exception-handling.adoc[ADR 0012]) but not yet implemented in this repository.
 Those ADRs stay `proposed` until implementation starts; then accept them.
 Implement the runnable gateway application that maps outward contracts onto the domain API and reaches the backend server over mTLS.
+
+|GraphQL mutations missing
+|xref:09-architecture-decisions/0010-domain-model-api-triad.adoc[ADR 0010] puts cross-table reads and writes on the GraphQL surface, but the backend server exposes only GraphQL queries.
+Implement GraphQL mutations for cross-table use cases, or adjust ADR 0010 to the read-only GraphQL surface.
+
+|Helm chart for Kubernetes deployment missing
+|xref:09-architecture-decisions/0014-kubernetes-deployment-tool.adoc[ADR 0014] makes Helm the Kubernetes deployment tool, but the deploy module has only a chart descriptor without templates or values, and deployment runs through Docker Compose.
+Add Helm chart templates and values for the delivery artifacts, and a local single-node k3s deployment that uses them.
 |===
