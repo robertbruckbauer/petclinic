@@ -3,6 +3,15 @@ name: json-jpa-entities-sanity-checker
 description: Sanity-check domain entities and related backend artifacts; use for prompts like "Check domain entities" or targeted sanity updates such as adding missing entity tests.
 ---
 
+## Task preconditions
+
+You MUST NOT generate code if even one of the preconditions is not met.
+
+### Identify scope
+
+Extract any scoped entity names or packages from the request.
+When none are named, check all domain entities under `lib/backend-api` and related backend artifacts.
+
 ## Task steps
 
 ### Verify fact sheets
@@ -11,27 +20,31 @@ Compare entity fact sheets with entity implementation.
 
 ### Verify Liquibase changes
 
-Use doc/backend/endpoint.adoc as the implementation baseline.
-- Check database models against entity definitions
+Use `doc/backend/endpoint.adoc` as the implementation baseline.
+Check database models against entity definitions.
 
 ### Verify domain entity changes
 
-Use doc/backend/endpoint.adoc as the implementation baseline.
-- Check coverage with tests
+Use `doc/backend/endpoint.adoc` as the implementation baseline.
+Check coverage with tests.
 
 ### Verify REST endpoints changes
 
-Use doc/backend/endpoint.adoc as the implementation baseline.
-- Check response models against entity definitions
-- Check coverage with tests
+Use `doc/backend/endpoint.adoc` as the implementation baseline.
+Check response models against entity definitions.
+Check coverage with tests.
 
 ### Verify GraphQL operations changes
 
-Use doc/backend/endpoint.adoc as the implementation baseline.
-- Check schema files against entity definitions
-- Check coverage with tests
+Use `doc/backend/endpoint.adoc` as the implementation baseline.
+Check schema files against entity definitions.
+Check coverage with tests.
 
 ## Validation checklist
 
-- [ ] Implementation classes compile
-- [ ] Tests execute without errors
+- [ ] `./gradlew format` succeeds
+- [ ] `./gradlew check` succeeds
+
+## Task output
+
+Report which entities and artifact kinds were checked, which gaps were found, and which files were changed (if any).

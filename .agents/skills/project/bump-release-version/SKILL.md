@@ -24,7 +24,7 @@ If the local release version is greater than or equal to `{version}` then
 
 Use this skill to apply a new version for this repository based on the information in `doc/project/setup-version.adoc`.
 
-### Update VERSION file.
+### Update VERSION file
 
 Set content of `VERSION` file to `{version}`.
 Do not add a line break.
@@ -32,15 +32,6 @@ Do not add a line break.
 ### Update app/deploy/Chart.yaml
 
 Update version fields in `app/deploy/Chart.yaml` so major and minor match `{version}`.
-
-### Validate version consistency
-
-```sh
-gradle versionCheck
-```
-
-Run task in the repository root.
-This step must not fail.
 
 ### Commit and push version changes
 
@@ -62,3 +53,12 @@ git push --tags
 ```
 
 The GitHub actions workflow listens for tags and executes release steps for that tagged commit.
+
+## Validation checklist
+
+- [ ] gradle versionCheck succeeds
+- [ ] Version commit and tag were created only after explicit confirmation
+
+## Task output
+
+Report the new release version, whether commit/tag/push ran, and which files were updated.

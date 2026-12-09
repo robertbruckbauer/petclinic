@@ -55,12 +55,15 @@ At the end of each request you MUST:
 
 For skill files (.agents/skills/**/SKILL.md):
 - [ ] Has markdown front matter
-- [ ] Has non-empty `description` field without quotes
+- [ ] Has an empty line before and after a section heading
+- [ ] Has non-empty unquoted `description` field
 - [ ] Has `name` field matching the skill directory name
 - [ ] Skill directory name is lower case with hyphens
+- [ ] Borrowed skill contains `CREDITS.md`
 
 For asciidoc files (*.adoc)
-- [ ] Create a newline after each sentence in a paragraph.
+- [ ] Has an empty line before and after a section heading
+- [ ] Has a newline after each sentence in a paragraph.
 - [ ] No line breaks within a sentence in a paragraph.
 - [ ] Use `xref` directives when linking another asciidoc file.
 - [ ] Use document-relative path in `xref` directives; do not redefine `:relfileprefix:` or `:relfilesuffix:` in the file.

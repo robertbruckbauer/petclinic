@@ -1,19 +1,19 @@
 ---
 name: pitch-creator
-description: Create a PowerPoint slide deck from PowerShell + PowerPoint COM automation using the Gofore slide master; use for prompts like "Create a pitch ..." or "Build slides for a pitch ...".
+description: Create a PowerPoint slide deck from PowerShell + PowerPoint COM automation using a slide master; use for prompts like "Create a pitch ..." or "Build slides for a pitch ...".
 ---
 
 ## Task preconditions
 
 You MUST NOT create or rebuild a pitch if even one of the preconditions is not met.
 
-### Confirm the Gofore slide master is available locally
+### Confirm the slide master is available locally
 
-The normative slide master is described on the Gofore Wiki page [PowerPoint & Word templates](https://gofore.atlassian.net/wiki/x/t1ToNQ).
+The normative slide master is described on the Confluence page [PowerPoint & Word templates](https://gofore.atlassian.net/wiki/x/t1ToNQ).
 Expect a local copy of the `.potx` (typically under the user's Downloads or another path the user names).
 Locate the `.potx` on disk before any COM work.
-Refuse to invent a blank presentation or a non-Gofore template when the Gofore master is required.
-If the file is missing, stop and ask the user to obtain the template from the Wiki page above and provide the local path.
+Refuse to invent a blank presentation.
+Ask for the slide master.
 
 ### Obtain pitch title and planned date
 
@@ -56,7 +56,9 @@ Do not write the `.pptx` outside `{PitchDir}`.
 
 Baseline approach: PowerShell drives PowerPoint via COM (`PowerPoint.Application`), opens `{TemplatePath}`, builds slides from custom layouts, saves `{DeckName}` beside the script (`Join-Path $PSScriptRoot '{DeckName}'`).
 
-Use the Gofore palette and typography established in existing pitches:
+Use the palette and typography from the slide master.
+
+Assign the following colors:
 
 | Token | Hex | Role |
 |---|---|---|
@@ -118,8 +120,6 @@ Lock titles and bodies in a plan, then implement.
 
 ## Validation checklist
 
-- [ ] Local `.potx` from the Gofore Wiki [PowerPoint & Word templates](https://gofore.atlassian.net/wiki/x/t1ToNQ) was used (`{TemplatePath}` exists)
-- [ ] `{PitchTitle}` and planned date were obtained from the user; `{PitchDir}` matches `pitch/{yyyyMMdd}-{slug}`
 - [ ] `{DeckName}` equals `{PitchSlug}.pptx` and lives in `{PitchDir}` next to `build-pptx.ps1`
 - [ ] `build-pptx.plan.md` spine matches the built deck
 - [ ] Rebuild succeeds without leaving a locked primary file unresolved

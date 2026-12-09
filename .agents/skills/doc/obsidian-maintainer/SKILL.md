@@ -76,15 +76,9 @@ If this task encounters a note already marked `status: stale` or `status: supers
 
 ## Validation checklist
 
-- [ ] At least one rediscovery trigger actually applied — a note was not written just because this skill was invoked
-- [ ] The note's content is one of: subject rules/invariants/lifecycles not tied to a single file, technical must-not constraints, a decision (incl. rejected alternatives), a non-obvious pitfall/error scenario, or a convention
-- [ ] Frontmatter has `category`, `related`, `status`, and `updated:` (not applicable to `obsidian/AGENTS.md`, which is exempt)
-- [ ] `category` is one of the eight allowed categories
 - [ ] The note is linked from its category's `moc.md`, added in this same change
 - [ ] Every link is standard Markdown, no `[[wikilinks]]`
-- [ ] The note does not restate `openspec/`, `arc42/`, `doc/backend/`, `doc/project/`, or `doc/service/` content
 - [ ] No file under `plans/` is referenced from the note
-- [ ] Every factual claim was checked against the code (or the more authoritative artifact) before writing, per the §1.1 precedence order
 - [ ] A note that couldn't be verified is `status: stale` with a one-line reason, not a guess presented as fact
 
 ## Task output

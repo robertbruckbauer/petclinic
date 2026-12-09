@@ -13,8 +13,8 @@ Extract the entity name from the request.
 Check if name is a valid identifier for the programming languages Java and SQL.
 Check that NO entity class with this name already exists.
 Replace placeholder `{Entity}` with the given name.
-Replace placeholder `{entity}` with kebab case of the the given name.
-Replace placeholder '{table}' with snake case of the the given name.
+Replace placeholder `{entity}` with kebab case of the given name.
+Replace placeholder `{table}` with snake case of the given name.
 
 ### Identify target domain package
 
@@ -29,19 +29,19 @@ Replace placeholder `{package}` with the given name.
 
 Add a short description of the main purpose of the entity.
 
-### Create Liquibase changeset {entity}.xml
+### Create Liquibase changeset {table}.xml
 
 Use `doc/backend/json-jpa-entity.adoc` as the implementation baseline.
 Create a new change set with:
 - A column with name `id` of type `UUID` (not null).
 - A column with name `version` of type `BIGINT` (not null).
-Add a `preCondition` element that checks `tableExists tableName="{entity}"`.
-Include the new file `{entity}.xml` in `changelog.xml` at the end of the list.
+Add a `preCondition` element that checks `tableExists tableName="{table}"`.
+Include the new file `{table}.xml` in `changelog.xml` at the end of the list.
 
 ### Create entity class {Entity}.java
 
 Use `doc/backend/json-jpa-entity.adoc` as the implementation baseline.
-Annotate with `@Entity`, `@Table(name = "{entity}")`.
+Annotate with `@Entity`, `@Table(name = "{table}")`.
 Add package-visible constructors.
 Add property `id` property following `json-jpa-entity/version-id.adoc`.
 Add property `version` property following `json-jpa-entity/version-id.adoc`.
@@ -88,9 +88,9 @@ Add `delete{Entity}NotFound` test.
 ### Create GraphQL schema {Entity}.gqls
 
 Use `doc/backend/json-jpa-graphql-controller.adoc` as the implementation baseline.
-Add `all{Entity}: [{Entity}]` in `Query.gqls`. 
+Add `all{Entity}: [{Entity}]` in `Query.gqls`.
 Add `{entity}ById(id: ID!): {Entity}` in `Query.gqls`.
-Do not add other queries.   
+Do not add other queries.
 
 ### Create GraphQL controller class {Entity}GraphqlController.java
 
@@ -100,3 +100,12 @@ Use `doc/backend/json-jpa-graphql-controller.adoc` as the implementation baselin
 
 Use `doc/backend/json-jpa-graphql-controller.adoc` as the implementation baseline.
 Implement tests from the test approach example only.
+
+## Validation checklist
+
+- [ ] `./gradlew format` succeeds
+- [ ] `./gradlew check` succeeds
+
+## Task output
+
+Report the created entity name, package, and the list of new artifact paths.

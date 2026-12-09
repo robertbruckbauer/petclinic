@@ -3,6 +3,15 @@ name: consistency-checker
 description: Structurally and cross-artifact validate arc42, OpenSpec, Obsidian, ADRs, and risks; use for prompts like "Check documentation consistency" or "Run a consistency pass".
 ---
 
+## Task preconditions
+
+You MUST NOT edit documentation artifacts if even one of the preconditions is not met.
+
+### Identify check scope
+
+Extract any scoped systems (arc42, OpenSpec, Obsidian, ADRs, risks) from the request.
+When none are named, run all check categories in Task steps.
+
 ## Task steps
 
 ### Check Obsidian structural rules
@@ -37,7 +46,6 @@ description: Structurally and cross-artifact validate arc42, OpenSpec, Obsidian,
 
 ## Validation checklist
 
-- [ ] Every check above was actually run, not assumed passing
 - [ ] Findings are grouped by documentation system, each with a file path and a one-line reason
 - [ ] No finding silently "fixes" a contradiction — it's reported for a human or the appropriate maintainer skill to resolve
 - [ ] No file under `plans/` is referenced from any documentation artifact

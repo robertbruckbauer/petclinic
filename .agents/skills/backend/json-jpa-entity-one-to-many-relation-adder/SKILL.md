@@ -11,48 +11,48 @@ You MUST NOT generate code if even one of the preconditions is not met.
 
 Extract the entity name from the request.
 Check if the entity class exists.
-Replace placeholder '{Entity}' with the given name.
-Replace placeholder '{entity}' with kebab case of the the given name.
-Replace placeholder '{table}' with snake case of the the given name.
+Replace placeholder `{Entity}` with the given name.
+Replace placeholder `{entity}` with kebab case of the given name.
+Replace placeholder `{table}` with snake case of the given name.
 
 ### Identify relation name
 
 Extract the relation column name from the request.
 Check if each name is a valid identifier for the programming languages Java and SQL.
-Replace placeholder '{Name}' with the given name.
-Replace placeholder '{name}' with camel case of the the given name.
-Replace placeholder '{column}' with snake case of the the given name.
+Replace placeholder `{Name}` with the given name.
+Replace placeholder `{name}` with camel case of the given name.
+Replace placeholder `{column}` with snake case of the given name.
 
 ### Identify relation type
 
 Extract the relation type from the request.
 Check if the entity class exists.
-Replace placeholder '{Type}' with the given type.
-Replace placeholder '{type}' with camel case of the the given type.
-Replace placeholder '{otherTable}' with snake case of the the given type.
+Replace placeholder `{Type}` with the given type.
+Replace placeholder `{type}` with camel case of the given type.
+Replace placeholder `{otherTable}` with snake case of the given type.
 
 ### Identify relation on the other side
 
 Check if the identified relation type has a `@ManyToOne` relation for this entity.
-
-## Task steps
 
 ### Determine relation semantics
 
 Extract optionality and fetch strategy from the request.
 If not specified, use defaults from the implementation guide.
 
+## Task steps
+
 ### Update entity fact sheet {Entity}.adoc
 
 Add a short description for the new relation with its type, constraints, and a one-line description.
 
-### Update Liquibase changesets
+### Update Liquibase changeset {table}.xml
 
 No changes.
 
 ### Update entity class {Entity}.java
 
-Use doc/backend/endpoint.adoc as the implementation baseline.
+Use `doc/backend/endpoint.adoc` as the implementation baseline.
 Add property with name `all{Name}` of type `Type` and annotations.
 Initialize `all{Name}` in both constructors.
 Update operation `isEqual`.
@@ -63,7 +63,7 @@ Add operation `addAll{Name}`.
 
 ### Update entity test class {Entity}Test.java
 
-Use doc/backend/endpoint.adoc as the implementation baseline.
+Use `doc/backend/endpoint.adoc` as the implementation baseline.
 If relation is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new relation.
 
@@ -73,7 +73,7 @@ No changes.
 
 ### Update repository test {Entity}RepositoryTest.java
 
-Use doc/backend/endpoint.adoc as the implementation baseline.
+Use `doc/backend/endpoint.adoc` as the implementation baseline.
 If relation is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new relation.
 Do not create a new test for the relation.
@@ -84,28 +84,38 @@ No changes.
 
 ### Update REST API test {Entity}RestApiTest.java
 
-Use doc/backend/endpoint.adoc as the implementation baseline.
+Use `doc/backend/endpoint.adoc` as the implementation baseline.
 If relation is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new relation.
 
 ### Update GraphQL schema {Entity}.gqls
 
-Use doc/backend/endpoint.adoc as the implementation baseline.
+Use `doc/backend/endpoint.adoc` as the implementation baseline.
 Add `all{Name}: [{Type}]` to GraphQL type `{Entity}` in `{Entity}.gqls` with correct nullability.
 Do not add new queries in `Query.gqls`.
 
 ### Update GraphQL controller class {Entity}GraphqlController.java
 
-Use doc/backend/endpoint.adoc as the implementation baseline.
+Use `doc/backend/endpoint.adoc` as the implementation baseline.
 Add method `all{Name}` for batch loading.
 
 ### Update GraphQL test {Entity}GraphqlTest.java
 
+Use `doc/backend/endpoint.adoc` as the implementation baseline.
 Update tests for new relation as required in the implementation guide.
 If relation is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new relation.
 Do not create a new test for the relation.
 
-### Update Server test set
+### Update Server test set ServerTestset.java
 
 No changes.
+
+## Validation checklist
+
+- [ ] `./gradlew format` succeeds
+- [ ] `./gradlew check` succeeds
+
+## Task output
+
+Report the source and target entities, relation name, and the list of updated artifact paths.

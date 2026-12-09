@@ -15,6 +15,12 @@ Replace placeholder `{capability}` with the given name.
 
 For Owner/Pet/Vet/Visit/Enum, REST and GraphQL requirements live in `backend-api-<entity>` (e.g. `backend-api-owner` for the owner entity).
 
+### Check precedence before editing
+
+Precedence when artifacts disagree about a current-state fact: code and tests, then `arc42`, then `doc/backend`, then `openspec`, then `obsidian`. If the request would make `openspec` contradict `arc42` or `doc/backend` about current-state fact, stop and reconcile toward those first — do not let this skill silently override them.
+
+## Task steps
+
 ### Structure REST endpoint requirements by entity and operation
 
 A capability's `## REST Requirements` gets one `### Requirement:` per HTTP operation, titled with its verb and path (e.g. "`GET /api/owner` lists owners", "`POST /api/owner` creates an owner", "`PATCH /api/owner/{id}` partially updates an owner") — never one blanket "Full CRUD at ..." requirement bundling every verb. Cover every operation the entity actually exposes (collection `GET`, item `GET`, item-selection `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, and any relation sub-resource `GET`), regardless of whether a shipped client currently calls it.
@@ -26,12 +32,6 @@ Source from that entity's `*-restapi.adoc` under `doc/service/` as the starting 
 A capability's `## GraphQL Requirements` gets one `### Requirement:` per named query operation (e.g. "`allOwner` query", "`ownerById` query", "`ownerByName` query"), not one requirement bundling every query for that entity.
 
 Source from that entity's `*-graphql.adoc` under `doc/service/` as the starting point, and its GraphQL controller and schema (`.gqls`) under `lib/backend-data` as the final reference where the two disagree — RESTDocs can lag behind the code (a documented query that no longer exists, or a real one that was never documented).
-
-### Check precedence before editing
-
-Precedence when artifacts disagree about a current-state fact: code and tests, then `arc42`, then `doc/backend`, then `openspec`, then `obsidian`. If the request would make `openspec` contradict `arc42` or `doc/backend` about current-state fact, stop and reconcile toward those first — do not let this skill silently override them.
-
-## Task steps
 
 ### Edit the capability spec directly
 
@@ -49,8 +49,6 @@ If the requested requirement describes a target ahead of what's implemented, onl
 
 - [ ] The capability spec still uses only `### Requirement:` / `#### Scenario:` (Given/When/Then) structure
 - [ ] No Spring implementation detail was added to a requirement
-- [ ] `## REST Requirements` has one requirement per HTTP operation (titled by verb + path), not a blanket "Full CRUD" bundle
-- [ ] `## GraphQL Requirements` has one requirement per named query, not a bundle covering every query for that entity
 - [ ] Any forward-looking (not-yet-implemented) requirement has a tracked ADR + a row in chapter 11's risk table
 - [ ] No file under `plans/` is referenced from the spec
 

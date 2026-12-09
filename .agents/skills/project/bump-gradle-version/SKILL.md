@@ -59,11 +59,10 @@ gradle wrapper --gradle-version {version}
 
 - In element `ghcr.io/devcontainers/features/java:1` set `"gradleVersion": "{version}"`
 
-### Validate changes
+## Validation checklist
 
-```sh
-gradle build --parallel
-```
+- [ ] gradle build --parallel succeeds after the bump
 
-Run from repository root.
-This step must not fail.
+## Task output
+
+Report the new Gradle version and which files were updated.

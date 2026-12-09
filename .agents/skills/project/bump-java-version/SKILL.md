@@ -42,11 +42,10 @@ Use this skill to bump Java {version} based on `doc/project/setup-java.adoc`.
 
 - In element `ghcr.io/devcontainers/features/java:1` set `"version": "{version}"`
 
-### Validate changes
+## Validation checklist
 
-```sh
-gradle build --parallel
-```
+- [ ] gradle build --parallel succeeds after the bump
 
-Run from repository root.
-This step must not fail.
+## Task output
+
+Report the new Java version and which files were updated.

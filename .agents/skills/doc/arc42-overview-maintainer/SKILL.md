@@ -246,20 +246,11 @@ Nest under level 1 section `12. Glossary` in `arc42/index.adoc`.
 
 ## Validation checklist
 
-- [ ] No sentence added fails the removal test
-- [ ] The chapter's content boundary wasn't widened without reason
-- [ ] New content matches the semantic role for that chapter (Classify the statement before editing)
-- [ ] Complies on how a document is produced or updated (`arc42/AGENTS.md`)
-- [ ] Document linking chain respected (`arc42/AGENTS.md`)
-- [ ] Product and quality goals each reference ≥1 ADR, or a risk was recorded via `arc42-risk-maintainer`
-- [ ] Debts recorded or cleared via `arc42-debt-maintainer`
-- [ ] Risks recorded or cleared via `arc42-risk-maintainer`
-- [ ] Cross-cutting concepts list guide and skill titles as plain bullets (or `None`)
-- [ ] Cross-cutting concepts each name ≥1 implementation guide and applying skill(s), or a risk was recorded
 - [ ] Glossary terms are ordered alphabetically
 - [ ] When the file uses `include::`, targets use `{projectdir}` as base path (repository root)
 - [ ] When the file uses `xref` to an ADR from the book, paths are document-relative (e.g. `xref:09-architecture-decisions/NNNN-....adoc`)
 - [ ] Concept guide/skill lists and ADR concept lists are title bullets only (no `xref`/`link`/`include`)
+- [ ] Complies on how a document is produced or updated (`arc42/AGENTS.md`)
 
 ## Task output
 

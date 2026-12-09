@@ -25,7 +25,7 @@ Replace placeholder `{package}` with the given name.
 
 ### Create enum fact sheet {Enum}.adoc
 
-Add a short description of the main purpose of the entity.
+Add a short description of the main purpose of the enum.
 
 ### Create enum class {Enum}.java
 
@@ -40,3 +40,12 @@ Implement a test which verifies the text.
 ### Create GraphQL schema {Enum}.gqls
 
 Add a GraphQL type for the enum.
+
+## Validation checklist
+
+- [ ] `./gradlew format` succeeds
+- [ ] `./gradlew check` succeeds
+
+## Task output
+
+Report the created enum name, package, and the list of new artifact paths.

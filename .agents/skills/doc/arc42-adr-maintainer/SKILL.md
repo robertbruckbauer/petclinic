@@ -22,7 +22,11 @@ For a **new** ADR grill against these identification criteria — an ADR should 
 
 If the topic fails the criteria, stop: keep it as a solution strategy, cross-cutting concept, risk, or debt instead of an ADR.
 
-## Structure template
+## Task steps
+
+See `arc42/AGENTS.md` on how a document is produced or updated.
+
+### Follow the structure template
 
 Every ADR MUST follow this section order and metadata table.
 Keep this template as the source of truth when creating or updating ADRs.
@@ -43,9 +47,14 @@ Keep this template as the source of truth when creating or updating ADRs.
 - level 3 section under Decision: `Consequences` — decision-level outcomes as flat prose or bullets; no Advantages / Constraints subheadings; do not list concepts here
 - level 3 section under Decision: `Cross-cutting concepts` — one or more cross-cutting concept **titles** as plain bullets (no `xref`, no `link`, no `include`). If none exist yet, the section body is exactly `None` and a risk is recorded for the issue via `arc42-risk-maintainer` (high risk: large impact)
 
-Peer ADR cross-references use sibling-relative xrefs, e.g. `xref:0007-gateway-anti-corruption-layer.adoc[ADR 0007]`.
+Metadata rules:
 
-### Status meanings
+- **Status**: exactly one of the values in the Status meanings table.
+- **Created at**: ISO date (`YYYY-MM-DD`). Set initial value today, then leave **Created at** unchanged.
+- **Updated at**: ISO date (`YYYY-MM-DD`). Set to today on every change.
+- **Decided by**: list of people involved (authors / deciders). Derive from list of stakeholder.
+
+Status meanings:
 
 | Status | Meaning |
 | --- | --- |
@@ -53,16 +62,6 @@ Peer ADR cross-references use sibling-relative xrefs, e.g. `xref:0007-gateway-an
 | `accepted` | Decision is in force |
 | `rejected` | Explicit decision against doing what the ADR suggests |
 | `superseded` | Replaced by a later ADR (link to the replacement) |
-
-### Metadata rules
-
-- **Status**: exactly one of the values above (lowercase).
-- **Created at** / **Updated at**: ISO dates (`YYYY-MM-DD`). On create, both are today. On update, set **Updated at** to today; leave **Created at** unchanged (derive from git history when migrating older files).
-- **Decided by**: list of people involved (authors / deciders). Derive from context or git history when unknown.
-
-## Task steps
-
-See `arc42/AGENTS.md` on how a document is produced or updated.
 
 ### Write or update the ADR body
 
@@ -113,12 +112,6 @@ If this ADR supersedes an earlier one, set the earlier ADR's status to `supersed
 
 ## Validation checklist
 
-- [ ] Document starts with level 1 section `ADR {NNNN}: {Title}`, then the metadata table
-- [ ] Status is one of `proposed`, `rejected`, `accepted`, `superseded`
-- [ ] Metadata table has columns `Status`, `Created at`, `Updated at`, `Decided by` in that order
-- [ ] Section order is: Context and problem statement → Considered options (with option level 3 sections) → Decision → Consequences → Cross-cutting concepts
-- [ ] `Cross-cutting concepts` lists ≥1 concept title as a plain bullet, or is exactly `None` with a risk via `arc42-risk-maintainer`
-- [ ] Concept titles appear under `Cross-cutting concepts`, not under `Consequences`; no `xref`/`link`/`include` to concepts
 - [ ] Confirming product or quality goals reference this ADR when applicable
 - [ ] `overview.adoc` index row matches this ADR's Title and Status
 - [ ] Complies with `arc42/AGENTS.md` § How a document is produced or updated

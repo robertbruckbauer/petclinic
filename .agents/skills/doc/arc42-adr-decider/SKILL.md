@@ -13,9 +13,22 @@ Extract the ADR number and/or title from the request.
 Resolve it to exactly one file `arc42/09-architecture-decisions/{NNNN}-{title}.adoc`.
 If the ADR cannot be identified uniquely, stop and ask which ADR to decide.
 
-## Allowed Status values
+## Task steps
 
-Only these lowercase values are valid (same set as `arc42-adr-maintainer`):
+See `arc42/AGENTS.md` on how a document is produced or updated.
+
+### Grill for Status and Decided by
+
+Use the `grilling` skill until both are settled.
+
+Metadata rules:
+
+- **Status**: exactly one of the values in the Status meanings table.
+- **Created at**: ISO date (`YYYY-MM-DD`). Set initial value today, then leave **Created at** unchanged.
+- **Updated at**: ISO date (`YYYY-MM-DD`). Set to today on every change.
+- **Decided by**: list of people involved (authors / deciders). Derive from list of stakeholder.
+
+Status meanings:
 
 | Status | Meaning |
 | --- | --- |
@@ -23,17 +36,6 @@ Only these lowercase values are valid (same set as `arc42-adr-maintainer`):
 | `accepted` | Decision is in force |
 | `rejected` | Explicit decision against doing what the ADR suggests |
 | `superseded` | Replaced by a later ADR (link to the replacement) |
-
-## Task steps
-
-See `arc42/AGENTS.md` on how a document is produced or updated.
-
-### Grill for Status and Decided by
-
-Use the `grilling` skill until both are settled:
-
-1. **Status** — must be exactly one value from Allowed Status values above.
-2. **Decided by** — one or more deciders. Prefer stakeholder **Name** values from `arc42/01-introduction-and-goals/stakeholder.adoc` (roles are more stable when the organisation changes). Real person names are allowed when a role is not enough.
 
 Offer the stakeholder name list and the status table in the grill round so the user can pick without guessing spellings.
 Do not invent a status or a decider; wait for answers.
@@ -69,11 +71,6 @@ Set the Status column for this ADR's row in `arc42/09-architecture-decisions/ove
 
 ## Validation checklist
 
-- [ ] Target ADR file was uniquely identified before editing
-- [ ] Status is one of `proposed`, `rejected`, `accepted`, `superseded`
-- [ ] **Updated at** is today
-- [ ] **Created at** unchanged
-- [ ] Wording in section `Decision` matches the new status; no leftover phrasing from the previous status
 - [ ] Status in `overview.adoc` table matches the Status column in ADR metadata table
 - [ ] If `superseded`, the text in section `Decision` points to the replacement ADR
 - [ ] Complies with `arc42/AGENTS.md` on how a document is produced or updated
