@@ -14,6 +14,12 @@ Check the name is lower-case with hyphens only, following the naming shapes belo
 Check that NO skill directory `.agents/skills/{skill-name}` already exists.
 Replace placeholder `{skill-name}` with the derived name.
 
+### Detect a borrowed skill
+
+A skill is **borrowed** when its directory contains a sibling `CREDITS.md` beside `SKILL.md`.
+That file marks content taken from an author outside this project.
+Do not rewrite the body; leave it as is.
+
 ## Task steps
 
 ### Create the skill directory and file
@@ -30,7 +36,7 @@ description: {one sentence describing what the skill does}; use for prompts like
 ```
 
 - `name` must equal the directory name exactly.
-- `description` is non-empty and not wrapped in quotes, per the skill-file checklist in `AGENTS.md`.
+- `description` is non-empty and unquoted.
 
 ### Author "Task preconditions"
 
@@ -54,21 +60,19 @@ Each subsection:
 
 ### Author an optional "Validation checklist"
 
-A flat `- [ ]` list stating what must hold after the skill runs.
+Do not restate conditions already covered by Task preconditions or Task steps.
+Add `- [ ]` items only for verification steps that prove the result, e.g. linting or formatting checks, or running tests when the skill changes code.
+Omit that section if no verification steps are available.
 
-### Author an optional "Task output"
+### Author an "Task output"
 
 State exactly what summary the skill must produce at the end — don't leave the report format implicit.
 
 ## Validation checklist
 
-- [ ] Front matter has `name` and `description`; `description` is non-empty and not wrapped in quotes
-- [ ] `name` matches the directory name exactly; directory name is lower-case with hyphens
-- [ ] Section order is: front matter → (optional) Task preconditions → Task steps → (optional supplementary rule sections) → (optional) Validation checklist → (optional) Task output
-- [ ] No section is left empty.
-- [ ] Does not duplicate an existing skill; if the requested behavior overlaps an existing skill by more than a small delta, propose extending that skill instead of creating a new one.
+- [ ] Section order is: front matter → Task preconditions → Task steps → Validation checklist (optional) → Task output
+- [ ] No section is left empty
 
 ## Task output
 
-Report the path of the new `SKILL.md`.
-Show open questions, if any section couldn't be filled in confidently from the request alone.
+Report the path of the created or updated `SKILL.md`.

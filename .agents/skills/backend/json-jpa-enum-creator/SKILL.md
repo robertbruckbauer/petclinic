@@ -40,3 +40,7 @@ Implement a test which verifies the text.
 ### Create GraphQL schema {Enum}.gqls
 
 Add a GraphQL type for the enum.
+
+## Task output
+
+Report the created enum name, package, and the list of new artifact paths.

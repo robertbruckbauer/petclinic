@@ -111,3 +111,7 @@ Do not create a new test for the relation.
 ### Update Server test set
 
 If property is mandatory update existing payloads with a default value.
+
+## Task output
+
+Report the entity, property name/type, whether it was added or removed, and the list of updated artifact paths.

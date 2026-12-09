@@ -3,6 +3,15 @@ name: rest-api-sanity-checker
 description: Sanity-check REST API documentation against implementation changes; use for prompts like "Check REST API documentation".
 ---
 
+## Task preconditions
+
+You MUST NOT edit documentation if even one of the preconditions is not met.
+
+### Identify scope
+
+Extract any scoped REST entities or documentation files from the request.
+When none are named, check all REST API documentation affected by recent implementation changes.
+
 ## Task steps
 
 ### Map implementation files to documentation files
@@ -35,15 +44,15 @@ Use doc/backend/endpoint.adoc as the implementation baseline.
 
 ### Assess impact
 
-  For minor issues (typos, formatting): Fix directly
-  For major issues (missing documentation for new features, wrong or outdated descriptions): 
-  - Add NOTE admonitions with specific improvement instructions
-  - Reference the specific implementation changes that require documentation updates
-  - Write instructions as actionable prompts for fixing
-  - Update existing NOTE admonitions if they address the same issue
-  - Only add NOTE admonitions when changes are actually recommended
+For minor issues (typos, formatting): Fix directly
+For major issues (missing documentation for new features, wrong or outdated descriptions):
+- Add NOTE admonitions with specific improvement instructions
+- Reference the specific implementation changes that require documentation updates
+- Write instructions as actionable prompts for fixing
+- Update existing NOTE admonitions if they address the same issue
+- Only add NOTE admonitions when changes are actually recommended
 
-## Rules for NOTE admonitions
+### Apply rules for NOTE admonitions
 
 - Use this format: `NOTE: [Specific instruction for improvement]`
 - Make instructions actionable and specific

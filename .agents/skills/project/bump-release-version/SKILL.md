@@ -62,3 +62,12 @@ git push --tags
 ```
 
 The GitHub actions workflow listens for tags and executes release steps for that tagged commit.
+
+## Validation checklist
+
+- [ ] gradle versionCheck succeeds
+- [ ] Version commit and tag were created only after explicit confirmation
+
+## Task output
+
+Report the new release version, whether commit/tag/push ran, and which files were updated.

@@ -113,3 +113,7 @@ Do not create a new test for the collection.
 ### Update Server test set
 
 If collection is mandatory update existing test data with a default value.
+
+## Task output
+
+Report the entity, collection field, and the list of updated artifact paths.

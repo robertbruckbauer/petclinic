@@ -112,3 +112,7 @@ Do not create a new test for the relation.
 ### Update Server test set
 
 If relation is mandatory update existing test data with a default value.
+
+## Task output
+
+Report the source and target entities, relation name, and the list of updated artifact paths.

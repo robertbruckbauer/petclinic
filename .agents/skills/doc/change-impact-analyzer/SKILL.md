@@ -3,6 +3,15 @@ name: change-impact-analyzer
 description: Determine which of arc42, OpenSpec, Obsidian, ADRs, and risks are affected by a change and produce a focused update checklist; use for prompts like "What documentation does this change affect?" or "Check documentation impact of ...".
 ---
 
+## Task preconditions
+
+You MUST NOT edit documentation artifacts if even one of the preconditions is not met.
+
+### Identify the change under review
+
+Extract the change description, diff, or PR reference from the request.
+If no change can be identified, stop and ask what change to analyze.
+
 ## Task steps
 
 ### Identify the change

@@ -67,3 +67,11 @@ gradle build --parallel
 
 Run from repository root.
 This step must not fail.
+
+## Validation checklist
+
+- [ ] gradle build --parallel succeeds after the bump
+
+## Task output
+
+Report the new Gradle version and which files were updated.

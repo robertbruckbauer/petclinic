@@ -62,6 +62,7 @@ Create or update {entity}-graphql.adoc file in the doc/service/ directory.
 - Document custom scalar types and their Java mappings
 
 ## Validation checklist
+
 - [ ] All GraphQL types are documented
 - [ ] Query operations are documented with arguments and return types
 - [ ] Mutation operations are documented (if applicable)

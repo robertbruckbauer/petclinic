@@ -53,6 +53,7 @@ Create or update a {entity}-restapi.adoc file in the doc/service/ directory.
 - Use all instructions from the template but do not include them in the documentation.
 
 ## Validation checklist
+
 - [ ] All REST endpoints are documented
 - [ ] Request/response schemas are accurate
 - [ ] Error codes and messages are documented

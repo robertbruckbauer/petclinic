@@ -100,3 +100,7 @@ Use `doc/backend/json-jpa-graphql-controller.adoc` as the implementation baselin
 
 Use `doc/backend/json-jpa-graphql-controller.adoc` as the implementation baseline.
 Implement tests from the test approach example only.
+
+## Task output
+
+Report the created entity name, package, and the list of new artifact paths.

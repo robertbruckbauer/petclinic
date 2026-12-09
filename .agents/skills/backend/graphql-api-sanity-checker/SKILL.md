@@ -3,6 +3,15 @@ name: graphql-api-sanity-checker
 description: Sanity-check GraphQL API documentation against implementation changes; use for prompts like "Check GraphQL API".
 ---
 
+## Task preconditions
+
+You MUST NOT edit documentation if even one of the preconditions is not met.
+
+### Identify scope
+
+Extract any scoped GraphQL entities or documentation files from the request.
+When none are named, check all GraphQL API documentation affected by recent implementation changes.
+
 ## Task steps
 
 ### Map implementation files to documentation files
@@ -26,25 +35,25 @@ Use doc/service/template/spring-graphql.adoc as the reference template.
 
 ### Verify implementation files alignment
 
-  Use doc/backend/endpoint.adoc as the implementation baseline.
-  - Compare documentation descriptions with actual implementation changes
-  - Verify new/modified queries and mutations are documented
-  - Validate parameter descriptions against updated resolver method signatures
-  - Check response models against modified entity definitions and GraphQL schemas
-  - Ensure type definitions in documentation match schema files (.gqls)
-  - Verify resolver documentation aligns with controller implementations
+Use doc/backend/endpoint.adoc as the implementation baseline.
+- Compare documentation descriptions with actual implementation changes
+- Verify new/modified queries and mutations are documented
+- Validate parameter descriptions against updated resolver method signatures
+- Check response models against modified entity definitions and GraphQL schemas
+- Ensure type definitions in documentation match schema files (.gqls)
+- Verify resolver documentation aligns with controller implementations
 
 ### Assess impact
 
-  For minor issues (typos, formatting): Fix directly
-  For major issues (missing documentation for new features, wrong or outdated descriptions): 
-  - Add NOTE admonitions with specific improvement instructions
-  - Reference the specific implementation changes that require documentation updates
-  - Write instructions as actionable prompts for fixing
-  - Update existing NOTE admonitions if they address the same issue
-  - Only add NOTE admonitions when changes are actually recommended
+For minor issues (typos, formatting): Fix directly
+For major issues (missing documentation for new features, wrong or outdated descriptions):
+- Add NOTE admonitions with specific improvement instructions
+- Reference the specific implementation changes that require documentation updates
+- Write instructions as actionable prompts for fixing
+- Update existing NOTE admonitions if they address the same issue
+- Only add NOTE admonitions when changes are actually recommended
 
-## Rules for NOTE admonitions
+### Apply rules for NOTE admonitions
 
 - Use this format: `NOTE: [Specific instruction for improvement]`
 - Make instructions actionable and specific
