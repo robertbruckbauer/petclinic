@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.ToString;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Currency;
 
 @Embeddable
@@ -32,7 +33,7 @@ public final class Price {
     private Currency currency;
 
     Price() {
-        this.value = BigDecimal.ZERO.setScale(2);
+        this.value = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         this.currency = Currency.getInstance("EUR");
     }
 

@@ -73,6 +73,8 @@ Invalid currency codes fail when a `Currency` is constructed or deserialized; th
 - **THEN**
   - its type is `BigDecimal`
   - it is mandatory
+  - defaults to zero
+  - is rounded half-up to at most 2 fractional digits
 
 #### Scenario: property `currency`
 - **GIVEN** a `Price` embedded class
