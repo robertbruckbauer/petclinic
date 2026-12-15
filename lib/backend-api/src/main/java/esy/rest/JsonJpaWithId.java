@@ -1,6 +1,5 @@
 package esy.rest;
 
-import lombok.NonNull;
 
 import java.util.UUID;
 
@@ -16,5 +15,5 @@ public interface JsonJpaWithId<S> {
      * @param id Neue UUID
      * @return Neue Instanz
      */
-    S withId(@NonNull final UUID id);
+    S withId(final UUID id);
 }

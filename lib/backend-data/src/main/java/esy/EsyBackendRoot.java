@@ -1,7 +1,7 @@
 package esy;
 
-import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,13 +64,13 @@ public final class EsyBackendRoot implements InitializingBean, DisposableBean, C
         logProperty("management.endpoint.health.probes.enabled");
      }
 
-    private void logProperty(@NonNull final String key) {
-        final String value = env.getProperty(key);
+    private void logProperty(final String key) {
+        final @Nullable String value = env.getProperty(key);
         log.info("{}=[{}].", key, value);
     }
 
-    private void hasProperty(@NonNull final String key) {
-        final String value = env.getProperty(key);
+    private void hasProperty(final String key) {
+        final @Nullable String value = env.getProperty(key);
         log.info("{}=[{}].", key, value != null && !value.isBlank());
     }
 }

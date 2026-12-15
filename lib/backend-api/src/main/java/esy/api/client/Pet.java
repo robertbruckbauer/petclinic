@@ -7,7 +7,7 @@ import esy.api.basis.Sex;
 import esy.rest.JsonJpaEntity;
 import esy.rest.JsonJpaMapper;
 import lombok.Getter;
-import lombok.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -62,7 +62,7 @@ public final class Pet extends JsonJpaEntity<Pet> {
     @JoinColumn(name = "owner_id", referencedColumnName = "id")
     @Getter
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    private Owner owner;
+    private @Nullable Owner owner;
     // end::properties[]
 
     Pet() {
@@ -74,7 +74,7 @@ public final class Pet extends JsonJpaEntity<Pet> {
         this.owner = null;
     }
 
-    Pet(@NonNull final Long version, @NonNull final UUID id) {
+    Pet(final Long version, final UUID id) {
         super(version, id);
         this.name = "";
         this.born = LocalDate.of(2000, 1, 1);
@@ -89,7 +89,7 @@ public final class Pet extends JsonJpaEntity<Pet> {
     }
 
     @Override
-    public boolean isEqual(final Pet that) {
+    public boolean isEqual(final @Nullable Pet that) {
         if (this == that) {
             return true;
         }
@@ -104,7 +104,7 @@ public final class Pet extends JsonJpaEntity<Pet> {
     }
 
     @Override
-    public Pet withId(@NonNull final UUID id) {
+    public Pet withId(final UUID id) {
         if (Objects.equals(getId(), id)) {
             return this;
         }
@@ -118,12 +118,12 @@ public final class Pet extends JsonJpaEntity<Pet> {
     }
 
     @Override
-    protected void extraJson(@NonNull final Map<String, Object> allExtra) {
+    protected void extraJson(final Map<String, Object> allExtra) {
         allExtra.put("ownerItem", OwnerItem.fromValue(owner));
     }
 
     @JsonIgnore
-    public Pet setOwner(@NonNull final Owner owner) {
+    public Pet setOwner(final Owner owner) {
         this.owner = owner;
         return this;
     }
@@ -133,7 +133,7 @@ public final class Pet extends JsonJpaEntity<Pet> {
         return new JsonJpaMapper().writeJson(this);
     }
 
-    public static Pet fromJson(@NonNull final String json) {
+    public static Pet fromJson(final String json) {
         return new JsonJpaMapper().parseJson(json, Pet.class);
     }
 }

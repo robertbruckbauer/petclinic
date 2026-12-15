@@ -74,6 +74,7 @@ For Java files (*.java)
 - [ ] Method parameters use `final`.
 - [ ] Local variables with a collection type use the `all` prefix followed by the domain term in the singular.
 - [ ] Class properties with a collection type use the `all` prefix followed by the domain term in the singular.
+- [ ] Packages are `@NullMarked`; annotate `@Nullable` when null is allowed.
 
 For GraphQL schema files (*.gqls):
 - [ ] Follow examples from the implementation guides if available.

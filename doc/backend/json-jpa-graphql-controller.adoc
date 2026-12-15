@@ -65,7 +65,7 @@ With relationship navigation::
 Uses QueryDSL path expressions to navigate entity relationships and filter by foreign key.
 This pattern queries through associations without explicit joins (e.g., `pet.owner.id.eq(value)`).
 
-All collection operations enforce null safety on arguments using `@NonNull` annotations.
+Use JSpecify's `@Nullable` only when the GraphQL schema argument is nullable.
 Custom argument names are specified with `@Argument("name")` when needed.
 
 === Query Object Operation
@@ -80,7 +80,8 @@ The method always returns `Optional<T>` to represent that the entity may or may 
 The GraphQL schema defines the field as nullable (without `!`).
 
 The `@Argument` annotation binds the GraphQL argument to the method parameter.
-All arguments are marked `@NonNull` to enforce that they must be provided.
+Required GraphQL arguments (`Type!`) stay unmarked under package `@NullMarked`.
+Nullable GraphQL arguments use type-use `@Nullable`.
 The method returns an empty `Optional` if no matching record exists, which GraphQL represents as `null`.
 
 Lookup by ID::

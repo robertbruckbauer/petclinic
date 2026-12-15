@@ -1,7 +1,6 @@
 package esy.app.basis;
 
 import esy.api.basis.Enum;
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
@@ -18,7 +17,7 @@ public class EnumGraphqlController {
 
     @Transactional
     @QueryMapping
-    public List<Enum> allEnum(@Argument @NonNull final String art) {
+    public List<Enum> allEnum(@Argument final String art) {
         return enumRepository.findAll(art);
     }
 }

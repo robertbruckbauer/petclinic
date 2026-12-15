@@ -95,8 +95,6 @@ class EnumTest {
         assertDoesNotThrow(value::verify);
         assertEquals("QUELLE", value.getArt());
 
-        assertThrows(NullPointerException.class, () -> value.setCode(null));
-
         value.setArt("ELLEUQ");
         assertDoesNotThrow(value::verify);
         assertNotEquals("QUELLE", value.getArt());
@@ -112,8 +110,6 @@ class EnumTest {
         final var value = createWithName(name);
         assertDoesNotThrow(value::verify);
         assertEquals(2L, value.getCode());
-
-        assertThrows(NullPointerException.class, () -> value.setCode(null));
 
         value.setCode(0L);
         assertDoesNotThrow(value::verify);
@@ -154,8 +150,6 @@ class EnumTest {
         assertDoesNotThrow(value::verify);
         assertEquals(name, value.getName());
 
-        assertThrows(NullPointerException.class, () -> value.setName(null));
-
         value.setName("X" + name);
         assertDoesNotThrow(value::verify);
         assertNotEquals(name, value.getName());
@@ -189,8 +183,6 @@ class EnumTest {
         final var value = createWithName(name);
         assertDoesNotThrow(value::verify);
         assertEquals("A " + name, value.getText());
-
-        assertThrows(NullPointerException.class, () -> value.setText(null));
 
         value.setText("ARIJ");
         assertDoesNotThrow(value::verify);

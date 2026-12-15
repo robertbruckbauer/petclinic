@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import esy.rest.JsonJpaEntity;
 import esy.rest.JsonJpaMapper;
 import lombok.Getter;
-import lombok.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -53,7 +53,7 @@ public final class Vet extends JsonJpaEntity<Vet> {
         this.allSpecies = new TreeSet<>();
     }
 
-    Vet(@NonNull final Long version, @NonNull final UUID id) {
+    Vet(final Long version, final UUID id) {
         super(version, id);
         this.name = "";
         this.allSkill = new TreeSet<>();
@@ -66,7 +66,7 @@ public final class Vet extends JsonJpaEntity<Vet> {
     }
 
     @Override
-    public boolean isEqual(final Vet that) {
+    public boolean isEqual(final @Nullable Vet that) {
         if (this == that) {
             return true;
         }
@@ -79,7 +79,7 @@ public final class Vet extends JsonJpaEntity<Vet> {
     }
 
     @Override
-    public Vet withId(@NonNull final UUID id) {
+    public Vet withId(final UUID id) {
         if (Objects.equals(getId(), id)) {
             return this;
         }
@@ -91,13 +91,13 @@ public final class Vet extends JsonJpaEntity<Vet> {
     }
 
     @JsonIgnore
-    public Vet addAllSkill(@NonNull final String... text) {
+    public Vet addAllSkill(final String... text) {
         this.allSkill.addAll(List.of(text));
         return this;
     }
 
     @JsonIgnore
-    public Vet addAllSpecies(@NonNull final String... text) {
+    public Vet addAllSpecies(final String... text) {
         this.allSpecies.addAll(List.of(text));
         return this;
     }
@@ -107,7 +107,7 @@ public final class Vet extends JsonJpaEntity<Vet> {
         return new JsonJpaMapper().writeJson(this);
     }
 
-    public static Vet fromJson(@NonNull final String json) {
+    public static Vet fromJson(final String json) {
         return new JsonJpaMapper().parseJson(json, Vet.class);
     }
 }

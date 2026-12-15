@@ -53,6 +53,7 @@ Add the foreign key constraint `fk_{table}_{column}_id` from `{table}.{column}_i
 ### Update entity class {Entity}.java
 
 Use `doc/backend/endpoint.adoc` as the implementation baseline.
+Mark optional fields and setters with JSpecify's `@Nullable`.
 Add property with name `{name}` of type `Type`.
 Add annotations.
 Update constructor initialization.

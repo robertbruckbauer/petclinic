@@ -53,6 +53,7 @@ Add uniqueness constraints only if requested.
 ### Update entity class {Entity}.java
 
 Use `doc/backend/endpoint.adoc` as the implementation baseline.
+Mark optional fields and setters with JSpecify's `@Nullable`.
 Add property with name `{name}` of type `{Type}` and annotations.
 Update constructor initialization.
 Update operation `isEqual`.

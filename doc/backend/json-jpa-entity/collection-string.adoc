@@ -88,7 +88,7 @@ The `withId` method must copy the collection so that cloned instances remain sem
 [source,java,options="nowrap"]
 ----
 @JsonIgnore <1>
-public Vet addAllSkill(@NonNull final String... text) { <2>
+public Vet addAllSkill(final String... text) { <2>
     this.allSkill.addAll(List.of(text));
     return this; <3>
 }

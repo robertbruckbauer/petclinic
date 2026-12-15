@@ -5,7 +5,6 @@ import graphql.execution.CoercedVariables;
 import graphql.language.StringValue;
 import graphql.language.Value;
 import graphql.schema.*;
-import lombok.NonNull;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -25,7 +24,7 @@ public class LocalTimeScalar {
                 .coercing(new Coercing<LocalTime, String>() {
 
                     @Override
-                    public String serialize(@NonNull Object input, @NonNull GraphQLContext context, @NonNull Locale locale) throws CoercingSerializeException {
+                    public String serialize(Object input, GraphQLContext context, Locale locale) throws CoercingSerializeException {
                         if (input instanceof LocalTime date) {
                             return FORMATTER.format(date);
                         }
@@ -36,7 +35,7 @@ public class LocalTimeScalar {
                     }
 
                     @Override
-                    public LocalTime parseValue(@NonNull Object input, @NonNull GraphQLContext context, @NonNull Locale locale) throws CoercingParseValueException {
+                    public LocalTime parseValue(Object input, GraphQLContext context, Locale locale) throws CoercingParseValueException {
                         if (input instanceof String dateString) {
                             try {
                                 return LocalTime.parse(dateString, FORMATTER);
@@ -55,7 +54,7 @@ public class LocalTimeScalar {
                     }
 
                     @Override
-                    public LocalTime parseLiteral(@NonNull Value<?> input, @NonNull CoercedVariables variables, @NonNull GraphQLContext context, @NonNull Locale locale) throws CoercingParseLiteralException {
+                    public LocalTime parseLiteral(Value<?> input, CoercedVariables variables, GraphQLContext context, Locale locale) throws CoercingParseLiteralException {
                         if (input instanceof StringValue dateString) {
                             try {
                                 return LocalTime.parse(dateString.getValue(), FORMATTER);

@@ -4,7 +4,6 @@ import esy.api.client.Owner;
 import esy.api.client.QOwner;
 import esy.rest.JsonJpaRepository;
 import esy.rest.QuerydslRepository;
-import lombok.NonNull;
 import org.springframework.data.querydsl.binding.QuerydslBindings;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 
@@ -13,7 +12,7 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 public interface OwnerRepository extends JsonJpaRepository<Owner>, QuerydslRepository<Owner, QOwner> {
 
     @Override
-    default void customize(@NonNull final QuerydslBindings bindings, @NonNull final QOwner root) {
+    default void customize(final QuerydslBindings bindings, final QOwner root) {
         bindings.bind(String.class).first(this::stringContainsOrLikeIgnoreCaseBinding);
     }
 }

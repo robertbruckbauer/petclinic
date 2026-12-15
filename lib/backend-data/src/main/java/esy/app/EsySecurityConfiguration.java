@@ -2,7 +2,6 @@ package esy.app;
 
 import esy.EsyBackendAware;
 import esy.EsyBackendRoot;
-import lombok.NonNull;
 import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
 import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
@@ -47,7 +46,7 @@ public class EsySecurityConfiguration implements EsyBackendAware {
 
     // tag::securityFilterChain[]
     @Bean
-    public SecurityFilterChain securityFilterChain(@NonNull final HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(final HttpSecurity http) throws Exception {
         http.cors(Customizer.withDefaults());
         http.csrf(AbstractHttpConfigurer::disable);
         http.sessionManagement(customizer -> customizer

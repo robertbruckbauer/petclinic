@@ -6,7 +6,7 @@ import esy.rest.JsonJpaEntity;
 import esy.rest.JsonJpaItem;
 import esy.rest.JsonJpaMapper;
 import lombok.Getter;
-import lombok.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -58,7 +58,7 @@ public final class Enum extends JsonJpaEntity<Enum> implements JsonJpaItem<Strin
         this.text = "";
     }
 
-    Enum(@NonNull final Long version, @NonNull final UUID id) {
+    Enum(final Long version, final UUID id) {
         super(version, id);
         this.art = "";
         this.code = 0L;
@@ -72,7 +72,7 @@ public final class Enum extends JsonJpaEntity<Enum> implements JsonJpaItem<Strin
     }
 
     @Override
-    public boolean isEqual(final Enum that) {
+    public boolean isEqual(final @Nullable Enum that) {
         if (this == that) {
             return true;
         }
@@ -86,7 +86,7 @@ public final class Enum extends JsonJpaEntity<Enum> implements JsonJpaItem<Strin
     }
 
     @Override
-    public Enum withId(@NonNull final UUID id) {
+    public Enum withId(final UUID id) {
         if (getId().equals(id)) {
             return this;
         }
@@ -105,25 +105,25 @@ public final class Enum extends JsonJpaEntity<Enum> implements JsonJpaItem<Strin
     }
 
     @JsonIgnore
-    public Enum setArt(@NonNull final String art) {
+    public Enum setArt(final String art) {
         this.art = art;
         return this;
     }
 
     @JsonIgnore
-    public Enum setCode(@NonNull final Long code) {
+    public Enum setCode(final Long code) {
         this.code = code;
         return this;
     }
 
     @JsonIgnore
-    public Enum setName(@NonNull final String name) {
+    public Enum setName(final String name) {
         this.name = name;
         return this;
     }
 
     @JsonIgnore
-    public Enum setText(@NonNull final String text) {
+    public Enum setText(final String text) {
         this.text = text;
         return this;
     }
@@ -133,7 +133,7 @@ public final class Enum extends JsonJpaEntity<Enum> implements JsonJpaItem<Strin
         return new JsonJpaMapper().writeJson(this);
     }
 
-    public static Enum fromJson(@NonNull final String json) {
+    public static Enum fromJson(final String json) {
         return new JsonJpaMapper().parseJson(json, Enum.class);
     }
 }

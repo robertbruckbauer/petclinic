@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import esy.rest.JsonJpaEntity;
 import esy.rest.JsonJpaMapper;
 import lombok.Getter;
-import lombok.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -39,13 +39,13 @@ public class Ping extends JsonJpaEntity<Ping> {
         this.at = LocalDateTime.now();
     }
 
-    Ping(@NonNull final Long version, @NonNull final UUID id) {
+    Ping(final Long version, final UUID id) {
         super(version, id);
         this.at = LocalDateTime.now();
     }
 
     @Override
-    public boolean isEqual(final Ping that) {
+    public boolean isEqual(final @Nullable Ping that) {
         if (this == that) {
             return true;
         }
@@ -56,7 +56,7 @@ public class Ping extends JsonJpaEntity<Ping> {
     }
 
     @Override
-    public Ping withId(@NonNull final UUID id) {
+    public Ping withId(final UUID id) {
         if (getId().equals(id)) {
             return this;
         }
@@ -66,7 +66,7 @@ public class Ping extends JsonJpaEntity<Ping> {
     }
 
     @JsonIgnore
-    public Ping setAt(@NonNull final LocalDateTime at) {
+    public Ping setAt(final LocalDateTime at) {
         this.at = at;
         return this;
     }
@@ -76,11 +76,11 @@ public class Ping extends JsonJpaEntity<Ping> {
         return new JsonJpaMapper().writeJson(this);
     }
 
-    public static Ping fromJson(@NonNull final String json) {
+    public static Ping fromJson(final String json) {
         return new JsonJpaMapper().parseJson(json, Ping.class);
     }
 
-    public static Ping fromId(@NonNull final UUID id) {
+    public static Ping fromId(final UUID id) {
         return new Ping(0L, id);
     }
 }

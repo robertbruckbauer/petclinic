@@ -5,7 +5,6 @@ import esy.api.clinic.QVisit;
 import esy.api.clinic.Vet;
 import esy.api.clinic.Visit;
 import esy.app.client.PetRepository;
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.BatchMapping;
@@ -39,7 +38,7 @@ public class VisitGraphqlController {
 
     @QueryMapping
     @Transactional
-    public List<Visit> allVisitAt(@Argument @NonNull final LocalDate date) {
+    public List<Visit> allVisitAt(@Argument final LocalDate date) {
         final var query = QVisit.visit.date.eq(date);
         final var order = QVisit.visit.date.asc();
         final var allVisit = new ArrayList<Visit>();
@@ -49,7 +48,7 @@ public class VisitGraphqlController {
 
     @QueryMapping
     @Transactional
-    public List<Visit> allVisitByPetId(@Argument("id") @NonNull final UUID petId) {
+    public List<Visit> allVisitByPetId(@Argument("id") final UUID petId) {
         final var query = QVisit.visit.pet.id.eq(petId);
         final var order = QVisit.visit.date.asc();
         final var allVisit = new ArrayList<Visit>();
@@ -59,7 +58,7 @@ public class VisitGraphqlController {
 
     @QueryMapping
     @Transactional
-    public List<Visit> allVisitByVetId(@Argument("id") @NonNull final UUID vetId) {
+    public List<Visit> allVisitByVetId(@Argument("id") final UUID vetId) {
         final var query = QVisit.visit.vet.id.eq(vetId);
         final var order = QVisit.visit.date.asc();
         final var allVisit = new ArrayList<Visit>();
@@ -69,7 +68,7 @@ public class VisitGraphqlController {
 
     @BatchMapping
     @Transactional
-    public Mono<Map<Visit, Pet>> pet(@NonNull final List<Visit> allVisit) {
+    public Mono<Map<Visit, Pet>> pet(final List<Visit> allVisit) {
         final var allPetId = allVisit
                 .stream()
                 .filter(v -> v.getPet() != null)
@@ -86,7 +85,7 @@ public class VisitGraphqlController {
 
     @BatchMapping
     @Transactional
-    public Mono<Map<Visit, Vet>> vet(@NonNull final List<Visit> allVisit) {
+    public Mono<Map<Visit, Vet>> vet(final List<Visit> allVisit) {
         final var allVetId = allVisit
                 .stream()
                 .filter(v -> v.getVet() != null)

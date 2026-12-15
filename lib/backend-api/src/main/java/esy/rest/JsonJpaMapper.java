@@ -1,6 +1,5 @@
 package esy.rest;
 
-import lombok.NonNull;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DeserializationFeature;
@@ -15,7 +14,7 @@ import java.util.stream.Stream;
 public class JsonJpaMapper {
 
     // tag::configure[]
-    public static JsonMapper.Builder configure(@NonNull final JsonMapper.Builder builder) {
+    public static JsonMapper.Builder configure(final JsonMapper.Builder builder) {
         return builder
                 .defaultMergeable(false) // <1>
                 .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES); // <2>
@@ -28,7 +27,7 @@ public class JsonJpaMapper {
      * @param value value object
      * @return JSON structure
      */
-    public <T> String writeJson(@NonNull final T value) {
+    public <T> String writeJson(final T value) {
         try {
             final var builder = JsonMapper.builder();
             final var mapper = configure(builder).build();
@@ -44,7 +43,7 @@ public class JsonJpaMapper {
      * @param json JSON structure
      * @return {@link JsonNode}
      */
-    public JsonNode parseJsonNode(@NonNull final String json) {
+    public JsonNode parseJsonNode(final String json) {
         if (json.isBlank()) {
             throw new IllegalArgumentException("json structure is blank");
         }
@@ -63,7 +62,7 @@ public class JsonJpaMapper {
      * @param json JSON structure
      * @return {@link Map}
      */
-    public Map<String, Object> parseJsonMap(@NonNull final String json) {
+    public Map<String, Object> parseJsonMap(final String json) {
         if (json.isBlank()) {
             throw new IllegalArgumentException("json structure is blank");
         }
@@ -86,7 +85,7 @@ public class JsonJpaMapper {
      * @return value object
      */
     @SafeVarargs
-    public final <T> T parseJson(@NonNull final String json, @NonNull final Class<T> type, @NonNull final Consumer<T>... patcher) {
+    public final <T> T parseJson(final String json, final Class<T> type, final Consumer<T>... patcher) {
         try {
             final var builder = JsonMapper.builder();
             final var mapper = configure(builder).build();
@@ -107,7 +106,7 @@ public class JsonJpaMapper {
      */
     @SafeVarargs
     @SuppressWarnings("unchecked") // no other solution
-    public final <T> List<T> parseJsonContent(@NonNull final String json, @NonNull final Class<T> type, @NonNull final Consumer<T>... patcher) {
+    public final <T> List<T> parseJsonContent(final String json, final Class<T> type, final Consumer<T>... patcher) {
         try {
             final var builder = JsonMapper.builder();
             final var mapper = configure(builder).build();

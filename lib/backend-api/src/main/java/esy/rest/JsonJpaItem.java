@@ -2,6 +2,7 @@ package esy.rest;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @SuppressWarnings("java:S119") // ID is ok
@@ -10,7 +11,7 @@ public interface JsonJpaItem<ID> {
     /**
      * @return Eindeutige UUID des repräsentierten Value-Objektes.
      */
-    ID getValue();
+    @Nullable ID getValue();
 
     /**
      * @return Menschenlesbarer Text für das repräsentierte Value-Objektes.
