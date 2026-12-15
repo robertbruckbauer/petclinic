@@ -1,9 +1,5 @@
-package esy.app;
+package esy;
 
-import esy.EsyBackendAware;
-import esy.EsyBackendEntity;
-import esy.EsyBackendRoot;
-import esy.EsyEntityRoot;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -24,13 +20,13 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
         ignoreResourceNotFound = false,
         value = "classpath:database.properties")
 @EntityScan(
-        basePackages = {EsyEntityRoot.PACKAGE_NAME},
-        basePackageClasses = {EsyBackendEntity.class})
+        basePackages = {DatabaseEntityRoot.PACKAGE_NAME},
+        basePackageClasses = {DatabaseEntity.class})
 @ComponentScan(
-        basePackages = {EsyBackendRoot.PACKAGE_NAME})
+        basePackages = {EndpointPackageRoot.PACKAGE_NAME})
 @EnableJpaRepositories(
-        basePackages = {EsyBackendRoot.PACKAGE_NAME})
+        basePackages = {EndpointPackageRoot.PACKAGE_NAME})
 @EnableTransactionManagement
 // end::configuration[]
-public class EsyDatabaseConfiguration implements EsyBackendAware {
+public class DatabaseConfiguration implements EndpointAware {
 }

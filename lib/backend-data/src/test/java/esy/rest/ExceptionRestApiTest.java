@@ -1,9 +1,11 @@
-package esy.app;
+package esy.rest;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+
 import org.junit.jupiter.params.provider.MethodSource;
+
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,11 +24,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@Tag("slow")
+@Tag("feature")
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
 @ExtendWith({MockitoExtension.class})
-class EsyBackendExceptionTest {
+class ExceptionRestApiTest {
 
     @Autowired
     private MockMvc mockMvc;

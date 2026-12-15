@@ -4,7 +4,7 @@ import jakarta.persistence.Entity;
 
 /**
  * Marker interface for {@link Entity} classes outside the
- * default packages defined by {@link EsyEntityRoot}.
+ * default packages defined by {@link DatabaseEntityRoot}.
  */
-public interface EsyBackendEntity {
+public interface DatabaseEntity {
 }

@@ -17,14 +17,14 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @Slf4j
-public final class EsyBackendRoot implements InitializingBean, DisposableBean, CommandLineRunner {
+public final class EndpointPackageRoot implements InitializingBean, DisposableBean, CommandLineRunner {
 
     public static final String PACKAGE_NAME = "esy.app";
 
     @Autowired
     private Environment env;
 
-    public EsyBackendRoot() {
+    public EndpointPackageRoot() {
         if (!PACKAGE_NAME.startsWith(getClass().getPackageName())) {
             throw new IllegalStateException("expected " + PACKAGE_NAME);
         }

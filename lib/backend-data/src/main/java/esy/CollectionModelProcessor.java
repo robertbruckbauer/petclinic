@@ -1,6 +1,7 @@
-package esy.app;
+package esy;
 
 import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.hateoas.server.RepresentationModelProcessor;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,8 @@ import java.util.List;
  * wrapped to an {@code EmptyCollectionEmbeddedWrapper}
  * no matter what media type is used.
  * <p>
+ * When the model is a {@link PagedModel}, page metadata
+ * is preserved together with the navigation links.
  *
  * @see <a href="https://github.com/spring-projects/spring-data-rest/issues/1709">
  *     Empty collections are not serialized properly with default media type json</a>
@@ -30,6 +33,9 @@ public class CollectionModelProcessor implements RepresentationModelProcessor<Co
         }
         if (!model.getContent().iterator().next().getClass().getCanonicalName().contains("EmptyCollectionEmbeddedWrapper")) {
             return model;
+        }
+        if (model instanceof PagedModel<?> pagedModel) {
+            return PagedModel.of(List.of(), pagedModel.getMetadata(), pagedModel.getLinks());
         }
         return CollectionModel.of(List.of()).add(model.getLinks());
     }

@@ -1,4 +1,4 @@
-package esy.app;
+package esy;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @EnableConfigurationProperties({
         DataWebProperties.class,
         DataRestProperties.class})
-public class EsyBackendConfigurationTest {
+public class SpringConfigurationTest {
 
     @Autowired
     private ConfigurableApplicationContext context;
@@ -79,10 +79,10 @@ public class EsyBackendConfigurationTest {
         assertNotNull(context);
         assertNotNull(publisher);
         assertNotNull(resourceLoader);
-        assertNotNull(context.getBean(EsyEndpointConfiguration.class));
-        assertNotNull(context.getBean(EsyDatabaseConfiguration.class));
-        assertNotNull(context.getBean(EsyGraphqlConfiguration.class));
-        assertNotNull(context.getBean(EsySecurityConfiguration.class));
+        assertNotNull(context.getBean(EndpointConfiguration.class));
+        assertNotNull(context.getBean(DatabaseConfiguration.class));
+        assertNotNull(context.getBean(GraphqlConfiguration.class));
+        assertNotNull(context.getBean(SecurityConfiguration.class));
         assertNotNull(context.getBean(CollectionModelProcessor.class));
     }
 
@@ -127,7 +127,7 @@ public class EsyBackendConfigurationTest {
 
     @Test
     void corsRegsitry() {
-        final var classUnderTest = new EsyEndpointConfiguration();
+        final var classUnderTest = new EndpointConfiguration();
         final var corsRegistry = new CorsRegistry();
         assertDoesNotThrow(() -> classUnderTest.applyCorsConfiguration(corsRegistry));
     }

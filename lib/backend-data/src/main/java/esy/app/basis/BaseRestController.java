@@ -1,6 +1,5 @@
-package esy.app;
+package esy.app.basis;
 
-import esy.EsyBackendAware;
 import esy.api.Version;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
@@ -10,9 +9,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import static esy.EndpointAware.*;
+
 @RestController
 @RequiredArgsConstructor
-public class EsyBackendRestController implements EsyBackendAware {
+public class BaseRestController {
 
     @GetMapping(ROOT_PATH)
     public ResponseEntity<String> root() {

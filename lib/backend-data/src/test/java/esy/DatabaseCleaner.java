@@ -1,4 +1,4 @@
-package esy.app;
+package esy;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;

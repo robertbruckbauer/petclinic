@@ -1,4 +1,4 @@
-package esy.app;
+package esy.app.basis;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
 @ExtendWith({MockitoExtension.class, RestDocumentationExtension.class})
-class EsyBackendRestApiTest {
+class BaseRestApiTest {
 
     @Autowired
     private MockMvc mockMvc;

@@ -1,7 +1,10 @@
-package esy.app;
+package esy.rest;
 
-import esy.api.Version;
-import esy.api.basis.Enum;
+import esy.api.basis.Ping;
+import jakarta.persistence.EntityExistsException;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.OptimisticLockException;
+import jakarta.persistence.PessimisticLockException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -21,10 +24,6 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 
-import jakarta.persistence.EntityExistsException;
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.persistence.OptimisticLockException;
-import jakarta.persistence.PessimisticLockException;
 import java.io.FileNotFoundException;
 import java.io.UncheckedIOException;
 import java.io.UnsupportedEncodingException;
@@ -35,11 +34,11 @@ import java.util.NoSuchElementException;
 
 @RestController
 @RequiredArgsConstructor
-public class EsyBackendExceptionTestController {
+public class ExceptionRestController {
 
     @GetMapping("/badJson")
-    public ResponseEntity<Version> badJson(@RequestBody final Version body) {
-        return ResponseEntity.ok(body);
+    public ResponseEntity<Ping> badJson(@RequestBody final Ping body) {
+        return ResponseEntity.ok(body.verify());
     }
 
     @GetMapping("/accessDeniedException")
@@ -84,17 +83,17 @@ public class EsyBackendExceptionTestController {
 
     @GetMapping("/etagDoesntMatchException")
     public ResponseEntity<Void> etagDoesntMatchException(@RequestBody final String cause) {
-        final var value = Enum.fromJson("{}");
+        final var value = Ping.fromJson("{}");
         throw new ETagDoesntMatchException(value, ETag.NO_ETAG);
     }
 
     @GetMapping("/httpClientErrorException/{code}")
-    public ResponseEntity<Void> httpClientErrorException(@PathVariable int code) {
+    public ResponseEntity<Void> httpClientErrorException(@PathVariable("code") int code) {
         throw new HttpClientErrorException(HttpStatusCode.valueOf(code));
     }
 
     @GetMapping("/httpServerErrorException/{code}")
-    public ResponseEntity<Void> httpServerErrorException(@PathVariable int code) {
+    public ResponseEntity<Void> httpServerErrorException(@PathVariable("code") int code) {
         throw new HttpServerErrorException(HttpStatusCode.valueOf(code));
     }
 

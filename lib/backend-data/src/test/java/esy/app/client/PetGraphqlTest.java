@@ -3,7 +3,7 @@ package esy.app.client;
 import esy.api.basis.Sex;
 import esy.api.client.Owner;
 import esy.api.client.Pet;
-import esy.app.EsyGraphqlConfiguration;
+import esy.GraphqlConfiguration;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,7 +21,7 @@ import static org.mockito.Mockito.*;
 
 @Tag("fast")
 @GraphQlTest(PetGraphqlController.class)
-@Import(EsyGraphqlConfiguration.class)
+@Import(GraphqlConfiguration.class)
 @ExtendWith({MockitoExtension.class})
 class PetGraphqlTest {
 

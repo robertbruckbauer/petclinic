@@ -1,9 +1,10 @@
-package esy.app;
+package esy;
 
 import esy.graphql.LocalDateScalar;
 import esy.graphql.LocalTimeScalar;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.graphql.execution.RuntimeWiringConfigurer;
 
@@ -11,7 +12,11 @@ import org.springframework.graphql.execution.RuntimeWiringConfigurer;
 @PropertySource(
         ignoreResourceNotFound = false,
         value = "classpath:graphql.properties")
-public class EsyGraphqlConfiguration {
+@Import({
+        EndpointExceptionResolver.class,
+        GraphqlExceptionResolverAdapter.class
+})
+public class GraphqlConfiguration {
 
     // tag::graphqlWiringConfigurer[]
     @Bean

@@ -1,7 +1,7 @@
 package esy.app.client;
 
 import esy.api.client.QPet;
-import esy.app.DatabaseCleaner;
+import esy.DatabaseCleaner;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;

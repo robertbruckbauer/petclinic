@@ -1,9 +1,6 @@
-package esy.app;
+package esy;
 
-import esy.EsyBackendAware;
-import esy.EsyBackendRoot;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -18,11 +15,9 @@ import java.time.Clock;
 @PropertySource(
         ignoreResourceNotFound = false,
         value = "classpath:schedule.properties")
-@ComponentScan(
-        basePackages = {EsyBackendRoot.PACKAGE_NAME})
 @EnableScheduling
 // end::configuration[]
-public class EsyScheduleConfiguration implements EsyBackendAware {
+public class ScheduleConfiguration implements EndpointAware {
 
     // tag::clock[]
     @Bean

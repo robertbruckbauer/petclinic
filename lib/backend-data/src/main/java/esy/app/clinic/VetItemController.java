@@ -1,7 +1,7 @@
 package esy.app.clinic;
 
 import com.querydsl.core.types.Predicate;
-import esy.EsyBackendAware;
+import esy.EndpointAware;
 import esy.api.clinic.QVet;
 import esy.api.clinic.Vet;
 import esy.api.clinic.VetItem;
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.ArrayList;
 
 @RestController
-@RequestMapping(EsyBackendAware.API_PATH)
+@RequestMapping(EndpointAware.API_PATH)
 @RequiredArgsConstructor
 public class VetItemController {
 

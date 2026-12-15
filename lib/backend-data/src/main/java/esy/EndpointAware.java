@@ -1,7 +1,7 @@
 package esy;
 
 @SuppressWarnings("java:S1214")
-public interface EsyBackendAware {
+public interface EndpointAware {
 
     /**
      * Path to the root page.

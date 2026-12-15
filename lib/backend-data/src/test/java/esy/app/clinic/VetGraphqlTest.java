@@ -1,7 +1,7 @@
 package esy.app.clinic;
 
 import esy.api.clinic.Vet;
-import esy.app.EsyGraphqlConfiguration;
+import esy.GraphqlConfiguration;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,7 +19,7 @@ import static org.mockito.Mockito.*;
 
 @Tag("fast")
 @GraphQlTest(VetGraphqlController.class)
-@Import(EsyGraphqlConfiguration.class)
+@Import(GraphqlConfiguration.class)
 @ExtendWith({MockitoExtension.class})
 class VetGraphqlTest {
 

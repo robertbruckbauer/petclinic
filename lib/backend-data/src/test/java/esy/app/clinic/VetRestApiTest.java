@@ -1,7 +1,7 @@
 package esy.app.clinic;
 
 import esy.api.clinic.QVet;
-import esy.app.DatabaseCleaner;
+import esy.DatabaseCleaner;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;

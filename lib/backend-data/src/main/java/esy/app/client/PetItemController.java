@@ -1,7 +1,7 @@
 package esy.app.client;
 
 import com.querydsl.core.types.Predicate;
-import esy.EsyBackendAware;
+import esy.EndpointAware;
 import esy.api.client.Pet;
 import esy.api.client.PetItem;
 import esy.api.client.QPet;
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.ArrayList;
 
 @RestController
-@RequestMapping(EsyBackendAware.API_PATH)
+@RequestMapping(EndpointAware.API_PATH)
 @RequiredArgsConstructor
 public class PetItemController {
 

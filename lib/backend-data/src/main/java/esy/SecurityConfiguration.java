@@ -1,11 +1,8 @@
-package esy.app;
+package esy;
 
-import esy.EsyBackendAware;
-import esy.EsyBackendRoot;
 import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
 import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.security.config.Customizer;
@@ -25,10 +22,8 @@ import org.springframework.security.web.SecurityFilterChain;
 @PropertySource(
         ignoreResourceNotFound = false,
         value = "classpath:security.properties")
-@ComponentScan(
-        basePackages = {EsyBackendRoot.PACKAGE_NAME})
 // end::configuration[]
-public class EsySecurityConfiguration implements EsyBackendAware {
+public class SecurityConfiguration implements EndpointAware {
 
     // tag::securityCustomizer[]
     @Bean

@@ -1,8 +1,5 @@
-package esy.app;
+package esy;
 
-import esy.EsyBackendAware;
-import esy.EsyBackendRoot;
-import esy.EsyEntityRoot;
 import esy.auth.Cors;
 import esy.rest.JsonJpaEntity;
 import esy.rest.JsonJpaMapper;
@@ -30,9 +27,9 @@ import static org.springframework.data.rest.core.mapping.RepositoryDetectionStra
         ignoreResourceNotFound = false,
         value = "classpath:endpoint.properties")
 @ComponentScan(
-        basePackages = {EsyBackendRoot.PACKAGE_NAME})
+        basePackages = {EndpointPackageRoot.PACKAGE_NAME})
 // end::configuration[]
-public class EsyEndpointConfiguration implements EsyBackendAware {
+public class EndpointConfiguration implements EndpointAware {
 
     /**
      * CORS configuration for all REST API requests.
@@ -56,7 +53,7 @@ public class EsyEndpointConfiguration implements EsyBackendAware {
         final var provider = new ClassPathScanningCandidateComponentProvider(false);
         provider.addIncludeFilter(new AssignableTypeFilter(JsonJpaEntity.class));
         // show ID in JSON payload
-        provider.findCandidateComponents(EsyEntityRoot.PACKAGE_PATH)
+        provider.findCandidateComponents(DatabaseEntityRoot.PACKAGE_PATH)
                 .stream()
                 .map(bean -> {
                     try {

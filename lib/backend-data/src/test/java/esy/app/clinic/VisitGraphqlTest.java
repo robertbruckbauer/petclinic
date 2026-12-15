@@ -5,7 +5,7 @@ import com.querydsl.core.types.dsl.BooleanExpression;
 import esy.api.client.Pet;
 import esy.api.clinic.Vet;
 import esy.api.clinic.Visit;
-import esy.app.EsyGraphqlConfiguration;
+import esy.GraphqlConfiguration;
 import esy.app.client.PetRepository;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -27,7 +27,7 @@ import static org.mockito.Mockito.*;
 
 @Tag("fast")
 @GraphQlTest(VisitGraphqlController.class)
-@Import(EsyGraphqlConfiguration.class)
+@Import(GraphqlConfiguration.class)
 @ExtendWith({MockitoExtension.class})
 class VisitGraphqlTest {
 

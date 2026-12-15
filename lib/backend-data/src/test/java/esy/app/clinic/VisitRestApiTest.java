@@ -1,7 +1,7 @@
 package esy.app.clinic;
 
 import esy.api.clinic.Visit;
-import esy.app.DatabaseCleaner;
+import esy.DatabaseCleaner;
 import esy.app.client.OwnerRepository;
 import esy.app.client.PetRepository;
 import org.junit.jupiter.api.*;
