@@ -14,6 +14,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -87,15 +88,20 @@ public final class Enum extends JsonJpaEntity<Enum> implements JsonJpaItem<Strin
 
     @Override
     public Enum withId(final UUID id) {
-        if (getId().equals(id)) {
+        if (Objects.equals(getId(), id)) {
             return this;
+        } else {
+            return new Enum(getVersion(), id).merge(this);
         }
-        final Enum value = new Enum(getVersion(), id);
-        value.art = this.art;
-        value.code = this.code;
-        value.name = this.name;
-        value.text = this.text;
-        return value;
+    }
+
+    @Override
+    public Enum merge(final Enum that) {
+        this.art = that.art;
+        this.code = that.code;
+        this.name = that.name;
+        this.text = that.text;
+        return this;
     }
 
     @Override

@@ -47,7 +47,8 @@ Add package-visible constructors.
 Add property `id` property following `json-jpa-entity/version-id.adoc`.
 Add property `version` property following `json-jpa-entity/version-id.adoc`.
 Add operation `isEqual`.
-Add operation `withId`.
+Add operation `withId` that delegates property copying to `merge`.
+Add operation `merge`.
 Add operation `verify` only when requested.
 Add operation `extraJson` only when requested as it may have negative impact on the performance if relations are involved.
 

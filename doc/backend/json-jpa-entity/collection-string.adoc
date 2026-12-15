@@ -80,7 +80,8 @@ Use `SortedSet` when natural ordering is important.
 The relation is initialized with an empty collection to avoid null pointer exceptions.
 Use `TreeSet` (which implements `SortedSet`) to maintain sorted order.
 
-The `withId` method must copy the collection so that cloned instances remain semantically equal.
+The `merge` method must copy the collection so that cloned instances remain semantically equal.
+Create a new collection with the same elements, using the same collection type as in the constructor.
 
 == Collection manipulation
 

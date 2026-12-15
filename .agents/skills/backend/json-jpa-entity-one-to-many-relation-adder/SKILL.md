@@ -56,7 +56,7 @@ Use `doc/backend/endpoint.adoc` as the implementation baseline.
 Add property with name `all{Name}` of type `Type` and annotations.
 Initialize `all{Name}` in both constructors.
 Update operation `isEqual`.
-Update operation `withId`.
+Update operation `merge`.
 Add or update operation `verify` only when requested.
 Add or update operation `extraJson` only when requested as it may have negative impact on the performance if relations are involved.
 Add operation `addAll{Name}`.

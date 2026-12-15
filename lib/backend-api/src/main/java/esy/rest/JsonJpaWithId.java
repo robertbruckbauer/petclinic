@@ -6,14 +6,20 @@ import java.util.UUID;
 public interface JsonJpaWithId<S> {
 
     /**
-     * Erzeugt eine neue Instanz mit neuer UUID. Alle
-     * anderen Eigenschaften bleiben identisch. Das
-     * gilt vor allem für alle Arten von Collections,
-     * d.h. keine neuen Collections mit den gleichen
-     * Elementen!
+     * Creates a new instance with a new UUID.
+     * Merges all properties into this instance.
      *
-     * @param id Neue UUID
-     * @return Neue Instanz
+     * @param id new UUID
+     * @return new instance
      */
     S withId(final UUID id);
+
+    /**
+     * Merges all properties from the given instance
+     * into this instance and returns {@code this}.
+     *
+     * @param that source instance
+     * @return this instance
+     */
+    S merge(final S that);
 }

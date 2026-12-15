@@ -51,7 +51,8 @@ The relation does not require changes in the database on this side of the mappin
 The relation is initialized with an empty collection to avoid null pointer exceptions.
 Use `LinkedHashSet` to maintain insertion order.
 
-The `withId` method must copy the relation so that cloned instances remain semantically equal.
+The `merge` method must copy the relation so that cloned instances remain semantically equal.
+Create a new collection with the same elements, using the same collection type as in the constructor.
 
 == Relation manipulation
 

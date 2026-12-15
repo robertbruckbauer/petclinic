@@ -99,14 +99,19 @@ public final class Owner extends JsonJpaEntity<Owner> {
     public Owner withId(final UUID id) {
         if (Objects.equals(getId(), id)) {
             return this;
+        } else {
+            return new Owner(getVersion(), id).merge(this);
         }
-        final var value = new Owner(getVersion(), id);
-        value.name = this.name;
-        value.title = this.title;
-        value.address = this.address;
-        value.contact = this.contact;
-        value.allPet = this.allPet;
-        return value;
+    }
+
+    @Override
+    public Owner merge(final Owner that) {
+        this.name = that.name;
+        this.title = that.title;
+        this.address = that.address;
+        this.contact = that.contact;
+        this.allPet = new LinkedHashSet<>(that.allPet);
+        return this;
     }
 
     @Override

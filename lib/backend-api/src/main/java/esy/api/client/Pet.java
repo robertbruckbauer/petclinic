@@ -107,14 +107,19 @@ public final class Pet extends JsonJpaEntity<Pet> {
     public Pet withId(final UUID id) {
         if (Objects.equals(getId(), id)) {
             return this;
+        } else {
+            return new Pet(getVersion(), id).merge(this);
         }
-        final var value = new Pet(getVersion(), id);
-        value.name = this.name;
-        value.born = this.born;
-        value.species = this.species;
-        value.sex = this.sex;
-        value.owner = this.owner;
-        return value;
+    }
+
+    @Override
+    public Pet merge(final Pet that) {
+        this.name = that.name;
+        this.born = that.born;
+        this.species = that.species;
+        this.sex = that.sex;
+        this.owner = that.owner;
+        return this;
     }
 
     @Override

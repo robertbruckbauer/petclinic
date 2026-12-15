@@ -82,12 +82,17 @@ public final class Vet extends JsonJpaEntity<Vet> {
     public Vet withId(final UUID id) {
         if (Objects.equals(getId(), id)) {
             return this;
+        } else {
+            return new Vet(getVersion(), id).merge(this);
         }
-        final var value = new Vet(getVersion(), id);
-        value.name = this.name;
-        value.allSkill = this.allSkill;
-        value.allSpecies = this.allSpecies;
-        return value;
+    }
+
+    @Override
+    public Vet merge(final Vet that) {
+        this.name = that.name;
+        this.allSkill = new TreeSet<>(that.allSkill);
+        this.allSpecies = new TreeSet<>(that.allSpecies);
+        return this;
     }
 
     @JsonIgnore

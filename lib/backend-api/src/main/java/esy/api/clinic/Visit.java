@@ -131,16 +131,21 @@ public final class Visit extends JsonJpaEntity<Visit> {
     public Visit withId(final UUID id) {
         if (Objects.equals(getId(), id)) {
             return this;
+        } else {
+            return new Visit(getVersion(), id).merge(this);
         }
-        final var value = new Visit(getVersion(), id);
-        value.date = this.date;
-        value.time = this.time;
-        value.text = this.text;
-        value.pet = this.pet;
-        value.vet = this.vet;
-        value.billable = this.billable;
-        value.duration = this.duration;
-        return value;
+    }
+
+    @Override
+    public Visit merge(final Visit that) {
+        this.date = that.date;
+        this.time = that.time;
+        this.text = that.text;
+        this.pet = that.pet;
+        this.vet = that.vet;
+        this.billable = that.billable;
+        this.duration = that.duration;
+        return this;
     }
 
     @Override

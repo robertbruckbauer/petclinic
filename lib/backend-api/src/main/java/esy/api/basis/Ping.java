@@ -57,12 +57,17 @@ public class Ping extends JsonJpaEntity<Ping> {
 
     @Override
     public Ping withId(final UUID id) {
-        if (getId().equals(id)) {
+        if (Objects.equals(getId(), id)) {
             return this;
+        } else {
+            return new Ping(getVersion(), id).merge(this);
         }
-        final var value = new Ping(getVersion(), id);
-        value.at = this.at;
-        return value;
+    }
+
+    @Override
+    public Ping merge(final Ping that) {
+        this.at = that.at;
+        return this;
     }
 
     @JsonIgnore

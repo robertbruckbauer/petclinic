@@ -58,7 +58,7 @@ Add property with name `{name}` of type `Type`.
 Add annotations.
 Update constructor initialization.
 Update operation `isEqual`.
-Update operation `withId`.
+Update operation `merge`.
 Add or update operation `verify` only when requested.
 Add or update operation `extraJson` only when requested as it may have negative impact on the performance if relations are involved.
 Add operation `set{Name}` only when requested.
