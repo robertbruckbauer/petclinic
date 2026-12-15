@@ -17,6 +17,7 @@ class OwnerTest {
         return Owner.fromJson("""
                 {
                     "name":"%s",
+                    "title":"Mr.",
                     "address":"Bergweg 1, 5400 Hallein",
                     "contact":"+43 660 5557683"
                 }
@@ -61,6 +62,7 @@ class OwnerTest {
         assertFalse(json.at("/version").isMissingNode());
         assertFalse(json.at("/id").isMissingNode());
         assertFalse(json.at("/name").isMissingNode());
+        assertFalse(json.at("/title").isMissingNode());
         assertFalse(json.at("/address").isMissingNode());
         assertFalse(json.at("/contact").isMissingNode());
     }
@@ -71,6 +73,7 @@ class OwnerTest {
         final var value0 = createWithName(name);
         assertNotNull(value0.getId());
         assertNotNull(value0.getName());
+        assertNotNull(value0.getTitle());
         assertNotNull(value0.getAddress());
         assertNotNull(value0.getContact());
         final var value1 = value0.withId(value0.getId());
@@ -86,6 +89,7 @@ class OwnerTest {
         final var value = Owner.fromJson("""
                         {
                             "name":"%s",
+                            "title":"Mr.",
                             "address":"Bergweg 1, 5400 Hallein"
                         }
                         """.formatted(name));
@@ -104,6 +108,55 @@ class OwnerTest {
         final var json = """
                         {
                             "name":"%s",
+                            "title":"Mr.",
+                            "address":"Bergweg 1, 5400 Hallein"
+                        }
+                        """.formatted(text);
+        assertThrows(IllegalArgumentException.class, () -> Owner.fromJson(json).verify());
+    }
+
+    @Test
+    void jsonTitleNull() {
+        final var value = Owner.fromJson("""
+                        {
+                            "name":"Jane Doe",
+                            "address":"Bergweg 1, 5400 Hallein"
+                        }
+                        """);
+        assertDoesNotThrow(value::verify);
+        assertNull(value.getTitle());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Mr.",
+            "Ms.",
+            "Dr."
+    })
+    void jsonTitle(final String title) {
+        final var value = Owner.fromJson("""
+                        {
+                            "name":"Jane Doe",
+                            "title":"%s",
+                            "address":"Bergweg 1, 5400 Hallein"
+                        }
+                        """.formatted(title));
+        assertDoesNotThrow(value::verify);
+        assertEquals(title, value.getTitle());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "",
+            " ",
+            "\\t",
+            "\\n"
+    })
+    void jsonTitleConstraints(final String text) {
+        final var json = """
+                        {
+                            "name":"John Doe",
+                            "title":"%s",
                             "address":"Bergweg 1, 5400 Hallein"
                         }
                         """.formatted(text);
@@ -120,6 +173,7 @@ class OwnerTest {
         final var value = Owner.fromJson("""
                         {
                             "name":"Jane Doe",
+                            "title":"Mr.",
                             "address":"%s"
                         }
                         """.formatted(address));
@@ -138,6 +192,7 @@ class OwnerTest {
         final var json = """
                         {
                             "name":"John Doe",
+                            "title":"Mr.",
                             "address":"%s"
                         }
                         """.formatted(text);
@@ -154,6 +209,7 @@ class OwnerTest {
         final var value = Owner.fromJson("""
                         {
                             "name":"Jane Doe",
+                            "title":"Mr.",
                             "address":"Bergweg 1, 5400 Hallein",
                             "contact":"%s"
                         }

@@ -37,6 +37,7 @@ class OwnerGraphqlTest {
         return Owner.fromJson("""
             {
                 "name":"%s",
+                "title":"Mr.",
                 "address":"Bergweg 1, 5400 Hallein",
                 "contact":"+43 660 5557683"
             }
@@ -58,7 +59,7 @@ class OwnerGraphqlTest {
                 .thenReturn(List.of(pet));
         final var data = graphQlTester
                 .document("""
-                        {allOwner{name allPet{name}}}
+                        {allOwner{name title allPet{name}}}
                         """)
                 .execute();
         assertNotNull(data);
@@ -66,6 +67,10 @@ class OwnerGraphqlTest {
                 .hasValue()
                 .entity(String.class)
                 .isEqualTo(value.getName());
+        data.path("allOwner[0].title")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo(value.getTitle());
         data.path("allOwner[0].allPet[0].name")
                 .hasValue()
                 .entity(String.class)

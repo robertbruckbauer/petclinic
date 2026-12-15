@@ -34,7 +34,8 @@ class PetTest {
         return Owner.fromJson("""
                 {
                     "id":"deadbeef-dead-beef-dead-deadbeefdead",
-                    "name":"%s"
+                    "name":"%s",
+                    "title":"Mr."
                 }
                 """.formatted(name));
     }

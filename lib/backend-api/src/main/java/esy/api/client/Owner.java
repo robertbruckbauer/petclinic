@@ -3,6 +3,7 @@ package esy.api.client;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import esy.rest.JsonJpaEntity;
 import esy.rest.JsonJpaMapper;
+import esy.rest.NullOrNotBlank;
 import lombok.AccessLevel;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
@@ -26,6 +27,12 @@ public final class Owner extends JsonJpaEntity<Owner> {
     @Getter
     @JsonProperty
     private String name;
+
+    @NullOrNotBlank
+    @Column(name = "title")
+    @Getter
+    @JsonProperty
+    private @Nullable String title;
 
     @NotBlank
     @Column(name = "address")
@@ -53,6 +60,7 @@ public final class Owner extends JsonJpaEntity<Owner> {
     Owner() {
         super();
         this.name = "";
+        this.title = null;
         this.address = "";
         this.contact = "";
         this.allPet = new LinkedHashSet<>();
@@ -61,6 +69,7 @@ public final class Owner extends JsonJpaEntity<Owner> {
     Owner(final Long version, final UUID id) {
         super(version, id);
         this.name = "";
+        this.title = null;
         this.address = "";
         this.contact = "";
         this.allPet = new LinkedHashSet<>();
@@ -80,6 +89,7 @@ public final class Owner extends JsonJpaEntity<Owner> {
             return false;
         }
         return this.name.equals(that.name) &&
+                Objects.equals(this.title, that.title) &&
                 this.address.equals(that.address) &&
                 this.contact.equals(that.contact) &&
                 this.allPet.equals(that.allPet);
@@ -92,6 +102,7 @@ public final class Owner extends JsonJpaEntity<Owner> {
         }
         final var value = new Owner(getVersion(), id);
         value.name = this.name;
+        value.title = this.title;
         value.address = this.address;
         value.contact = this.contact;
         value.allPet = this.allPet;

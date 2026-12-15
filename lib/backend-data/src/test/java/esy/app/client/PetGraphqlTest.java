@@ -48,7 +48,8 @@ class PetGraphqlTest {
     static Owner createOwner(final String name) {
         return Owner.fromJson("""
                 {
-                    "name":"%s"
+                    "name":"%s",
+                    "title":"Mr."
                 }
                 """.formatted(name));
     }

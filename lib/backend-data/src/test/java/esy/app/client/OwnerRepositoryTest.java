@@ -27,6 +27,7 @@ public class OwnerRepositoryTest {
         return Owner.fromJson("""
             {
                 "name":"%s",
+                "title":"Mr.",
                 "address":"Bergweg 1, 5400 Hallein",
                 "contact":"+43 660 5557683"
             }
@@ -44,6 +45,7 @@ public class OwnerRepositoryTest {
         assertEquals(0L, value0.getVersion());
         assertNotNull(value0.getId());
         assertEquals(name, value0.getName());
+        assertEquals("Mr.", value0.getTitle());
         assertNotNull(value0.getAddress());
         assertNotNull(value0.getContact());
 

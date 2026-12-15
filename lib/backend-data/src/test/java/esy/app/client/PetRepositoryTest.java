@@ -43,6 +43,7 @@ public class PetRepositoryTest {
         final var owner = Owner.fromJson("""
                 {
                     "name":"%s",
+                    "title":"Mr.",
                     "address":"Bergweg 1, 5400 Hallein",
                     "contact":"+43 660 5557683"
                 }
