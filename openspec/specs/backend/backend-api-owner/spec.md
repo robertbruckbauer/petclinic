@@ -6,11 +6,11 @@ The REST and GraphQL API for pet owners acting as clients of the clinic. Referen
 
 ### Requirement: Owner model
 
-An `Owner` has `name` (string, required, unique), `address` (string, required), `contact` (string, required to be present but may be blank), and its pets — exposed read-only as `allPetItem`, never as the raw `allPet` relation, per `backend-api-conventions`' relation-item rule.
+An `Owner` has `name` (string, required, unique), `title` (string, optional; when set, must not be blank), `address` (string, required), `contact` (string, required to be present but may be blank), and its pets — exposed read-only as `allPetItem`, never as the raw `allPet` relation, per `backend-api-conventions`' relation-item rule.
 
 ### Requirement: `POST /api/owner` creates an owner
 
-Creates a new `Owner` from `name`, `address`, and `contact`.
+Creates a new `Owner` from `name`, `title`, `address`, and `contact`.
 
 Reports `201 Created` with the new entity on success, `400 Bad Request` if validation fails, `409 Conflict` if `name` is already taken.
 
@@ -39,7 +39,7 @@ Reports `200 OK`.
 
 ### Requirement: `PUT /api/owner/{id}` replaces an owner
 
-Replaces an existing `Owner`'s `name`, `address`, and `contact` wholesale, or creates one at that id if none exists yet.
+Replaces an existing `Owner`'s `name`, `title`, `address`, and `contact` wholesale, or creates one at that id if none exists yet.
 
 Reports `200 OK` if updated, `201 Created` if created, `400 Bad Request` if validation fails, `409 Conflict` if `name` is already taken by another owner, `412 Precondition Failed` on a stale `If-Match` (per `backend-api-conventions`).
 
@@ -76,6 +76,10 @@ Returns the `Owner` with the given `name` (exact match, case-sensitive), or `nul
 ### Requirement: `allPet` relation is batch-loaded
 
 An owner's `allPet` field is resolved via batch loading (per `backend-api-conventions`) rather than one query per owner.
+
+### Requirement: `title` is optional
+
+The schema declares `title: String` (nullable). Absence/`null` means no title. A blank or whitespace-only value is invalid.
 
 ### Requirement: `contact` is declared nullable even though it is never actually absent
 

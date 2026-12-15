@@ -92,6 +92,7 @@ public class ServerApiAssertion {
 
     private Owner createOwner() {
         final var name = randomName("Alf M%s");
+        final var title = "Mr.";
         final var address = randomName("S%s 3, 5400 Rif");
         final var contact = randomName("m%s@a.de");
         return doWithApi(
@@ -100,15 +101,17 @@ public class ServerApiAssertion {
                         .setData("""
                                 {
                                     "name":"%s",
+                                    "title":"%s",
                                     "address":"%s",
                                     "contact":"%s"
                                 }
-                                """.formatted(name, address, contact))),
+                                """.formatted(name, title, address, contact))),
                 (res) -> {
                     assertThat(res.status(), equalTo(HttpStatus.CREATED.value()));
                     final var json = Owner.fromJson(res.text());
                     assertNotNull(json.getId());
                     assertEquals(name, json.getName());
+                    assertEquals(title, json.getTitle());
                     assertEquals(address, json.getAddress());
                     assertEquals(contact, json.getContact());
                     return json;

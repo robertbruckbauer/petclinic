@@ -53,6 +53,7 @@ public class VisitRepositoryTest {
         final var owner = Owner.fromJson("""
                 {
                     "name":"Max Mustermann",
+                    "title":"Mr.",
                     "address":"Bergweg 1, 5400 Hallein",
                     "contact":"+43 660 5557683"
                 }

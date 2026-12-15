@@ -158,6 +158,7 @@ public class ServerTestset implements CommandLineRunner {
                         Owner.fromJson("""
                                 {
                                     "name":"Thomas Mann",
+                                    "title":"Mr.",
                                     "address":"110 W. Liberty St.",
                                     "contact":"+43 660 5551023"
                                 }
@@ -165,6 +166,7 @@ public class ServerTestset implements CommandLineRunner {
                         Owner.fromJson("""
                                 {
                                     "name":"Stefan Zweig",
+                                    "title":"Mr.",
                                     "address":"638 Cardinal Ave.",
                                     "contact":"+43 660 5551749"
                                 }
@@ -172,6 +174,7 @@ public class ServerTestset implements CommandLineRunner {
                         Owner.fromJson("""
                                 {
                                     "name":"Wolfgang A. Mozart",
+                                    "title":"Mr.",
                                     "address":"2387 S. Fair Way",
                                     "contact":"+43 660 5552765"
                                 }
@@ -179,6 +182,7 @@ public class ServerTestset implements CommandLineRunner {
                         Owner.fromJson("""
                                 {
                                     "name":"Arthur Conan Doyle",
+                                    "title":"Mr.",
                                     "address":"1450 Oak Blvd.",
                                     "contact":"+43 660 5555387"
                                 }

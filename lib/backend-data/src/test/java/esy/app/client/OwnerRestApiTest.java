@@ -82,6 +82,7 @@ class OwnerRestApiTest {
                         .content("""
                                 {
                                     "name":"%s",
+                                    "title":"Mr.",
                                     "address":"Bergweg 1, 5400 Hallein",
                                     "contact":"+43 6452 4456"
                                 }
@@ -101,6 +102,8 @@ class OwnerRestApiTest {
                         .isNotEmpty())
                 .andExpect(jsonPath("$.name")
                         .value(name))
+                .andExpect(jsonPath("$.title")
+                        .isNotEmpty())
                 .andExpect(jsonPath("$.address")
                         .isNotEmpty())
                 .andExpect(jsonPath("$.contact")
@@ -116,6 +119,7 @@ class OwnerRestApiTest {
                         .content("""
                                 {
                                     "name":"%s",
+                                    "title":"Mr.",
                                     "address":"Bergweg 1, 5400 Hallein",
                                     "contact":"+43 6452 4456"
                                 }
@@ -137,6 +141,7 @@ class OwnerRestApiTest {
                         .content("""
                                 {
                                     "name":"%s",
+                                    "title":"Ms.",
                                     "address":"Bergweg 1, 5400 Hallein",
                                     "contact":"+43 6452 4456"
                                 }
@@ -156,6 +161,8 @@ class OwnerRestApiTest {
                         .value(uuid.toString()))
                 .andExpect(jsonPath("$.name")
                         .value(name))
+                .andExpect(jsonPath("$.title")
+                        .isNotEmpty())
                 .andExpect(jsonPath("$.address")
                         .isNotEmpty())
                 .andExpect(jsonPath("$.contact")
@@ -258,6 +265,38 @@ class OwnerRestApiTest {
                         .value(contact));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Dr.",
+            "Ms."
+    })
+    @Order(403)
+    void patchApiOwnerTitle(final String title) throws Exception {
+        final var uuid = UUID.fromString("a1111111-1111-beef-dead-beefdeadbeef");
+        assertTrue(ownerRepository.findById(uuid).isPresent());
+        mockMvc.perform(patch("/api/owner/" + uuid)
+                        .content("""
+                                {
+                                    "title":"%s"
+                                }
+                                """.formatted(title))
+                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isOk())
+                .andExpect(content()
+                        .contentType("application/json"))
+                .andExpect(header()
+                        .exists("Vary"))
+                .andExpect(header()
+                        .exists("ETag"))
+                .andExpect(jsonPath("$.id")
+                        .value(uuid.toString()))
+                .andExpect(jsonPath("$.title")
+                        .value(title));
+    }
+
     @Test
     @Order(500)
     void getApiOwner() throws Exception {
@@ -348,11 +387,13 @@ class OwnerRestApiTest {
                 .andExpect(header()
                         .exists("Vary"))
                 .andExpect(header()
-                        .string("ETag", "\"6\""))
+                        .string("ETag", "\"8\""))
                 .andExpect(jsonPath("$.id")
                         .value(uuid.toString()))
                 .andExpect(jsonPath("$.name")
                         .value(name))
+                .andExpect(jsonPath("$.title")
+                        .isNotEmpty())
                 .andExpect(jsonPath("$.address")
                         .isNotEmpty())
                 .andExpect(jsonPath("$.contact")
