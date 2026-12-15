@@ -1,6 +1,6 @@
 package esy.app.basis;
 
-import esy.api.Version;
+import esy.api.basis.Version;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.CacheControl;

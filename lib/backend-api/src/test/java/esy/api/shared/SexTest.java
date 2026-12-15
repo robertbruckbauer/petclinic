@@ -1,4 +1,4 @@
-package esy.api.basis;
+package esy.api.shared;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

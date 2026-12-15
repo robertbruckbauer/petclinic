@@ -1,4 +1,4 @@
-package esy.api.basis;
+package esy.api.shared;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

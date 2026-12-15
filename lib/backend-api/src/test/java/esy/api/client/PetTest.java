@@ -1,6 +1,6 @@
 package esy.api.client;
 
-import esy.api.basis.Sex;
+import esy.api.shared.Sex;
 import esy.rest.JsonJpaMapper;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

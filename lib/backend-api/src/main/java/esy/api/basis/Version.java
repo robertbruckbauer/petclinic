@@ -1,4 +1,4 @@
-package esy.api;
+package esy.api.basis;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;

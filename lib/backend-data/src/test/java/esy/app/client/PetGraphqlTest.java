@@ -1,6 +1,6 @@
 package esy.app.client;
 
-import esy.api.basis.Sex;
+import esy.api.shared.Sex;
 import esy.api.client.Owner;
 import esy.api.client.Pet;
 import esy.GraphqlConfiguration;
