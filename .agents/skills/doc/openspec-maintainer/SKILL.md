@@ -1,6 +1,6 @@
 ---
 name: openspec-maintainer
-description: Maintain openspec/ as the normative behavior contract by editing capability specs directly; use for prompts like "Add a requirement for ..." or "Update the OpenSpec capability for ...".
+description: Maintain openspec directory as the normative behavior contract by editing capability specs directly; use for prompts like "Add a requirement for ..." or "Update the capability for ...".
 ---
 
 ## Task preconditions
@@ -9,49 +9,79 @@ You MUST NOT generate a spec change if even one of the preconditions is not met.
 
 ### Identify target capability
 
-Extract the capability name from the request (e.g. `backend-api-conventions`, `backend-api-owner`).
-Check that `openspec/specs/backend/{capability}/spec.md` exists, or that a new capability is explicitly being requested.
+Decide whether the request targets a **technical** capability or a **business** capability per `openspec/AGENTS.md`.
+
+#### Technical
+
+Extract the capability name from the request.
 Replace placeholder `{capability}` with the given name.
+Check that `openspec/specs/{module}/{capability}/spec.md` exists, or that a new technical capability is explicitly being requested.
 
-For Owner/Pet/Vet/Visit/Enum, REST and GraphQL requirements live in `backend-api-<entity>` (e.g. `backend-api-owner` for the owner entity).
+#### Business
 
-### Check precedence before editing
-
-Precedence when artifacts disagree about a current-state fact: code and tests, then `arc42`, then `doc/backend`, then `openspec`, then `obsidian`. If the request would make `openspec` contradict `arc42` or `doc/backend` about current-state fact, stop and reconcile toward those first — do not let this skill silently override them.
+Extract the entity name from the request.
+Replace placeholder `{capability}` with snake case of the given name, e.g. `CatalogSubset` → `catalog-subset`.
 
 ## Task steps
 
-### Structure REST endpoint requirements by entity and operation
-
-A capability's `## REST Requirements` gets one `### Requirement:` per HTTP operation, titled with its verb and path (e.g. "`GET /api/owner` lists owners", "`POST /api/owner` creates an owner", "`PATCH /api/owner/{id}` partially updates an owner") — never one blanket "Full CRUD at ..." requirement bundling every verb. Cover every operation the entity actually exposes (collection `GET`, item `GET`, item-selection `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, and any relation sub-resource `GET`), regardless of whether a shipped client currently calls it.
-
-Source from that entity's `*-restapi.adoc` under `doc/service/` as the starting point, and its controller/repository under `lib/backend-data` as the final reference where the two disagree — RESTDocs can lag behind the code (an operation that was added, removed, or changed status codes without a doc update).
-
-### Structure GraphQL operation requirements by entity and operation
-
-A capability's `## GraphQL Requirements` gets one `### Requirement:` per named query operation (e.g. "`allOwner` query", "`ownerById` query", "`ownerByName` query"), not one requirement bundling every query for that entity.
-
-Source from that entity's `*-graphql.adoc` under `doc/service/` as the starting point, and its GraphQL controller and schema (`.gqls`) under `lib/backend-data` as the final reference where the two disagree — RESTDocs can lag behind the code (a documented query that no longer exists, or a real one that was never documented).
-
 ### Edit the capability spec directly
 
-Add, change, or remove `### Requirement:`/`#### Scenario:` entries directly in `openspec/specs/backend/{capability}/spec.md` — a wording fix and a behavior change are both made this way, in place, with no separate draft/staging step. Keep the `### Requirement:` / `#### Scenario:` format already used in every capability spec.
+Add, change, or remove `### Requirement:` or `#### Scenario:` entries directly in `openspec/specs/{module}/{capability}/spec.md` — a wording fix and a behavior change are both made this way, in place, with no separate draft step.
+Apply only the category section below that matches `{capability}`.
 
-### Keep the capability technology-independent
+### Edit a build capability
 
-Do not add technology stack details to a requirement. Add operation-specific scenarios only when requested; do not speculatively cover every edge case a capability could have.
+A capability with the `-build` suffix is technology-specific by design; its whole purpose is to pin that module's current build management and tooling as a requirement.
+Keep requirements and scenarios focused on the build system already in use.
+Do not add business-domain requirements or scenarios.
 
-### Flag an untracked forward-looking gap
+### Edit a container capability
 
-If the requested requirement describes a target ahead of what's implemented, only accept it when the request also points to (or creates) an ADR under `arc42/09-architecture-decisions/` + a row in `arc42/11-risks-and-debts/risks.adoc`'s risk table tracking the gap — otherwise stop and ask for one.
+A capability with the `-container` suffix is technology-specific by design; its whole purpose is to pin that module's current container management and tooling as a requirement.
+Keep requirements and scenarios focused on container packaging and runtime already in use.
+Do not add business-domain requirements or scenarios.
 
-## Validation checklist
+### Edit a generator capability
 
-- [ ] The capability spec still uses only `### Requirement:` / `#### Scenario:` (Given/When/Then) structure
-- [ ] No Spring implementation detail was added to a requirement
-- [ ] Any forward-looking (not-yet-implemented) requirement has a tracked ADR + a row in chapter 11's risk table
-- [ ] No file under `plans/` is referenced from the spec
+A capability with the `-generator` suffix is technology-specific by design; its whole purpose is to pin that module's current code-generation tooling as a requirement.
+Keep requirements and scenarios focused on the code-generation tooling already in use.
+Do not add business-domain requirements or scenarios.
+
+### Edit a language capability
+
+A capability with the `-language` suffix is technology-specific by design; its whole purpose is to pin that module's current programming language tooling as a requirement.
+Keep requirements and scenarios focused on the language toolchain already in use.
+Do not add business-domain requirements or scenarios.
+
+### Edit a platform capability
+
+A capability with the `-platform` suffix is technology-specific by design; its whole purpose is to pin that module's current technology stack as a requirement.
+Keep requirements and scenarios focused on declared platform dependencies and stack constraints.
+Do not add business-domain requirements or scenarios.
+
+### Edit a business capability
+
+All other capabilities define business requirements and scenarios, e.g. a capability with the `-api-{entity}` suffix defines endpoints for a domain entity.
+
+In an entity capability each domain property gets exactly one property-definition `#### Scenario:` under the entity requirement.
+Do not split type assignment or constraints into separate scenarios for the same property.
+
+When a change registers a domain event that updates sibling state in the same transaction, add scenarios only for the properties, relations, and lifecycle transitions that actually emit that event.
+
+Identify the emitters across the involved entities, then write one scenario per emitting change.
+Name the scenario after the change and the sibling effect, for example:
+
+- changing `cancelled` propagates to product permissions in the same transaction
+- changing `price` recalculates `Sale.priceTotal` in the same transaction
+- attaching an invoice on a sale cancels product permissions without cancelling the sale
+- creating a product recalculates `Sale.priceTotal` in the same transaction
+- deleting a product recalculates `Sale.priceTotal` in the same transaction
+
+Keep the property-definition scenario and the change-effect scenario separate.
+Add at most one handler-effect scenario that describes what the event does when published, distinct from the per-emitter scenarios.
+
+Do not add scenarios for properties or transitions that do not emit events.
 
 ## Task output
 
-Report which capability was changed and a one-line summary of the change, plus the ADR path / risk table row name if the change was forward-looking.
+Report which capability was changed, its category (technical or business), and a one-line summary of the change.

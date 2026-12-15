@@ -1,51 +1,140 @@
 # Backend API: Enum
 
-The REST and GraphQL API for the shared picklists (e.g. species, skill) that other capabilities' fixed-vocabulary fields are populated from. References `backend-api-conventions` instead of restating its rules — though it deviates from several of its REST rules explicitly, as noted below. Backed by one generic entity discriminated by an `art` (picklist category), not a capability-specific one per category.
+The Enum domain type and its REST and GraphQL APIs for shared picklists.
+Enum endpoints do not use `ETag` / `If-Match` concurrency control.
 
-## REST Requirements
+### Requirement: Enum types SHALL use the basis package path
 
-### Requirement: Enum model
+#### Scenario: lib/backend-api Enum sources use package path esy.api.basis
+- **GIVEN** the Enum-related Java sources in `lib/backend-api` are inspected
+- **WHEN** their package declarations are examined
+- **THEN** they use the package path `esy.api.basis`
 
-An `Enum` item has `art` (string, the picklist category, e.g. `species`, `skill` — set once at creation, never changed), `code` (non-negative integer, unique within its `art`, set once at creation, never changed), `name` (string, unique within its `art`), and `text` (string, a longer description). Like `Ping`, but unlike `Owner`/`Pet`/`Vet`/`Visit`, there is no `If-Match`/`ETag` concurrency control on `Enum` at all.
+#### Scenario: lib/backend-data Enum sources use package path esy.app.basis
+- **GIVEN** the Enum-related Java sources in `lib/backend-data` are inspected
+- **WHEN** their package declarations are examined
+- **THEN** they use the package path `esy.app.basis`
 
-### Requirement: `POST /api/enum/{art}` creates a picklist item
+### Requirement: Enum entity
 
-Creates a new `Enum` item in the given `art` category from `code`, `name`, and `text`.
+An `Enum` item is one entry in a picklist category (`art`).
 
-Reports `201 Created` on success, `400 Bad Request` if validation fails, `409 Conflict` if `code` or `name` is already taken within that `art`.
+#### Scenario: property `id`
+- **GIVEN** an `Enum` entity
+- **WHEN** property `id` is defined
+- **THEN**
+  - its type is `UUID`
+  - it is mandatory
+  - it uniquely identifies that `Enum`
 
-### Requirement: `GET /api/enum/{art}` lists a picklist category's items
+#### Scenario: property `version`
+- **GIVEN** an `Enum` entity
+- **WHEN** property `version` is defined
+- **THEN**
+  - its type is `Long`
+  - it is mandatory
+  - it is NOT used for REST `If-Match`/`ETag` concurrency control on Enum endpoints
 
-Returns every `Enum` item for the given `art`, ordered by `code`. Unlike every other capability's collection endpoint, this does not accept filter, sort, or pagination query parameters, and always returns the full result set — it can be empty if the category has no items yet.
+#### Scenario: property `art`
+- **GIVEN** an `Enum` entity
+- **WHEN** property `art` is defined
+- **THEN**
+  - its type is `String`
+  - it is mandatory
+  - it MUST NOT be blank or empty
+  - it is set once at creation and never changed via REST update
 
-Reports `200 OK`.
+#### Scenario: property `code`
+- **GIVEN** an `Enum` entity
+- **WHEN** property `code` is defined
+- **THEN**
+  - its type is `Long`
+  - it is mandatory
+  - it MUST be zero or positive
+  - it MUST be unique together with `art`
+  - it is set once at creation and never changed via REST update
 
-### Requirement: `PUT /api/enum/{art}/{code}` updates a picklist item
+#### Scenario: property `name`
+- **GIVEN** an `Enum` entity
+- **WHEN** property `name` is defined
+- **THEN**
+  - its type is `String`
+  - it is mandatory
+  - it MUST NOT be blank or empty
+  - it MUST be unique together with `art`
 
-Replaces an existing item's `name` and `text`. Unlike every other capability's `PUT`, this only updates an existing item — it never creates one, and `art`/`code` cannot be changed by it.
+#### Scenario: property `text`
+- **GIVEN** an `Enum` entity
+- **WHEN** property `text` is defined
+- **THEN**
+  - its type is `String`
+  - it is mandatory
+  - it MUST NOT be blank or empty
 
-Reports `200 OK` if updated, `404 Not Found` if no item exists at that `art`/`code`, `400 Bad Request` if validation fails, `409 Conflict` if `name` is already taken by another item in the same `art`.
+### Requirement: Enum REST API
 
-### Requirement: `DELETE /api/enum/{art}/{code}` deletes a picklist item
+Enum picklist items are exposed under `/api/enum/{art}`.
+Collection listing does not accept filter, sort, or pagination parameters.
+Request and response bodies are `application/json`.
 
-Deletes the item at the given `art`/`code`.
+#### Scenario: `GET /api/enum/{art}` has no side effects
+- **GIVEN** any `GET /api/enum/{art}` request
+- **WHEN** the request is processed
+- **THEN** no persisted state changes as a result
 
-Reports `200 OK` with the deleted item if it existed, `404 Not Found` otherwise.
+#### Scenario: `POST /api/enum/{art}` creates a picklist item
+- **GIVEN** a JSON body with `code`, `name`, and `text` for the given `art`
+- **WHEN** `POST /api/enum/{art}` is called
+- **THEN**
+  - `201 Created` on success
+  - `400 Bad Request` if validation fails, naming the failing field(s) and why
+  - `409 Conflict` if `code` or `name` is already taken within that `art`
 
-### Requirement: Authorization
+#### Scenario: `GET /api/enum/{art}` lists a picklist category
+- **GIVEN** zero or more persisted items for the given `art`
+- **WHEN** `GET /api/enum/{art}` is called
+- **THEN**
+  - `200 OK` with every item for that `art`, ordered by `code`
+  - the result set is unfiltered, unsorted by query parameters, and unpaginated
+  - the list may be empty
 
-No endpoint under `/api/enum` currently requires authentication.
+#### Scenario: `PUT /api/enum/{art}/{code}` updates a picklist item
+- **GIVEN** a JSON body with `name` and `text` for an existing `art`/`code`
+- **WHEN** `PUT /api/enum/{art}/{code}` is called
+- **THEN**
+  - only an existing item is updated (`art`/`code` cannot be changed; no create-on-missing)
+  - `200 OK` if updated
+  - `404 Not Found` if no item exists at that `art`/`code`
+  - `400 Bad Request` if validation fails, naming the failing field(s) and why
+  - `409 Conflict` if `name` is already taken by another item in the same `art`
 
-## GraphQL Requirements
+#### Scenario: `DELETE /api/enum/{art}/{code}` deletes a picklist item
+- **GIVEN** an `art` and `code`
+- **WHEN** `DELETE /api/enum/{art}/{code}` is called
+- **THEN**
+  - `200 OK` with the deleted item if it existed
+  - `404 Not Found` otherwise
 
-### Requirement: `allEnum` query
+### Requirement: Enum REST API authentication
 
-Returns every `Enum` item for the given `art`, ordered by `code`. Returns `[]`, not an error, if the category has no items. This is the only `Enum` query — there is no per-item query, and no mutation type; create/update/delete are REST-only.
+Endpoints under `/api/enum` SHALL NOT require authentication.
 
-### Requirement: `code` risks overflow in the schema
+### Requirement: Enum GraphQL API
 
-`code` is typed `Int!` in the schema — a signed 32-bit integer — while the underlying value is a 64-bit `Long`. A `code` beyond 2,147,483,647 would fail to serialize.
+Enum reads are GraphQL queries only; create/update/delete remain REST-only.
+There is no Enum mutation type.
 
-### Requirement: Authorization
+#### Scenario: `allEnum` lists a picklist category
+- **GIVEN** an `art` argument
+- **WHEN** the GraphQL query `allEnum(art: …)` is executed
+- **THEN** the response data is every matching item ordered by `code`, or `[]` if none exist (not `null`, not an error)
 
-`/graphql` queries touching `Enum` currently require no authentication.
+#### Scenario: GraphQL `code` is typed as Int
+- **GIVEN** the GraphQL schema for `Enum`
+- **WHEN** field `code` is inspected
+- **THEN**
+  - it is typed `Int!` (signed 32-bit)
+  - the underlying value is a 64-bit `Long`
+  - a `code` beyond 2,147,483,647 would fail to serialize
+
+### Requirement: Enum GraphQL operations SHALL NOT require authentication

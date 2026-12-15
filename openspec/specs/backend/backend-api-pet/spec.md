@@ -1,84 +1,213 @@
 # Backend API: Pet
 
-The REST and GraphQL API for pets belonging to an owner. References `backend-api-conventions` and `backend-api-owner` instead of restating their rules.
+The Pet domain type and its REST and GraphQL APIs.
 
-## REST Requirements
+### Requirement: Pet types SHALL use the client package path
 
-### Requirement: Pet model
+#### Scenario: lib/backend-api Pet sources use package path esy.api.client
+- **GIVEN** the Pet-related Java sources in `lib/backend-api` are inspected
+- **WHEN** their package declarations are examined
+- **THEN** they use the package path `esy.api.client`
 
-A `Pet` has `name` (string, required, unique per owner — not globally), `born` (date, required), `species` (string, required), `sex` (enum `M`/`F`, required), and its owner — a required relation, write-only and read back as `ownerItem`, per `backend-api-conventions`' relation-item rule.
+#### Scenario: lib/backend-data Pet sources use package path esy.app.client
+- **GIVEN** the Pet-related Java sources in `lib/backend-data` are inspected
+- **WHEN** their package declarations are examined
+- **THEN** they use the package path `esy.app.client`
 
-### Requirement: `POST /api/pet` creates a pet
+### Requirement: Pet entity
 
-Creates a new `Pet` from `name`, `born`, `species`, `sex`, and a reference to its `owner`.
+A `Pet` belongs to exactly one `Owner`.
 
-Reports `201 Created` on success, `400 Bad Request` if validation fails or `owner` references an entity that does not exist, `409 Conflict` if `name` is already taken by another pet of the same owner.
+#### Scenario: property `id`
+- **GIVEN** a `Pet` entity
+- **WHEN** property `id` is defined
+- **THEN**
+  - its type is `UUID`
+  - it is mandatory
+  - it uniquely identifies that `Pet`
 
-#### Scenario: Creating a pet with an unknown owner
-- **GIVEN** a `POST /api/pet` request referencing an `owner` id that does not exist
+#### Scenario: property `version`
+- **GIVEN** a `Pet` entity
+- **WHEN** property `version` is defined
+- **THEN**
+  - its type is `Long`
+  - it is mandatory
+  - it is used for optimistic concurrency control via `ETag` / `If-Match`
+
+#### Scenario: property `name`
+- **GIVEN** a `Pet` entity
+- **WHEN** property `name` is defined
+- **THEN**
+  - its type is `String`
+  - it is mandatory
+  - it MUST NOT be blank or empty
+  - it MUST be unique together with `owner` (not globally)
+
+#### Scenario: property `born`
+- **GIVEN** a `Pet` entity
+- **WHEN** property `born` is defined
+- **THEN**
+  - its type is `LocalDate`
+  - it is mandatory
+  - REST/JSON uses pattern `yyyy-MM-dd`
+
+#### Scenario: property `species`
+- **GIVEN** a `Pet` entity
+- **WHEN** property `species` is defined
+- **THEN**
+  - its type is `String`
+  - it is mandatory
+  - it MUST NOT be blank or empty
+
+#### Scenario: property `sex`
+- **GIVEN** a `Pet` entity
+- **WHEN** property `sex` is defined
+- **THEN**
+  - its type is `Sex`
+  - it is mandatory
+  - its values MUST satisfy the Sex enumeration requirement in `backend-api-shared`
+
+#### Scenario: relation `owner`
+- **GIVEN** a `Pet` entity
+- **WHEN** relation `owner` is defined
+- **THEN**
+  - its type is `Owner`
+  - its cardinality is many-to-one
+  - it is mandatory
+  - it is write-only on the Pet REST JSON (set by owner URI)
+  - a subsequent `GET` never returns `owner` itself
+  - responses expose derived `ownerItem` with that owner's id and display text
+
+### Requirement: PetItem projection
+
+#### Scenario: property `value`
+- **GIVEN** a `PetItem`
+- **WHEN** property `value` is defined
+- **THEN**
+  - its type is `UUID`
+  - it is the pet's id when present, otherwise `null`
+
+#### Scenario: property `text`
+- **GIVEN** a `PetItem`
+- **WHEN** property `text` is defined
+- **THEN**
+  - its type is `String`
+  - it is `"<species> '<name>'"` when present, otherwise empty
+
+### Requirement: Pet REST API
+
+Pets are exposed under `/api/pet`.
+Request and response bodies are `application/json` (or `application/hal+json` for collections).
+
+#### Scenario: `GET /api/pet` has no side effects
+- **GIVEN** any `GET /api/pet` or `GET /api/pet/{id}` request
 - **WHEN** the request is processed
-- **THEN** the server responds `400 Bad Request`
+- **THEN** no persisted state changes as a result
 
-### Requirement: `GET /api/pet` lists pets
+#### Scenario: `POST /api/pet` creates a pet
+- **GIVEN** a JSON body with the mandatory `Pet` attributes including an `owner` URI reference
+- **WHEN** `POST /api/pet` is called
+- **THEN**
+  - `201 Created` on success (`Location` header set)
+  - `400 Bad Request` if validation fails or `owner` references an entity that does not exist, naming the failing field(s) and why
+  - `409 Conflict` if `name` is already taken by another pet of the same owner
 
-Returns a paginated, sortable, filterable collection of `Pet`, per `backend-api-conventions`. `name`, `species`, and `owner.name` are each filterable as a case-insensitive substring or `LIKE` pattern; `sex` matches its exact code (`M` or `F`).
+#### Scenario: `GET /api/pet` lists pets
+- **GIVEN** zero or more persisted pets
+- **WHEN** `GET /api/pet` is called with optional pagination, sort, and filter parameters
+- **THEN**
+  - `200 OK` with a HAL-style paginated collection
+  - `name`, `species`, and `owner.name` are each filterable as a case-insensitive substring or `LIKE` pattern
+  - `sex` matches its exact code (`M` or `F`)
+  - without `page`/`size`, the endpoint's default page size and page 0 are used
 
-Reports `200 OK`.
+#### Scenario: `GET /api/pet/{id}` gets one pet
+- **GIVEN** a pet id
+- **WHEN** `GET /api/pet/{id}` is called
+- **THEN**
+  - `200 OK` with that `Pet` if it exists, including an `ETag` derived from `version` and `ownerItem` (not `owner`)
+  - `404 Not Found` otherwise
 
-### Requirement: `GET /api/pet/{id}` gets one pet
+#### Scenario: conditional `GET /api/pet/{id}` returns 304
+- **GIVEN** a client holds a pet's current `ETag`
+- **WHEN** it sends `GET /api/pet/{id}` with matching `If-None-Match`
+- **THEN** the server responds `304 Not Modified`
 
-Returns the `Pet` with the given id.
+#### Scenario: `GET /api/pet/search/findAllItem` lists pets as items
+- **GIVEN** zero or more persisted pets
+- **WHEN** `GET /api/pet/search/findAllItem` is called with the same filters as `GET /api/pet`
+- **THEN**
+  - `200 OK` with `PetItem` elements
+  - results are sorted by name and unpaginated
 
-Reports `200 OK` if found, `404 Not Found` otherwise.
+#### Scenario: `GET /api/pet/{id}/owner` gets a pet's owner
+- **GIVEN** a pet id
+- **WHEN** `GET /api/pet/{id}/owner` is called
+- **THEN**
+  - `200 OK` with the full `Owner` if the pet exists
+  - `404 Not Found` otherwise
 
-### Requirement: `GET /api/pet/search/findAllItem` lists pets as items
+#### Scenario: `PUT /api/pet/{id}` replaces a pet
+- **GIVEN** a JSON body and a pet id
+- **WHEN** `PUT /api/pet/{id}` is called
+- **THEN**
+  - an existing `Pet` is replaced wholesale, or a new one is created at that id if none exists yet
+  - `200 OK` if updated
+  - `201 Created` if created
+  - `400 Bad Request` if validation fails, naming the failing field(s) and why
+  - `409 Conflict` if `name` is already taken by another pet of the same owner
+  - `412 Precondition Failed` on a stale `If-Match`
 
-Returns every `Pet` matching the same filters as `GET /api/pet`, as `PetItem` (`value` = id, `text` = `"<species> '<name>'"`), sorted by name, unpaginated.
+#### Scenario: `PATCH /api/pet/{id}` partially updates a pet
+- **GIVEN** a partial JSON body and an existing pet id
+- **WHEN** `PATCH /api/pet/{id}` is called
+- **THEN**
+  - only the given fields of that `Pet` are updated (JSON Merge Patch), including reassigning `owner` alone by URI
+  - an omitted property or relation is unchanged
+  - `200 OK` if updated
+  - `404 Not Found` if the pet does not exist
+  - `400 Bad Request` if validation fails, naming the failing field(s) and why
+  - `409 Conflict` if `name` is already taken by another pet of the same owner
+  - `412 Precondition Failed` on a stale `If-Match`
 
-Reports `200 OK`.
+#### Scenario: stale `If-Match` is rejected on Pet writes
+- **GIVEN** a client holds a pet's `ETag` from an earlier `GET`
+- **AND** that pet has since been modified
+- **WHEN** the client sends `PUT`/`PATCH`/`DELETE` with the stale `If-Match`
+- **THEN** the server responds `412 Precondition Failed` and does not apply the change
 
-### Requirement: `GET /api/pet/{id}/owner` gets a pet's owner
+#### Scenario: `DELETE /api/pet/{id}` deletes a pet
+- **GIVEN** a pet id
+- **WHEN** `DELETE /api/pet/{id}` is called
+- **THEN**
+  - `200 OK` with the deleted entity if it existed
+  - `404 Not Found` otherwise
+  - `412 Precondition Failed` on a stale `If-Match`
 
-Returns the full `Owner` entity a pet belongs to — the way to read the relation itself rather than the embedded `ownerItem`.
+### Requirement: Pet REST API authentication
 
-Reports `200 OK` if the pet exists, `404 Not Found` otherwise.
+Endpoints under `/api/pet` SHALL NOT require authentication.
 
-### Requirement: `PUT /api/pet/{id}` replaces a pet
+### Requirement: Pet GraphQL API
 
-Replaces an existing `Pet`'s `name`, `born`, `species`, `sex`, and `owner` wholesale, or creates one at that id if none exists yet.
+Pet reads are GraphQL queries only; writes happen through REST.
+There is no Pet mutation type.
 
-Reports `200 OK` if updated, `201 Created` if created, `400 Bad Request` if validation fails, `409 Conflict` if `name` is already taken by another pet of the same owner, `412 Precondition Failed` on a stale `If-Match`.
+#### Scenario: `allPet` lists pets
+- **GIVEN** zero or more persisted pets
+- **WHEN** the GraphQL query `allPet` is executed
+- **THEN** the response data is a list of `Pet`, or `[]` if none exist (not `null`, not an error)
 
-### Requirement: `PATCH /api/pet/{id}` partially updates a pet
+#### Scenario: `petById` gets one pet
+- **GIVEN** a pet id
+- **WHEN** the GraphQL query `petById(id: …)` is executed
+- **THEN**
+  - the response data contains that `Pet` if it exists
+  - the response data is `null` for that field if the id is unknown (not an error)
 
-Updates only the given fields of an existing `Pet`, including reassigning `owner` alone, per `backend-api-conventions`' JSON Merge Patch rule.
+#### Scenario: `Pet.owner` is batch-loaded
+- **GIVEN** a `Pet` selected in a GraphQL operation
+- **WHEN** the selection set includes `owner`
+- **THEN** the relation is resolved via `@BatchMapping`, not one query per pet
 
-Reports `200 OK` if updated, `404 Not Found` if the pet does not exist, `400`/`409`/`412` as for `PUT`.
-
-### Requirement: `DELETE /api/pet/{id}` deletes a pet
-
-Deletes the `Pet` with the given id.
-
-Reports `200 OK` with the deleted entity if it existed, `404 Not Found` otherwise.
-
-### Requirement: Authorization
-
-No endpoint under `/api/pet` currently requires authentication.
-
-## GraphQL Requirements
-
-### Requirement: `allPet` query
-
-Returns every `Pet`. Returns `[]`, not an error, if none exist.
-
-### Requirement: `petById` query
-
-Returns the `Pet` with the given `id`, or `null` if none exists.
-
-### Requirement: `owner` relation is batch-loaded
-
-A pet's `owner` field is resolved via batch loading (per `backend-api-conventions`) rather than one query per pet.
-
-### Requirement: Authorization
-
-`/graphql` queries touching `Pet` currently require no authentication.
+### Requirement: Pet GraphQL operations SHALL NOT require authentication

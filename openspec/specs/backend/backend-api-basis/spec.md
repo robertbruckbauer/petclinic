@@ -1,39 +1,80 @@
 # Backend API: Basis
 
-Report the running application's identity and health over plain HTTP. No persisted entity, no GraphQL. Unlike every other capability, none of these paths are under `/api`.
+Report the running application's identity and health over plain HTTP.
+Unlike every other capability, none of these paths are under `/api`.
+No GraphQL API exists for this capability.
 
-## REST Requirements
+### Requirement: Version types SHALL use the basis package path
 
-### Requirement: `GET /version` reports the running application's version
+#### Scenario: lib/backend-api Version sources use package path esy.api.basis
+- **GIVEN** the Version-related Java sources in `lib/backend-api` are inspected
+- **WHEN** their package declarations are examined
+- **THEN** they use the package path `esy.api.basis`
 
-Loads the version from the application's packaged version file and returns it. Available as JSON (the default), or as plain AsciiDoc/HTML by adding a `.adoc`/`.html` suffix to the same path.
+### Requirement: Version embeddable
 
-Reports `200 OK` if the version file is present and readable, `404 Not Found` if it is missing or unreadable, `400 Bad Request` if its content is syntactically invalid, `406 Not Acceptable` if the requested format cannot be produced.
+A `Version` is a SemVer major/minor pair loaded from the application's packaged version file.
 
-### Requirement: `GET /home` is a trivial liveness probe
+#### Scenario: property `major`
+- **GIVEN** a `Version` embeddable
+- **WHEN** property `major` is defined
+- **THEN**
+  - its type is `int`
+  - it is mandatory
+  - it MUST NOT be negative
 
-Reports `200 OK` with no body — a minimal signal that the process is accepting HTTP requests at all, independent of the deeper health checks below.
+#### Scenario: property `minor`
+- **GIVEN** a `Version` embeddable
+- **WHEN** property `minor` is defined
+- **THEN**
+  - its type is `int`
+  - it is mandatory
+  - it MUST NOT be negative
 
-### Requirement: `GET /healthz` is a trivial liveness probe
+### Requirement: Basis REST API
 
-Reports `200 OK` with no body — a minimal signal that the process is accepting HTTP requests at all, independent of the deeper health checks below.
+Identity and health probes are exposed outside `/api`.
 
-### Requirement: `GET /` always reports not found
+#### Scenario: `GET /version` reports the running application's version
+- **GIVEN** the application's packaged version file
+- **WHEN** `GET /version` is called (optionally with `.adoc` or `.html` suffix)
+- **THEN**
+  - `200 OK` if the version file is present and readable
+  - `404 Not Found` if it is missing or unreadable
+  - `400 Bad Request` if its content is syntactically invalid
+  - `406 Not Acceptable` if the requested format cannot be produced
+  - JSON is the default; AsciiDoc/HTML are available via the path suffix
 
-There is no resource at the root path; every request to it reports `404 Not Found`.
+#### Scenario: `GET /home` is a trivial liveness probe
+- **GIVEN** the process is accepting HTTP requests
+- **WHEN** `GET /home` is called
+- **THEN** `200 OK` with no body
 
-### Requirement: `GET /actuator/health` reports overall health
+#### Scenario: `GET /healthz` is a trivial liveness probe
+- **GIVEN** the process is accepting HTTP requests
+- **WHEN** `GET /healthz` is called
+- **THEN** `200 OK` with no body
 
-Reports the application's overall health status. Must be explicitly enabled in configuration — unlike the rest of this capability, it is not exposed by default.
+#### Scenario: `GET /` always reports not found
+- **GIVEN** any request to the root path
+- **WHEN** `GET /` is called
+- **THEN** `404 Not Found`
 
-### Requirement: `GET /actuator/health/liveness` reports whether the process is running
+#### Scenario: `GET /actuator/health` reports overall health
+- **GIVEN** the actuator health endpoint is explicitly enabled in configuration
+- **WHEN** `GET /actuator/health` is called
+- **THEN** the response reports the application's overall health status
 
-Reports the liveness state: whether the process itself is running, independent of whether it can yet serve requests. Must be explicitly enabled in configuration.
+#### Scenario: `GET /actuator/health/liveness` reports process liveness
+- **GIVEN** the actuator liveness probe is explicitly enabled in configuration
+- **WHEN** `GET /actuator/health/liveness` is called
+- **THEN** the response reports whether the process itself is running
 
-### Requirement: `GET /actuator/health/readiness` reports whether the process is ready to serve requests
+#### Scenario: `GET /actuator/health/readiness` reports readiness to serve requests
+- **GIVEN** the actuator readiness probe is explicitly enabled in configuration
+- **WHEN** `GET /actuator/health/readiness` is called
+- **THEN** the response reports whether the process is ready to serve requests
 
-Reports the readiness state: whether the process is ready to serve requests, distinct from merely being alive. Must be explicitly enabled in configuration.
+### Requirement: Basis REST API authentication
 
-### Requirement: Authorization
-
-No endpoint under this capability currently requires authentication.
+Endpoints under this capability SHALL NOT require authentication.
