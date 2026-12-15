@@ -53,6 +53,7 @@ Every category has a map of contents at `obsidian/{category}/moc.md`, linked fro
 ### Write or update the note body
 
 State the fact/pattern/rationale concisely — one fact per note, small and atomic. Use standard Markdown links only (no `[[wikilinks]]`). Never restate `openspec/`, `arc42/`, `doc/backend/`, `doc/project/`, or `doc/service/` content — link to it instead.
+Name a type or class by its simple name (for example `EndpointRestControllerAdvice`) — do not append its source path when the name already identifies it. Keep a path only when naming a directory, resource, or other artifact that has no clear type name.
 
 ### Set frontmatter
 
