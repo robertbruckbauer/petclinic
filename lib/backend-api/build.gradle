@@ -24,6 +24,8 @@ dependencies {
     // https://projectlombok.org
     implementation('org.projectlombok:lombok')
     annotationProcessor('org.projectlombok:lombok')
+    // https://jspecify.dev
+    api('org.jspecify:jspecify')
     // https://spring.io/projects/spring-framework
     api('org.springframework:spring-core')
     // https://spring.io/projects/spring-hateoas
@@ -116,7 +118,7 @@ bootBuildImage {
 
 processResources {
     with copySpec {
-        from("${rootDir}")
+        from "${rootDir}"
         include 'VERSION'
     }
 }

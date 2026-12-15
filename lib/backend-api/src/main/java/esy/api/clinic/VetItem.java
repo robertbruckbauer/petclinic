@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import esy.rest.JsonJpaItem;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
@@ -19,7 +19,7 @@ public class VetItem implements JsonJpaItem<UUID> {
     @Transient
     @Getter
     @JsonProperty
-    private final UUID value;
+    private final @Nullable UUID value;
 
     @Column(name = "text")
     @Getter
@@ -32,7 +32,7 @@ public class VetItem implements JsonJpaItem<UUID> {
         this.text = "";
     }
 
-    private VetItem(@NonNull final Vet value) {
+    private VetItem(final Vet value) {
         this.value = value.getId();
         this.text = value.getName();
     }
@@ -42,7 +42,7 @@ public class VetItem implements JsonJpaItem<UUID> {
         return text;
     }
 
-    public static VetItem fromValue(final Vet value) {
+    public static VetItem fromValue(final @Nullable Vet value) {
         if (value != null) {
             return new VetItem(value);
         } else {

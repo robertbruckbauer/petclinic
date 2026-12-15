@@ -4,7 +4,6 @@ import esy.api.clinic.QVisit;
 import esy.api.clinic.Visit;
 import esy.rest.JsonJpaRepository;
 import esy.rest.QuerydslRepository;
-import lombok.NonNull;
 import org.springframework.data.querydsl.binding.QuerydslBindings;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 
@@ -12,7 +11,7 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 public interface VisitRepository extends JsonJpaRepository<Visit>, QuerydslRepository<Visit, QVisit> {
 
     @Override
-    default void customize(@NonNull final QuerydslBindings bindings, @NonNull final QVisit root) {
+    default void customize(final QuerydslBindings bindings, final QVisit root) {
         bindings.bind(String.class).first(this::stringContainsOrLikeIgnoreCaseBinding);
         bindings.bind(root.date).all(this::localDateEqBetweenInBinding);
     }

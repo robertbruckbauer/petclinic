@@ -5,7 +5,7 @@ import esy.rest.JsonJpaEntity;
 import esy.rest.JsonJpaMapper;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -58,7 +58,7 @@ public final class Owner extends JsonJpaEntity<Owner> {
         this.allPet = new LinkedHashSet<>();
     }
 
-    Owner(@NonNull final Long version, @NonNull final UUID id) {
+    Owner(final Long version, final UUID id) {
         super(version, id);
         this.name = "";
         this.address = "";
@@ -72,7 +72,7 @@ public final class Owner extends JsonJpaEntity<Owner> {
     }
 
     @Override
-    public boolean isEqual(final Owner that) {
+    public boolean isEqual(final @Nullable Owner that) {
         if (this == that) {
             return true;
         }
@@ -86,7 +86,7 @@ public final class Owner extends JsonJpaEntity<Owner> {
     }
 
     @Override
-    public Owner withId(@NonNull final UUID id) {
+    public Owner withId(final UUID id) {
         if (Objects.equals(getId(), id)) {
             return this;
         }
@@ -99,7 +99,7 @@ public final class Owner extends JsonJpaEntity<Owner> {
     }
 
     @Override
-    protected void extraJson(@NonNull final Map<String, Object> allExtra) {
+    protected void extraJson(final Map<String, Object> allExtra) {
         allExtra.put("allPetItem", allPet.stream()
                 .map(PetItem::fromValue)
                 .collect(Collectors.toSet()));
@@ -110,7 +110,7 @@ public final class Owner extends JsonJpaEntity<Owner> {
         return new JsonJpaMapper().writeJson(this);
     }
 
-    public static Owner fromJson(@NonNull final String json) {
+    public static Owner fromJson(final String json) {
         return new JsonJpaMapper().parseJson(json, Owner.class);
     }
 }

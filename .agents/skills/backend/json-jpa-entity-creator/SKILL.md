@@ -41,6 +41,7 @@ Include the new file `{table}.xml` in `changelog.xml` at the end of the list.
 ### Create entity class {Entity}.java
 
 Use `doc/backend/json-jpa-entity.adoc` as the implementation baseline.
+Mark optional fields and setters with JSpecify's `@Nullable`.
 Annotate with `@Entity`, `@Table(name = "{table}")`.
 Add package-visible constructors.
 Add property `id` property following `json-jpa-entity/version-id.adoc`.

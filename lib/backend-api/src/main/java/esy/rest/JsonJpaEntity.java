@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
-import lombok.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import jakarta.persistence.*;
 import jakarta.validation.Validation;
@@ -57,8 +57,8 @@ public abstract class JsonJpaEntity<T extends JsonJpaEntity<?>> implements JsonJ
         this.id = UUID.randomUUID();
     }
 
-    protected JsonJpaEntity(@NonNull final Long version,
-                            @NonNull final UUID id) {
+    protected JsonJpaEntity(final Long version,
+                            final UUID id) {
         this.version = version;
         this.id = id;
     }
@@ -90,7 +90,7 @@ public abstract class JsonJpaEntity<T extends JsonJpaEntity<?>> implements JsonJ
     }
 
     @Override
-    public final boolean equals(final Object any) {
+    public final boolean equals(final @Nullable Object any) {
         if (this == any) {
             return true;
         }
@@ -117,7 +117,7 @@ public abstract class JsonJpaEntity<T extends JsonJpaEntity<?>> implements JsonJ
      * @param that the object to compare with
      * @return {@code TRUE} or {@code FALSE}
      */
-    public abstract boolean isEqual(final T that);
+    public abstract boolean isEqual(final @Nullable T that);
 
     /**
      * Returns a human-readable string representation of this
@@ -172,5 +172,5 @@ public abstract class JsonJpaEntity<T extends JsonJpaEntity<?>> implements JsonJ
         return allExtra;
     }
 
-    protected void extraJson(@NonNull final Map<String, Object> allExtra) {}
+    protected void extraJson(final Map<String, Object> allExtra) {}
 }

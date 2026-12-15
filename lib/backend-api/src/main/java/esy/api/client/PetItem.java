@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import esy.rest.JsonJpaItem;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
@@ -19,7 +19,7 @@ public class PetItem implements JsonJpaItem<UUID> {
     @Transient
     @Getter
     @JsonProperty
-    private final UUID value;
+    private final @Nullable UUID value;
 
     @Column(name = "text")
     @Getter
@@ -32,7 +32,7 @@ public class PetItem implements JsonJpaItem<UUID> {
         this.text = "";
     }
 
-    private PetItem(@NonNull final Pet value) {
+    private PetItem(final Pet value) {
         this.value = value.getId();
         this.text = value.getSpecies() + " '" + value.getName() + "'";
     }
@@ -42,7 +42,7 @@ public class PetItem implements JsonJpaItem<UUID> {
         return text;
     }
 
-    public static PetItem fromValue(final Pet value) {
+    public static PetItem fromValue(final @Nullable Pet value) {
         if (value != null) {
             return new PetItem(value);
         } else {

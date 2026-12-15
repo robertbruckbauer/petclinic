@@ -1,6 +1,5 @@
 package esy.auth;
 
-import lombok.NonNull;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 
@@ -15,15 +14,15 @@ public class Cors {
 
     private Cors() {}
 
-    public static void withCredentials(@NonNull final Consumer<Boolean> applier) {
+    public static void withCredentials(final Consumer<Boolean> applier) {
         applier.accept(true);
     }
 
-    public static void withMaxAge(@NonNull final Consumer<Long> applier) {
+    public static void withMaxAge(final Consumer<Long> applier) {
         applier.accept(3600L);
     }
 
-    public static void withHeader(@NonNull final Consumer<String[]> applier) {
+    public static void withHeader(final Consumer<String[]> applier) {
         applier.accept(new String[]{
                 HttpHeaders.ACCEPT,
                 HttpHeaders.AUTHORIZATION,
@@ -34,7 +33,7 @@ public class Cors {
         });
     }
 
-    public static void withMethod(@NonNull final Consumer<String[]> applier) {
+    public static void withMethod(final Consumer<String[]> applier) {
         applier.accept(new String[]{
                 HttpMethod.GET.name(),
                 HttpMethod.POST.name(),
@@ -44,7 +43,7 @@ public class Cors {
         });
     }
 
-    public static void withLocalhost(@NonNull final Consumer<String[]> applier) {
+    public static void withLocalhost(final Consumer<String[]> applier) {
         applier.accept(new String[]{
                 "http://localhost:[*]",
                 "http://localhost",
@@ -54,7 +53,7 @@ public class Cors {
         });
     }
 
-    public static void withPrivateNetwork(@NonNull final Consumer<Boolean> applier) {
+    public static void withPrivateNetwork(final Consumer<Boolean> applier) {
         applier.accept(true);
     }
 }

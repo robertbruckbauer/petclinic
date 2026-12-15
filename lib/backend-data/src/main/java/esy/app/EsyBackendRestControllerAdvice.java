@@ -1,7 +1,7 @@
 package esy.app;
 
-import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.webmvc.error.ErrorController;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -155,7 +155,7 @@ public class EsyBackendRestControllerAdvice extends ResponseEntityExceptionHandl
         return handleErrorResponseException(error, error.getHeaders(), error.getStatusCode(), request);
     }
 
-    protected String resolveCause(final WebRequest request) {
+    protected @Nullable String resolveCause(final WebRequest request) {
         final var cause = request.getAttribute(RequestDispatcher.ERROR_MESSAGE, RequestAttributes.SCOPE_REQUEST);
         return cause != null ? cause.toString() : null;
     }
@@ -171,8 +171,7 @@ public class EsyBackendRestControllerAdvice extends ResponseEntityExceptionHandl
     }
 
     @Override
-    @NonNull
-    protected ResponseEntity<Object> createResponseEntity(final Object body, @NonNull final HttpHeaders headers, @NonNull final HttpStatusCode statusCode, @NonNull final WebRequest request) {
+    protected ResponseEntity<Object> createResponseEntity(final @Nullable Object body, final HttpHeaders headers, final HttpStatusCode statusCode, final WebRequest request) {
         log.error(request.getDescription(false));
         return ResponseEntity
                 .status(statusCode)

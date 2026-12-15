@@ -2,7 +2,6 @@ package esy.api;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
-import lombok.NonNull;
 import org.springframework.core.io.Resource;
 
 import jakarta.persistence.Column;
@@ -79,7 +78,7 @@ public class Version {
      * @throws NoSuchElementException if some data does not exist
      * @throws InputMismatchException if some data is not valid
      */
-    public static Version fromString(@NonNull final Scanner scanner) {
+    public static Version fromString(final Scanner scanner) {
         scanner.useDelimiter("\\.");
         if (!scanner.hasNext()) {
             throw new NoSuchElementException("major not set");
@@ -101,11 +100,12 @@ public class Version {
      * @throws NoSuchElementException if resource is not valid
      * @throws InputMismatchException if resource is corrupt
      */
-    public static Version fromResource(@NonNull final Resource resource) {
+    public static Version fromResource(final Resource resource) {
         try (final Scanner scanner = new Scanner(resource.getInputStream())) {
             return Version.fromString(scanner);
         } catch (IOException e) {
-            throw new MissingResourceException(e.getMessage(), "classpath", resource.getFilename());
+            final var filename = resource.getFilename();
+            throw new MissingResourceException(e.getMessage(), "classpath", filename != null ? filename : "");
         }
     }
 }

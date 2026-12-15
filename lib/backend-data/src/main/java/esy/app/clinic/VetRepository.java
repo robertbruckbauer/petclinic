@@ -4,7 +4,6 @@ import esy.api.clinic.QVet;
 import esy.api.clinic.Vet;
 import esy.rest.JsonJpaRepository;
 import esy.rest.QuerydslRepository;
-import lombok.NonNull;
 import org.springframework.data.querydsl.binding.QuerydslBindings;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 
@@ -12,7 +11,7 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 public interface VetRepository extends JsonJpaRepository<Vet>, QuerydslRepository<Vet, QVet> {
 
     @Override
-    default void customize(@NonNull final QuerydslBindings bindings, @NonNull final QVet root) {
+    default void customize(final QuerydslBindings bindings, final QVet root) {
         bindings.bind(String.class).first(this::stringContainsOrLikeIgnoreCaseBinding);
     }
 }

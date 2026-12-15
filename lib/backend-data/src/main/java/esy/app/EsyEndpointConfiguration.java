@@ -6,7 +6,6 @@ import esy.EsyEntityRoot;
 import esy.auth.Cors;
 import esy.rest.JsonJpaEntity;
 import esy.rest.JsonJpaMapper;
-import lombok.NonNull;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.*;
 import org.springframework.core.type.filter.AssignableTypeFilter;
@@ -40,7 +39,7 @@ public class EsyEndpointConfiguration implements EsyBackendAware {
      * Same values must apply to Spring Security,
      * Spring Web AND Spring Data.
      */
-    void applyCorsConfiguration(@NonNull final CorsRegistry registry) {
+    void applyCorsConfiguration(final CorsRegistry registry) {
         final var registration = registry.addMapping("/**");
         Cors.withCredentials(registration::allowCredentials);
         Cors.withHeader(registration::allowedHeaders);
@@ -53,7 +52,7 @@ public class EsyEndpointConfiguration implements EsyBackendAware {
     /**
      * JSON configuration for all JPA entities.
      */
-    void applyJsonConfiguration(@NonNull final RepositoryRestConfiguration configuration) {
+    void applyJsonConfiguration(final RepositoryRestConfiguration configuration) {
         final var provider = new ClassPathScanningCandidateComponentProvider(false);
         provider.addIncludeFilter(new AssignableTypeFilter(JsonJpaEntity.class));
         // show ID in JSON payload
@@ -82,7 +81,7 @@ public class EsyEndpointConfiguration implements EsyBackendAware {
         return new WebMvcConfigurer() {
 
             @Override
-            public void addCorsMappings(@NonNull final CorsRegistry registry) {
+            public void addCorsMappings(final CorsRegistry registry) {
                 applyCorsConfiguration(registry);
             }
         };
@@ -95,7 +94,7 @@ public class EsyEndpointConfiguration implements EsyBackendAware {
         return new RepositoryRestConfigurer() {
 
             @Override
-            public void configureRepositoryRestConfiguration(@NonNull final RepositoryRestConfiguration configuration, @NonNull final CorsRegistry registry) {
+            public void configureRepositoryRestConfiguration(final RepositoryRestConfiguration configuration, final CorsRegistry registry) {
                 // apply REST defaults
                 configuration.setBasePath(API_PATH);
                 configuration.setRepositoryDetectionStrategy(RepositoryDetectionStrategies.ANNOTATED);

@@ -4,7 +4,6 @@ import esy.api.basis.Enum;
 import esy.api.basis.QEnum;
 import esy.rest.JsonJpaRepository;
 import esy.rest.QuerydslRepository;
-import lombok.NonNull;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.querydsl.binding.QuerydslBindings;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
@@ -16,7 +15,7 @@ import java.util.Optional;
 public interface EnumRepository extends JsonJpaRepository<Enum>, QuerydslRepository<Enum, QEnum> {
 
     @Override
-    default void customize(@NonNull final QuerydslBindings bindings, @NonNull final QEnum root) {
+    default void customize(final QuerydslBindings bindings, final QEnum root) {
         bindings.bind(root.code).all(this::longEqBetweenInBinding);
         bindings.bind(String.class).first(this::stringContainsOrLikeIgnoreCaseBinding);
     }

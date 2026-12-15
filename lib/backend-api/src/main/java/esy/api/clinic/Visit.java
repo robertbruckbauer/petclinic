@@ -10,7 +10,7 @@ import esy.jpa.DurationConverter;
 import esy.rest.JsonJpaEntity;
 import esy.rest.JsonJpaMapper;
 import lombok.Getter;
-import lombok.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -47,7 +47,7 @@ public final class Visit extends JsonJpaEntity<Visit> {
     @Getter
     @JsonProperty
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = TIME_PATTERN)
-    private LocalTime time;
+    private @Nullable LocalTime time;
 
     @Column(name = "text")
     @Getter
@@ -60,7 +60,7 @@ public final class Visit extends JsonJpaEntity<Visit> {
     @JoinColumn(name = "pet_id", referencedColumnName = "id")
     @Getter
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    private Pet pet;
+    private @Nullable Pet pet;
 
     @ManyToOne(
             fetch = FetchType.LAZY,
@@ -68,7 +68,7 @@ public final class Visit extends JsonJpaEntity<Visit> {
     @JoinColumn(name = "vet_id", referencedColumnName = "id")
     @Getter
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    private Vet vet;
+    private @Nullable Vet vet;
 
     @Column(name = "billable")
     @Getter
@@ -94,7 +94,7 @@ public final class Visit extends JsonJpaEntity<Visit> {
         this.duration = Duration.ZERO;
     }
 
-    Visit(@NonNull final Long version, @NonNull final UUID id) {
+    Visit(final Long version, final UUID id) {
         super(version, id);
         this.date = LocalDate.of(2000, 1, 1);
         this.time = null;
@@ -111,7 +111,7 @@ public final class Visit extends JsonJpaEntity<Visit> {
     }
 
     @Override
-    public boolean isEqual(final Visit that) {
+    public boolean isEqual(final @Nullable Visit that) {
         if (this == that) {
             return true;
         }
@@ -128,7 +128,7 @@ public final class Visit extends JsonJpaEntity<Visit> {
     }
 
     @Override
-    public Visit withId(@NonNull final UUID id) {
+    public Visit withId(final UUID id) {
         if (Objects.equals(getId(), id)) {
             return this;
         }
@@ -144,20 +144,20 @@ public final class Visit extends JsonJpaEntity<Visit> {
     }
 
     @Override
-    protected void extraJson(@NonNull final Map<String, Object> allExtra) {
+    protected void extraJson(final Map<String, Object> allExtra) {
         allExtra.put("ownerItem", OwnerItem.fromValue(pet));
         allExtra.put("petItem", PetItem.fromValue(pet));
         allExtra.put("vetItem", VetItem.fromValue(vet));
     }
 
     @JsonIgnore
-    public Visit setPet(@NonNull final Pet pet) {
+    public Visit setPet(final @Nullable Pet pet) {
         this.pet = pet;
         return this;
     }
 
     @JsonIgnore
-    public Visit setVet(@NonNull final Vet vet) {
+    public Visit setVet(final @Nullable Vet vet) {
         this.vet = vet;
         return this;
     }
@@ -167,7 +167,7 @@ public final class Visit extends JsonJpaEntity<Visit> {
         return new JsonJpaMapper().writeJson(this);
     }
 
-    public static Visit fromJson(@NonNull final String json) {
+    public static Visit fromJson(final String json) {
         return new JsonJpaMapper().parseJson(json, Visit.class);
     }
 }

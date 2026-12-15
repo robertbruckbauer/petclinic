@@ -3,7 +3,6 @@ package esy.app.client;
 import esy.api.client.Owner;
 import esy.api.client.Pet;
 import esy.api.client.QOwner;
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.BatchMapping;
@@ -31,20 +30,20 @@ public class OwnerGraphqlController {
 
     @QueryMapping
     @Transactional
-    public Optional<Owner> ownerById(@Argument @NonNull final UUID id) {
+    public Optional<Owner> ownerById(@Argument final UUID id) {
         return ownerRepository.findById(id);
     }
 
     @QueryMapping
     @Transactional
-    public Optional<Owner> ownerByName(@Argument @NonNull final String name) {
+    public Optional<Owner> ownerByName(@Argument final String name) {
         final var query = QOwner.owner.name.eq(name);
         return ownerRepository.findOne(query);
     }
 
     @BatchMapping
     @Transactional
-    public Mono<Map<Owner, Set<Pet>>> allPet(@NonNull final List<Owner> allOwner) {
+    public Mono<Map<Owner, Set<Pet>>> allPet(final List<Owner> allOwner) {
         final var allOwnerId = allOwner
                 .stream()
                 .map(Owner::getId)

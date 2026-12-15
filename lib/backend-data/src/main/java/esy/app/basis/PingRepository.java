@@ -4,7 +4,6 @@ import esy.api.basis.Ping;
 import esy.api.basis.QPing;
 import esy.rest.JsonJpaRepository;
 import esy.rest.QuerydslRepository;
-import lombok.NonNull;
 import org.springframework.data.querydsl.binding.QuerydslBindings;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 
@@ -12,7 +11,7 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 public interface PingRepository extends JsonJpaRepository<Ping>, QuerydslRepository<Ping, QPing> {
 
     @Override
-    default void customize(@NonNull final QuerydslBindings bindings, @NonNull final QPing root) {
+    default void customize(final QuerydslBindings bindings, final QPing root) {
         bindings.bind(root.at).all(this::localDateTimeEqBetweenInBinding);
     }
 }

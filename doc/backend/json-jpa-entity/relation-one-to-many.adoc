@@ -75,7 +75,7 @@ Use this approach only for relations with a small number of elements.
 [source,java,options="nowrap"]
 ----
 @Override <1>
-protected void extraJson(@NonNull final Map<String, Object> allExtra) {
+protected void extraJson(final Map<String, Object> allExtra) {
     allExtra.put("allPetItem", allPet.stream() <2>
         .map(PetItem::fromValue)
         .collect(Collectors.toSet()));

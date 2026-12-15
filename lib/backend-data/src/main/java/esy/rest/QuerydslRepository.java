@@ -3,7 +3,6 @@ package esy.rest;
 import com.querydsl.core.types.EntityPath;
 import com.querydsl.core.types.Predicate;
 import com.querydsl.core.types.dsl.*;
-import lombok.NonNull;
 import org.springframework.data.querydsl.QuerydslPredicateExecutor;
 import org.springframework.data.querydsl.binding.QuerydslBinderCustomizer;
 
@@ -20,7 +19,7 @@ public interface QuerydslRepository<V extends JsonJpaEntity<V>, T extends Entity
      * Uses {@link DatePath#between(Comparable, Comparable)} for a value range.
      * Uses {@link DatePath#in(Object[])} otherwise.
      */
-    default Optional<Predicate> localDateEqBetweenInBinding(@NonNull final DatePath<LocalDate> path, @NonNull final Collection<? extends LocalDate> allValue) {
+    default Optional<Predicate> localDateEqBetweenInBinding(final DatePath<LocalDate> path, final Collection<? extends LocalDate> allValue) {
         if (allValue.size() == 1) {
             final var it = allValue.iterator();
             return Optional.of(path.eq(it.next()));
@@ -38,7 +37,7 @@ public interface QuerydslRepository<V extends JsonJpaEntity<V>, T extends Entity
      * Uses {@link DateTimePath#between(Comparable, Comparable)} for a value range.
      * Uses {@link DateTimePath#in(Object[])} otherwise.
      */
-    default Optional<Predicate> localDateTimeEqBetweenInBinding(@NonNull final DateTimePath<LocalDateTime> path, @NonNull final Collection<? extends LocalDateTime> allValue) {
+    default Optional<Predicate> localDateTimeEqBetweenInBinding(final DateTimePath<LocalDateTime> path, final Collection<? extends LocalDateTime> allValue) {
         if (allValue.size() == 1) {
             final var it = allValue.iterator();
             return Optional.of(path.eq(it.next()));
@@ -56,7 +55,7 @@ public interface QuerydslRepository<V extends JsonJpaEntity<V>, T extends Entity
      * Uses {@link NumberPath#between(Number, Number)} for a value range.
      * Uses {@link NumberPath#in(Number...)} otherwise.
      */
-    default Optional<Predicate> longEqBetweenInBinding(@NonNull final NumberPath<Long> path, @NonNull final Collection<? extends Long> allValue) {
+    default Optional<Predicate> longEqBetweenInBinding(final NumberPath<Long> path, final Collection<? extends Long> allValue) {
         if (allValue.size() == 1) {
             final var it = allValue.iterator();
             return Optional.of(path.eq(it.next()));
@@ -73,7 +72,7 @@ public interface QuerydslRepository<V extends JsonJpaEntity<V>, T extends Entity
      * Uses {@link StringPath#likeIgnoreCase(String)} for a value having a character {@code %}.
      * Uses {@link StringPath#containsIgnoreCase(String)} otherwise.
      */
-    default BooleanExpression stringContainsOrLikeIgnoreCaseBinding(@NonNull final StringPath path, @NonNull final String value) {
+    default BooleanExpression stringContainsOrLikeIgnoreCaseBinding(final StringPath path, final String value) {
         if (value.contains("%")) {
             return path.likeIgnoreCase(value);
         } else {

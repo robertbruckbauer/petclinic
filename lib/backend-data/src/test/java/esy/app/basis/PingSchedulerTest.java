@@ -1,7 +1,6 @@
 package esy.app.basis;
 
 import esy.api.basis.Ping;
-import lombok.NonNull;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Rollback(true)
 class PingSchedulerTest {
 
-    Ping createWithTime(@NonNull final LocalDateTime time) {
+    Ping createWithTime(final LocalDateTime time) {
         return Ping.fromJson("""
             {
                 "at":"%s"
