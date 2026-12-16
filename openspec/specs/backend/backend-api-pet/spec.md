@@ -205,9 +205,4 @@ There is no Pet mutation type.
   - the response data contains that `Pet` if it exists
   - the response data is `null` for that field if the id is unknown (not an error)
 
-#### Scenario: `Pet.owner` is batch-loaded
-- **GIVEN** a `Pet` selected in a GraphQL operation
-- **WHEN** the selection set includes `owner`
-- **THEN** the relation is resolved via `@BatchMapping`, not one query per pet
-
 ### Requirement: Pet GraphQL operations SHALL NOT require authentication

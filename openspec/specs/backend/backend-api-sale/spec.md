@@ -216,16 +216,6 @@ Sales are exposed through GraphQL queries and mutations under `/api/graphql`.
 - **WHEN** the selection set includes `priceTotal`
 - **THEN** the response contains that sale's derived `priceTotal` (`Price` with EUR currency)
 
-#### Scenario: `Sale.allProduct` is selectable
-- **GIVEN** a `Sale` selected in a GraphQL operation
-- **WHEN** the selection set includes `allProduct`
-- **THEN** the response contains the ordered list of `Product` elements for that sale
-
-#### Scenario: `Sale.invoice` is selectable
-- **GIVEN** a `Sale` selected in a GraphQL operation
-- **WHEN** the selection set includes `invoice`
-- **THEN** the response contains that sale's `Invoice` if one exists, otherwise `null`
-
 #### Scenario: `createSale` creates a sale with a customer contact, point of sale, and products in one transaction
 - **GIVEN** a `CreateSaleInput` with `externalId`, a `customer` input, a `pointOfSale` input, and an `allProduct` list (may be empty) where each element has an `externalId`, an `amount`, and a `price` (in EUR only)
 - **WHEN** the GraphQL mutation `createSale(input: …)` is executed

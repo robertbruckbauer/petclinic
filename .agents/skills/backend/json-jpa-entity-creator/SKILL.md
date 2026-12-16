@@ -102,6 +102,7 @@ Use `doc/backend/json-jpa-entity.adoc` and `doc/backend/json-jpa-graphql-control
 Update `Query.gqls`.
 Add `count{Entity}: Int!`.
 Add `{entity}ById(id: ID!): {Entity}`.
+Do not add relation fields to the `{Entity}` type; selectable relations may impact performance and are added only when explicitly requested.
 Do not add other queries without explicitly requested.
 Do not add mutations without explicitly requested.
 

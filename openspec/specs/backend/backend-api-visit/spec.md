@@ -220,13 +220,6 @@ There is no Visit mutation type and no `visitById` root query.
 - **WHEN** the GraphQL query `allVisitByVetId(id: …)` is executed
 - **THEN** the response data is every matching `Visit` ordered by date ascending, or `[]` if none match
 
-#### Scenario: `Visit.pet` and `Visit.vet` are batch-loaded and nullable
-- **GIVEN** a `Visit` selected in a GraphQL operation
-- **WHEN** the selection set includes `pet` or `vet`
-- **THEN**
-  - each relation is resolved via `@BatchMapping`, not one query per visit
-  - a visit with no pet or no vet assigned resolves that field as `null`
-
 #### Scenario: GraphQL `duration` is a non-null string
 - **GIVEN** the GraphQL schema for `Visit`
 - **WHEN** field `duration` is inspected

@@ -211,11 +211,6 @@ There is no Owner mutation type.
   - the response data contains that `Owner` on exact, case-sensitive name match
   - the response data is `null` for that field otherwise
 
-#### Scenario: `Owner.allPet` is batch-loaded
-- **GIVEN** an `Owner` selected in a GraphQL operation
-- **WHEN** the selection set includes `allPet`
-- **THEN** the relation is resolved via `@BatchMapping`, not one query per owner
-
 #### Scenario: GraphQL `title` is optional
 - **GIVEN** the GraphQL schema for `Owner`
 - **WHEN** field `title` is inspected

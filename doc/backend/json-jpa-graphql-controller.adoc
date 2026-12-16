@@ -144,6 +144,9 @@ The `@Argument` annotation binds GraphQL arguments to method parameters by expli
 
 A batch mapping operation resolves relationships efficiently by loading associated data in batches.
 
+IMPORTANT: The initial GraphQL schema of a new entity does not contain relation fields.
+Add selectable relations, and their batch mapping operations, only when explicitly requested, as they may impact performance.
+
 Problem:: The n+1 query problem occurs when fetching a collection of parent entities and then individually loading related entities for each parent.
 For N parents, this results in 1 query for parents + N queries for children = n+1 queries.
 
