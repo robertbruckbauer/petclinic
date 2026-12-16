@@ -10,7 +10,7 @@ Generating a primary key with `UUID` has the advantage over generating a `Long` 
 
 == Default implementation
 
-.Entity - Version
+.Version
 [source,java,options="nowrap"]
 ----
 @Version <1>
@@ -33,7 +33,7 @@ However, the value is transferred to an `ETAG` header.
 The property `version` is part of the base class.
 This ensures that all objects have the same procedure for maintaining integrity.
 
-.Entity - Primary Key
+.Primary Key
 [source,java,options="nowrap"]
 ----
 @Id <1>
@@ -60,7 +60,7 @@ This ensures that all objects have the same procedure for maintaining a primary 
 .Columns
 [source,xml,options="nowrap"]
 ----
-<createTable tableName="vet"> <1>
+<createTable tableName="{table}"> <1>
     <column name="version" type="BIGINT" defaultValue="0"> <2>
        <constraints nullable="false"/> <3>
     </column>
@@ -95,13 +95,7 @@ The properties are by default part of the JSON structure.
 
 == `{Entity}Test` approach
 
-Create test data from JSON using `fromJson` method of entity classes.
-
-The `equalsHashcodeToString` test verifies equality operations.
-
-The `withId` test verifies cloning.
-
-The `writeJson` test verifies serialisation to JSON.
+Do not create a test specifically for these properties.
 
 == `{Entity}RepositoryTest` approach
 

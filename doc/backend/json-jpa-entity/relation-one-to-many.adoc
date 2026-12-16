@@ -5,13 +5,7 @@
 This implementation guide applies whenever one entity instance owns a collection of child entity instances, and the relationship is managed through a `@ManyToOne` back-reference on the child side.
 A bidirectional mapping is usually more efficient and idiomatic.
 
-.Example
-....
-One owner can have many pets.
-The inverse side of the relation is declared on entity `Owner` and mapped via the `owner` field in entity `Pet`.
-The pets are read lazily, cascade-persisted with their owner, and automatically deleted when removed from the collection.
-They are exposed only as lightweight item objects in API responses to avoid circular references.
-....
+TIP: The examples use `Sale` as the parent and `Product` as the child.
 
 == Default implementation
 
@@ -20,41 +14,75 @@ They are exposed only as lightweight item objects in API responses to avoid circ
 ----
 @OneToMany(
         fetch = FetchType.LAZY, <1>
-        mappedBy = "owner", <2>
+        mappedBy = "sale", <2>
         cascade = CascadeType.ALL, <3>
-        orphanRemoval = true <4>
-)
-@Getter(value = AccessLevel.NONE) <5>
-@JsonProperty(access = JsonProperty.Access.WRITE_ONLY) <6>
-private Set<Pet> allPet; <7>
+        orphanRemoval = true) <4>
+@OrderBy("rank") <5>
+@Getter(value = AccessLevel.NONE) <6>
+@JsonProperty(access = JsonProperty.Access.WRITE_ONLY) <7>
+private List<Product> allProduct; <8>
 ----
 
 <1> The field is marked with `@OneToMany` with `LAZY` fetch type.
 The collection is not loaded immediately; it's fetched only when accessed.
 <2> The `mappedBy` attribute indicates this is the inverse side of the relationship.
-It refers to the field name `owner` in the `Pet` entity.
+It refers to the field name `sale` in the `Product` entity.
 <3> The `cascade = CascadeType.ALL` ensures all persistence operations (persist, merge, remove, etc.) cascade to the children.
 <4> The `orphanRemoval = true` means that when a child entity is removed from the collection, it is automatically deleted from the database.
-<5> The field is marked with `@Getter`.
-This prevents the collection to be accessed via a getter method.
-<6> The field is marked with `@JsonProperty`.
+<5> The `@OrderBy("rank")` annotation orders the list by the child's `rank` property.
+Always use the property name `rank` as the default.
+Do not use `@OrderColumn`.
+<6> The field is marked with `@Getter(AccessLevel.NONE)`.
+This prevents the collection from being accessed via a getter method.
+<7> The field is marked with `@JsonProperty`.
 The collection is only used during deserialization, not in JSON responses.
-<7> The field has the data type `Set<Pet>`.
-Using a `Set` prevents duplicate children.
+<8> The field has the data type `List<Product>`.
+Use a `List` when order matters; do not use a `Set`.
 
 == Liquibase changeset
 
 The relation does not require changes in the database on this side of the mapping.
+The foreign key and `rank` column live on the child table.
 
 == Relation initialization
 
-The relation is initialized with an empty collection to avoid null pointer exceptions.
-Use `LinkedHashSet` to maintain insertion order.
+The relation is initialized with an empty `ArrayList` to avoid null pointer exceptions and to preserve insertion order.
 
-The `merge` method must copy the relation so that cloned instances remain semantically equal.
-Create a new collection with the same elements, using the same collection type as in the constructor.
+The `withId` method must copy the relation so that cloned instances remain semantically equal.
+Copy the list with `new ArrayList<>(that.allProduct)`.
 
 == Relation manipulation
+
+The Adder and Remover methods are mandatory for a uni-directional relation.
+They are optional for a bi-directional relation because the elements can be inserted from the other side of the relation.
+
+.Adder
+[source,java,options="nowrap"]
+----
+@JsonIgnore <1>
+public Sale addProduct(final Product product) { <2>
+    this.allProduct.add(product);
+    return this; <3>
+}
+----
+
+<1> The method is marked with `@JsonIgnore` as it is not part of the JSON API.
+<2> The method accepts the child entity.
+<3> The method returns `this` for method chaining.
+
+.Remover
+[source,java,options="nowrap"]
+----
+@JsonIgnore <1>
+public Sale removeProduct(final Product product) { <2>
+    this.allProduct.remove(product);
+    return this; <3>
+}
+----
+
+<1> The method is marked with `@JsonIgnore` as it is not part of the JSON API.
+<2> The method accepts the child entity.
+<3> The method returns `this` for method chaining.
 
 == Relation verification
 
@@ -67,31 +95,9 @@ Do not use relations in the `verify` operation.
 
 The relation is by default *not* part of the JSON structure.
 
-The relation can be added to the JSON structure only with item classes.
-This prevents circular references and reduces payload size.
-Be aware of the potential impact on performance.
-Use this approach only for relations with a small number of elements.
-
-.Items
-[source,java,options="nowrap"]
-----
-@Override <1>
-protected void extraJson(final Map<String, Object> allExtra) {
-    allExtra.put("allPetItem", allPet.stream() <2>
-        .map(PetItem::fromValue)
-        .collect(Collectors.toSet()));
-}
-----
-
-<1> Callback from the base operation with `@JsonAnyGetter` annotation.
-<2> All child entities are converted to a simple state transfer object.
-
 == `{Entity}Test` approach
 
-Create test data from JSON using `fromJson` method of entity classes.
-
 The `equalsHashcodeToString` test verifies equality operations.
-For `isEqual` to succeed, referenced entities must have a fixed primary key.
 
 The `withId` test verifies cloning.
 
@@ -99,12 +105,16 @@ The `writeJson` test verifies serialisation to JSON.
 
 == `{Entity}RepositoryTest` approach
 
-Do not create a test specifically for this property.
+A `save{Entity}` test verifies the happy path for a persistence operation.
+Add entity test data for the relation.
 
 == `{Entity}GraphqlTest` approach
 
-Do not create a test specifically for this property.
+A `query{Entity}ById` test verifies the happy path for a query operation including the relation in the selection set.
+Create test fixtures for the relation with fixed primary keys.
 
 == `{Entity}RestApiTest` approach
 
-Do not create a test specifically for this property.
+Do not create a test specifically for this relation.
+
+TIP: The relation is not part of the JSON structure.

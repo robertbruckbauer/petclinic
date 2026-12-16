@@ -2,14 +2,19 @@
 
 ## Role of this directory
 
-`openspec/` contains the normative, implementable behavior contract for the backend (REST, GraphQL).
+`openspec/` states normative requirements and scenarios as the problem to solve for the backend (REST, GraphQL) and migrate modules.
+It describes the problem space and leaves the solution open — except for technical choices already decided by ADRs (for example build management such as Gradle).
+A significant behavior change must not land in code before its `specs/` update.
 
 ## How a document is produced or updated
 
-- A capability with the `-platform` suffix is technology-specific by design, its whole purpose being to pin that module's current technology stack as a requirement rather than abstract away from it. 
-- A significant behavior change must not land in code before its `specs/` update — requirements and scenarios are normative, not descriptive-after-the-fact.
-- Never restate what `arc42` already say; link to them.
-- Never restate what `doc/backend` already say; link to them.
-- Never restate what `doc/service` already say; link to them.
+- A capability with the `-build` suffix is technology-specific by design, its whole purpose being to pin that module's current build management and tooling as a requirement.
+- A capability with the `-container` suffix is technology-specific by design, its whole purpose being to pin that module's current container management and tooling as a requirement.
+- A capability with the `-language` suffix is technology-specific by design, its whole purpose being to pin that module's current programming language tooling as a requirement.
+- A capability with the `-platform` suffix is technology-specific by design, its whole purpose being to pin that module's current technology stack as a requirement rather than abstract away from it.
 
-Editing files in `openspec/` is a documentation change. It never includes editing `.java` or Gradle files — those are separate, implementation-scoped changes that a spec update may motivate but does not itself perform.
+All other capabilities define business requirements and scenarios, e.g. a capability with the `-api-{entity}` suffix defines endpoints for a domain entity.
+
+Name types by simple name; do not append a source file path when the name already identifies the type.
+
+Use `lib/` or `app/` before the module name only when it is necessary to state it as a directory. In all other cases just use the module name — it is unique in this project.

@@ -2,6 +2,7 @@ package esy;
 
 import esy.graphql.LocalDateScalar;
 import esy.graphql.LocalTimeScalar;
+import esy.graphql.LongScalar;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -23,7 +24,8 @@ public class GraphqlConfiguration {
     public RuntimeWiringConfigurer graphqlWiringConfigurer() {
         return builder -> builder
                 .scalar(LocalDateScalar.createScalarType())
-                .scalar(LocalTimeScalar.createScalarType());
+                .scalar(LocalTimeScalar.createScalarType())
+                .scalar(LongScalar.createScalarType());
     }
     // end::graphqlWiringConfigurer[]
 }

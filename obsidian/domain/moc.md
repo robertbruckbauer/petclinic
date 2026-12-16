@@ -4,12 +4,13 @@ type: moc
 related:
   - ../index.md
 status: current
-updated: 2026-09-09
+updated: 2026-12-16
 ---
 
 # Domain — map of contents
 
-Relationship/context notes for the clinic's core entities. Exact field/value-object definitions are not restated here — see `glossary.md`.
+Relationship/context notes for the clinic's core entities.
+Exact field/value-object definitions are in `glossary.md`.
 
 - [glossary.md](glossary.md) — where entity/value-object definitions actually live (`arc42` chapter 12).
 - [owner.md](owner.md) — the clinic's client, who brings pets in for treatment.

@@ -2,228 +2,146 @@
 
 == Domain story
 
-This implementation guide applies whenever an entity owns a boolean flag that must be persisted, exposed via the REST and GraphQL APIs, and must not be null.
-
-.Example
-....
-A visit can be marked as billable to indicate whether the clinic charges the owner for the treatment.
-The flag is stored as a boolean column on the `visit` table and is managed as part of the `Visit` entity.
-....
+This implementation guide applies whenever an entity owns a `boolean` property that must be persisted and exposed via the REST and GraphQL APIs.
+The property is mandatory.
+Use the primitive type `boolean`, not `Boolean`.
+The value cannot be null.
 
 == Default implementation
 
-.Property
+.Mandatory property
 [source,java,options="nowrap"]
 ----
-@Column(name = "billable") <1>
-@Getter <2>
-@JsonProperty <3>
-private boolean billable; <4>
+@Convert(converter = BooleanStringConverter.class) <1>
+@Column(name = "cancelled") <2>
+@Getter <3>
+@JsonProperty <4>
+private boolean cancelled; <5>
 ----
 
-<1> The field is marked with `@Column`.
+<1> The field is marked with `@Convert` so JPA stores `"T"` / `"F"` while the domain type stays `boolean`.
+<2> The field is marked with `@Column`.
 The column name in the database is explicitly specified.
-<2> The field is marked with `@Getter`.
+<3> The field is marked with `@Getter`.
 This allows the current value to be queried via a getter method.
-<3> The field is marked with `@JsonProperty`.
-The value is included in the JSON structure of the REST API.
-<4> The field has the primitive data type `boolean`.
-Using the primitive type avoids null issues.
+<4> The field is marked with `@JsonProperty`.
+The value is included in the JSON structure of the REST API as a JSON boolean.
+<5> The field has the data type `boolean`.
 This is a mutable field due to requirements from the JPA provider.
+The primitive type cannot be null.
 
 == Liquibase changeset
-
-The database schema needs a new column.
 
 .Column
 [source,xml,options="nowrap"]
 ----
-<addColumn tableName="visit">
-    <column name="billable" type="BOOLEAN" defaultValueBoolean="false"> <1>
+<addColumn tableName="sale">
+    <column name="cancelled" type="VARCHAR(1)" defaultValue="F"> <1>
         <constraints nullable="false"/> <2>
     </column>
 </addColumn>
 ----
 
-<1> The column type is `BOOLEAN` with a default value of `false`.
+<1> The column type is `VARCHAR(1)` with a string default value of `"F"`.
+Allowed stored values are `"T"` and `"F"` only.
 <2> The column is marked as NOT NULL.
 
 == Property initialization
 
-The property is not nullable and initialized in the constructor.
+A mandatory property is initialized to `false` in the constructor.
 
-The `merge` method must copy the property so that cloned instances remain semantically equal.
+The `withId` method must copy the property so that cloned instances remain semantically equal.
+
+The `merge` method must assign the property from the source entity.
 
 == Property manipulation
 
-The property is typically only changed through REST endpoints.
-
-Add a setter if a controller must be able to update a property directly.
+Add a setter when controllers or other domain logic must update the value programmatically.
 
 .Setter
 [source,java,options="nowrap"]
 ----
-@JsonIgnore <1>
-public Visit setBillable(final boolean billable) { <2>
-    this.billable = billable;
+@JsonSetter <1>
+public Sale setCancelled(final boolean cancelled) { <2>
+    this.cancelled = cancelled;
     return this; <3>
 }
 ----
 
-<1> The method is marked with `@JsonIgnore` as it is not part of the JSON API.
-<2> The method accepts a primitive `boolean` argument.
+<1> The method is marked with `@JsonSetter`.
+<2> The method accepts a `boolean` argument.
 <3> The method returns `this` for operation chaining.
 
 == Property verification
 
-The property participate in the `isEqual` method comparison.
-Use `==` for direct comparison.
+The property participates in the `isEqual` method comparison.
+Use the `==` operator for `boolean`.
+
+Do not add Bean Validation annotations by default.
+Add them only when a requirement specifies a constraint.
+
+Do not use `@NotNull`.
 
 The `verify` operation may include custom validation logic.
 
 == Property serialization
 
-The property is by default part of the JSON structure.
+The property is by default part of the JSON structure with values `true` (not `"T"`) or `false` (not `"F"`).
+
+In the GraphQL schema the field type is `Boolean!`.
 
 == `{Entity}Test` approach
 
-Create test data from JSON using `fromJson` method of entity classes.
+Create test fixtures for the class under test with `JsonJpaBuilder` and Querydsl Q-paths.
+Do not use JSON text blocks with hard-coded property name strings.
+Create test fixtures for relations with random keys.
+Relations stay out of the builder map and are attached with setters after `build()`.
 
 The `equalsHashcodeToString` test verifies equality operations.
 
-The `withId` test verifies cloning.
+The `withId` test verifies cloning and that the `boolean` property is preserved.
 
-The `writeJson` test verifies serialisation to JSON.
+The `writeJson` test verifies serialisation to JSON and that the property path is present.
 
-The `json{Name}` parameterized test verifies the happy path, e.g.
+The `json{Name}` test verifies the happy path, e.g.
 
 - `verify` does not throw an exception
 - correct deserialization from JSON
 - assert property value
 
-.Example
-[source,java,options="nowrap"]
-----
-@ParameterizedTest
-@ValueSource(booleans = {true, false})
-void jsonBillable(final boolean billable) {
-    final var value = Visit.fromJson("""
-        {
-            "billable":"%b"
-        }
-        """.formatted(billable));
-    assertDoesNotThrow(value::verify);
-    assertEquals(billable, value.isBillable());
-}
-----
-
-The `json{Name}Constraints` parameterized test verifies constraints, e.g.
+The `json{Name}Constraints` parameterized test verifies constraints only when validation annotations exist, e.g.
 
 - `verify` throws an exception
 - invalid values are rejected
-- missing values are rejected
-
-.Example
-[source,java,options="nowrap"]
-----
-@ParameterizedTest
-@ValueSource(strings = {
-        "JA",
-        "NEIN",
-})
-void jsonBillableConstraints(final String text) {
-    final var json = """
-        {
-            "billable":"%s"
-        }
-        """.formatted(text);
-    assertThrows(IllegalArgumentException.class, () -> Visit.fromJson(json).verify());
-}
-----
 
 == `{Entity}RepositoryTest` approach
 
 A `save{Entity}` test verifies the happy path for a persistence operation.
 
-.Example
-[source,text,options="nowrap"]
-----
-@ParameterizedTest
-@ValueSource(strings = {
-        "Tschüss und schöne Grüße!"
-})
-void saveVisit(final String text) {
-    final var value0 = createWithText(text);
-    assertFalse(value0.isPersisted());
-    assertEquals(0L, value0.getVersion());
-    assertNotNull(value0.getId());
-    assertNull(value0.getPet());
-    assertNull(value0.getVet());
-    // other assertions
-    assertFalse(value0.isBillable());
-
-    final var pet = savePet("Tom");
-    final var vet = saveVet("Dr. Doolittle");
-    final var value1 = visitRepository.save(value0.setPet(pet).setVet(vet));
-    assertNotNull(value1);
-    assertNotSame(value0, value1);
-    assertTrue(value1.isPersisted());
-    assertEquals(0L, value1.getVersion());
-    assertNotNull(value1.getId());
-    assertNotNull(value1.getPet());
-    assertNotNull(value1.getVet());
-    assertTrue(value1.isEqual(value0));
-}
-----
-
 == `{Entity}GraphqlTest` approach
 
-A `queryAll{Entity}` test verifies the happy path for a query operation.
-
-.Example
-[source,text,options="nowrap"]
-----
-@Test
-void queryAllVisit() {
-    final var value = createWithText("Lorem ipsum.");
-    when(visitRepository.findAll())
-            .thenReturn(List.of(value));
-    final var data = graphQlTester
-            .document("{allVisit{billable}}")
-            .execute();
-    assertNotNull(data);
-    data.path("allVisit[0].billable")
-            .hasValue()
-            .entity(Boolean.class)
-            .isEqualTo(value.isBillable());
-    verify(visitRepository).findAll();
-    verifyNoMoreInteractions(visitRepository);
-    verifyNoInteractions(petRepository);
-    verifyNoInteractions(vetRepository);
-}
-----
+A `query{Entity}ById` test verifies the happy path for a query operation including the property in the selection set.
 
 == `{Entity}RestApiTest` approach
 
 The `postApi{Entity}` test verifies the happy path of the POST entity operation with a valid value for the new property in the payload for the request.
+Assert the `ETag` value.
 Assert the status.
-Assert a non-empty value of the property in the response.
-Create asciidoc snippets for endpoint documentation.
+Assert the value of the property in the response.
 
 The `putApi{Entity}` test verifies the happy path of the PUT entity operation with a valid value for the new property in the payload for the request.
+Assert the `ETag` value.
 Assert the status.
-Assert a non-empty value of the property in the response.
-Create asciidoc snippets for endpoint documentation.
+Assert the value of the property in the response.
 
 The `patchApi{Entity}{Name}` test verifies the happy path of the PATCH entity operation with a valid value for the new property in the payload for the request.
 Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
 Assert the status.
 Assert the value of the property in the response.
-Create asciidoc snippets for endpoint documentation.
 
 The `getApi{Entity}ById` test verifies the happy path of the GET entity operation.
 Use the entity with the primary key from the `putApi{Entity}` test.
-Compute the new `ETag` value according to the new test.
+Assert the `ETag` value.
 Assert the status.
 Assert the value of the property in the response.
-Create asciidoc snippets for endpoint documentation.

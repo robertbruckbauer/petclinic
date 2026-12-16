@@ -1,0 +1,163 @@
+= Embedding of kind `OneToMany`
+
+== Domain story
+
+This implementation guide applies whenever an entity owns a variable-length collection of value objects that are stored in a separate database table.
+The value objects have no independent identity and no foreign key back to the parent beyond the collection join column.
+This is composition with `@Embeddable` for the element type and `@ElementCollection` plus `@CollectionTable` on the owning entity property.
+Do not use `@AttributeOverrides` on the collection.
+The collection table name `{table}_{column}` already carries the embedding collection name, so embeddable field columns stay unprefixed.
+
+== Default implementation
+
+.Property
+[source,java,options="nowrap"]
+----
+@ElementCollection(
+        fetch = FetchType.EAGER) <1>
+@CollectionTable(
+        name = "sale_option", <2>
+        joinColumns = @JoinColumn(name = "id")) <3>
+@Getter
+@JsonProperty <4>
+private SortedSet<@Valid Option> allOption; <5>
+----
+
+<1> The field is marked with `@ElementCollection` with `EAGER` fetch type.
+<2> The `@CollectionTable` name is `{table}_{column}`, here `sale_option` for collection name `option`.
+Do not apply `@AttributeOverrides`; the table name already disambiguates the embedding collection name.
+<3> The `joinColumns` attribute defines how the collection table references the parent entity's primary key.
+<4> The field is marked with `@JsonProperty`.
+The collection is included in the JSON structure of the REST API.
+<5> The field has the data type `SortedSet<@Valid Option>`.
+`@Valid` on the type argument cascades Bean Validation into each embeddable element.
+This is a mutable field due to requirements from the JPA provider.
+
+The field type is annotated with `@Embeddable`.
+The type uses Lombok `@EqualsAndHashCode` for `equals` and `hashCode`.
+Do not implement `isEqual` or `toString` on the embeddable.
+The type implements the interface `Comparable`.
+
+== Liquibase changeset
+
+.Columns
+[source,xml,options="nowrap"]
+----
+<createTable tableName="sale_option"> <1>
+    <column name="id" type="UUID"> <2>
+        <constraints nullable="false"/>
+    </column>
+    <column name="key" type="VARCHAR(512)"> <3>
+        <constraints nullable="false"/>
+    </column>
+    <column name="value" type="VARCHAR(512)">
+        <constraints nullable="false"/>
+    </column>
+</createTable>
+----
+
+<1> A new table is created for the collection.
+The table name is `{table}_{column}`.
+<2> The `id` column references the parent entity's primary key.
+<3> Element columns use the unprefixed embeddable field names.
+
+.Constraint
+[source,xml,options="nowrap"]
+----
+<addForeignKeyConstraint
+        constraintName="fk_sale_option_id" <1>
+        baseTableName="sale_option"
+        baseColumnNames="id"
+        referencedTableName="sale"
+        referencedColumnNames="id"
+/>
+----
+
+<1> A foreign key constraint ensures referential integrity with the parent table.
+
+== Collection initialization
+
+The collection is initialized with an empty `TreeSet` to avoid null pointer exceptions and to keep sorted order.
+
+The owning `merge` and `withId` paths must copy the collection so cloned instances remain semantically equal.
+Use `new TreeSet<>(that.allOption)`.
+
+== Collection manipulation
+
+.Adder
+[source,java,options="nowrap"]
+----
+@JsonIgnore <1>
+public Sale addOption(final Option option) { <2>
+    this.allOption.add(option);
+    return this; <3>
+}
+----
+
+<1> The method is marked with `@JsonIgnore` as it is not part of the JSON API.
+<2> The method is named `add{Name}` and accepts a single `{Type}` argument.
+<3> The method returns `this` for operation chaining.
+
+.Remover
+[source,java,options="nowrap"]
+----
+@JsonIgnore <1>
+public Sale removeOption(final Option option) { <2>
+    this.allOption.remove(option);
+    return this; <3>
+}
+----
+
+<1> The method is marked with `@JsonIgnore` as it is not part of the JSON API.
+<2> The method is named `remove{Name}` and accepts a single `{Type}` argument.
+<3> The method returns `this` for operation chaining.
+
+== Collection verification
+
+The collection participates in the `isEqual` method comparison.
+Use `Objects#equals`.
+
+Nested Bean Validation runs through `@Valid` on the collection type argument for each element.
+
+== Collection serialization
+
+The collection is by default part of the JSON structure as an array of nested objects.
+GraphQL exposes `all{Name}: [{Type}!]!` on the owning type.
+Create or update `{Type}.gqls` with the GraphQL object type and an input type when mutations need nested create.
+Do not add a new root query for the embeddable type.
+
+== `{Entity}Test` approach
+
+Create embeddable fixtures with `JsonJpaBuilder.of({Type}.class)` and Querydsl Q-paths, or with a factory when one exists.
+Add elements with `add{Name}` after `build()` when needed.
+
+The `json{Name}` test verifies the happy path, e.g.
+
+- `verify` does not throw an exception
+- correct deserialization from JSON
+- assert size
+- assert elements and ordering
+
+Do not verify the lifecycle of the backing collection implementation.
+This is not scope of this test.
+
+The `json{Name}Constraints` parameterized test verifies nested constraints when elements are present.
+
+== `{Entity}RepositoryTest` approach
+
+A `save{Entity}` test verifies persistence of collection rows for present embeddable elements.
+
+== `{Entity}GraphqlTest` approach
+
+A `query{Entity}ById` test verifies the happy path for a query operation including the embedding in the selection set.
+
+== `{Entity}RestApiTest` approach
+
+The `postApi{Entity}` and `putApi{Entity}` tests include a JSON array of nested objects when the collection is present.
+The `patchApi{Entity}{Name}` test verifies PATCH of the collection.
+Assert ordering and size of elements in the response.
+
+== `{Entity}GraphqlTest` approach
+
+Update selection sets to include `all{Name} { … }` when asserting a present collection.
+Do not add a new root query for the embeddable type.

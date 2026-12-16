@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Optional;
 
-public interface QuerydslRepository<V extends JsonJpaEntity<V>, T extends EntityPath<?>> extends QuerydslPredicateExecutor<V>, QuerydslBinderCustomizer<T> {
+public interface JsonJpaQueryRepository<V extends JsonJpaEntity<V>, T extends EntityPath<?>> extends QuerydslPredicateExecutor<V>, QuerydslBinderCustomizer<T> {
 
     /**
      * Returns a {@link Predicate} for a {@link LocalDate}.
@@ -65,6 +65,19 @@ public interface QuerydslRepository<V extends JsonJpaEntity<V>, T extends Entity
             return Optional.of(path.between(it.next(), it.next()));
         }
         return Optional.of(path.in(allValue));
+    }
+
+    /**
+     * Returns a {@link BooleanExpression} for a {@link String} value.
+     * Uses {@link StringPath#likeIgnoreCase(String)} for a value having a character {@code %}.
+     * Uses {@link StringPath#equalsIgnoreCase(String)} otherwise.
+     */
+    default BooleanExpression stringEqOrLikeIgnoreCaseBinding(final StringPath path, final String value) {
+        if (value.contains("%")) {
+            return path.likeIgnoreCase(value);
+        } else {
+            return path.equalsIgnoreCase(value);
+        }
     }
 
     /**

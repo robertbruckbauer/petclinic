@@ -1,0 +1,71 @@
+= JsonJpaBuilder
+
+== Design story
+
+`JsonJpaBuilder` builds a JSON property map keyed by Querydsl path names, then materializes an entity via `JsonJpaMapper`.
+
+Use it wherever an entity or JSON payload must be constructed without hard-coded property name strings — entity unit tests, REST API tests, and GraphQL services that create new instances.
+
+Relations stay out of the builder map.
+Attach them with setters after `.build()`.
+
+== Annotations
+
+None.
+`JsonJpaBuilder` is a plain utility class.
+
+== Properties
+
+None.
+The builder holds only the target entity type and an ordered property map while chaining calls.
+
+== Operations
+
+=== `of`
+
+Creates a builder for the given entity type.
+
+=== `setValue`
+
+Puts a property value under the Querydsl path name.
+A later call for the same path overwrites the previous value.
+`null` is allowed and serializes as JSON `null`.
+
+=== `setPath`
+
+Joins path segments with `/` and stores the result as a string value.
+Use this for Spring Data REST association URI links.
+
+=== `setArray`
+
+Stores a list of elements under the Querydsl path name.
+
+=== `writeJson`
+
+Serializes the property map to a JSON string via `JsonJpaMapper`.
+Use this for `MockMvc` request payloads.
+
+=== `build`
+
+Parses the property map into a typed entity via `JsonJpaMapper`.
+Use this for entity fixtures and GraphQL service creates.
+
+.Example
+[source,java,options="nowrap"]
+----
+static Sale createWithExternalId(final String externalId) {
+    return JsonJpaBuilder.of(Sale.class)
+            .setValue(QSale.sale.externalId, externalId)
+            .setArray(QSale.sale.allLabel, "vip", "retail")
+            .build()
+            .setCustomer(createCustomer())
+            .setPointOfSale(createLocation());
+}
+----
+
+== Tests
+
+`JsonJpaBuilder` has a dedicated unit test class that covers empty maps, insertion order, string escaping, `null` values, nested objects, overwrite, `setPath`, and `setArray`.
+
+Entity and REST tests exercise the builder as the fixture factory.
+They MUST use Querydsl Q-paths and MUST NOT hard-code property name strings.

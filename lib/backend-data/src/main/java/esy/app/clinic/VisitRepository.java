@@ -2,13 +2,13 @@ package esy.app.clinic;
 
 import esy.api.clinic.QVisit;
 import esy.api.clinic.Visit;
-import esy.rest.JsonJpaRepository;
-import esy.rest.QuerydslRepository;
+import esy.rest.JsonJpaRestRepository;
+import esy.rest.JsonJpaQueryRepository;
 import org.springframework.data.querydsl.binding.QuerydslBindings;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 
 @RepositoryRestResource(path = "visit", collectionResourceRel = "allVisit")
-public interface VisitRepository extends JsonJpaRepository<Visit>, QuerydslRepository<Visit, QVisit> {
+public interface VisitRepository extends JsonJpaRestRepository<Visit>, JsonJpaQueryRepository<Visit, QVisit> {
 
     @Override
     default void customize(final QuerydslBindings bindings, final QVisit root) {

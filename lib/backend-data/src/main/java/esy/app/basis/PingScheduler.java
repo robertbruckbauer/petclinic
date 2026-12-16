@@ -27,6 +27,6 @@ public class PingScheduler {
     @Transactional
     public void run() {
         final var query = QPing.ping.at.before(LocalDateTime.now(clock).minus(maxAge));
-        pingRepository.deleteAll(pingRepository.findAll(query));
+        pingRepository.findAll(query).forEach(pingRepository::delete);
     }
 }

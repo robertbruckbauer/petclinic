@@ -29,6 +29,7 @@ When none are named, run all check categories in Task steps.
 - Every `openspec/specs/**/spec.md` (including grouped paths such as `openspec/specs/backend/{capability}/spec.md`) uses only `### Requirement:` / `#### Scenario:` structure.
 - No capability spec restates `arc42` content instead of linking to it.
 - No capability spec restates `doc/backend` content instead of linking to it.
+- No capability spec restates `doc/migrate` content instead of linking to it.
 - No capability spec restates `doc/service` content instead of linking to it.
 
 ### Check arc42 structural rules
@@ -42,7 +43,7 @@ When none are named, run all check categories in Task steps.
 
 - Every OpenSpec requirement that describes a forward-looking (not-yet-implemented) target has a linked ADR + a row in chapter 11's risk table.
 - Every ADR/risk links back to at least one arc42 chapter or OpenSpec capability it affects.
-- Report, but do not silently resolve, any contradiction found between artifacts — report it in precedence order (code/tests, then arc42, then doc/backend, then openspec, then obsidian) rather than picking a side.
+- Report, but do not silently resolve, any contradiction found between artifacts — report it in precedence order (code/tests, then arc42, then doc/backend or doc/migrate, then openspec, then obsidian) rather than picking a side.
 
 ## Validation checklist
 

@@ -5,7 +5,7 @@ related:
   - controller-advice-error-mapping.md
   - entity-item-projection-pattern.md
 status: current
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Spring Data REST conventions used in this backend
@@ -14,4 +14,5 @@ For `Owner`/`Pet`/`Vet`/`Visit`, the full REST CRUD surface (collection/item `GE
 
 `Enum` and `Ping` are the exception: both repositories are `@RepositoryRestResource(exported = false)` (not auto-exposed at all) and are instead served by a fully hand-written `@RestController` (`EnumRestController`, `PingRestController`) that implements every operation itself — and neither has any ETag/`If-Match` concurrency control, unlike the four auto-exposed entities.
 
-Implementation baseline for adding a new entity's REST layer: `doc/backend/json-jpa-rest-controller.adoc` (used by the `json-jpa-entity-creator` skill). This note explains *why* the pattern looks the way it does; the `.adoc` file is the step-by-step implementation guide — not duplicated here.
+Implementation baseline for adding a new entity's REST layer: `doc/backend/json-jpa-rest-controller.adoc` (used by the `json-jpa-entity-creator` skill).
+This note explains *why* the pattern looks the way it does; the `.adoc` file is the step-by-step implementation guide.

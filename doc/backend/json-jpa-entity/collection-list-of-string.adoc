@@ -1,0 +1,148 @@
+= Collection for list of type `String`
+
+== Domain story
+
+This implementation guide applies whenever an entity owns a variable-length list of string values that must be persisted, exposed via the REST and GraphQL APIs, and kept free of duplicates, while element order is not part of the contract (no `@OrderColumn`).
+
+== Default implementation
+
+.Property
+[source,java,options="nowrap"]
+----
+@ElementCollection(
+        fetch = FetchType.EAGER) <1>
+@CollectionTable(
+        name = "sale_label", <2>
+        joinColumns = @JoinColumn(name = "id")) <3>
+@Column(name = "label") <4>
+@Getter
+@JsonProperty <5>
+private List<String> allLabel; <6>
+----
+
+<1> The field is marked with `@ElementCollection` with `EAGER` fetch type.
+<2> The `@CollectionTable` annotation specifies the name of the separate database table that stores the collection elements.
+<3> The `joinColumns` attribute defines how the collection table references the parent entity's primary key.
+<4> The `@Column` annotation specifies the column name in the collection table for the element values.
+<5> The field is marked with `@JsonProperty` for REST JSON inclusion.
+A `@JsonProperty` setter must replace the list with a deduped copy (first occurrence wins) so duplicates in request JSON are not retained.
+<6> The field has the data type `List<String>` (mutable bag; no `@OrderColumn`).
+
+== Liquibase changeset
+
+.Columns
+[source,xml,options="nowrap"]
+----
+<createTable tableName="sale_label"> <1>
+    <column name="id" type="UUID"> <2>
+        <constraints nullable="false"/>
+    </column>
+    <column name="label" type="VARCHAR(512)"> <3>
+        <constraints nullable="false"/>
+    </column>
+</createTable>
+----
+
+<1> A new table is created for the collection.
+<2> The `id` column references the parent entity's primary key.
+<3> The `label` column stores the individual string values.
+
+.Foreign key
+[source,xml,options="nowrap"]
+----
+<addForeignKeyConstraint
+        constraintName="fk_sale_label_id"
+        baseTableName="sale_label"
+        baseColumnNames="id"
+        referencedTableName="sale"
+        referencedColumnNames="id"/>
+----
+
+.Unique key
+[source,xml,options="nowrap"]
+----
+<addUniqueConstraint
+        constraintName="uk_sale_label_id_label" <1>
+        tableName="sale_label"
+        columnNames="id, label"/>
+----
+
+<1> Uniqueness of labels per parent is enforced in the database; pair this with write-path dedupe in the entity.
+Do not wrap this follow-up changeSet in `preConditions`; those belong only on the initial `createTable` changeSet.
+
+== Collection initialization
+
+Initialize with an empty `ArrayList` in constructors.
+
+Copy in `merge` / `withId` with a deduped list, e.g. `new ArrayList<>(new LinkedHashSet<>(that.allLabel))`.
+
+In `isEqual`, compare `List.copyOf(this.allLabel)` to `List.copyOf(that.allLabel)` so Hibernate bag wrappers do not break equality.
+
+== Collection manipulation
+
+.Setter (JSON write path)
+[source,java,options="nowrap"]
+----
+@JsonProperty
+public void setAllLabel(final @Nullable List<String> allLabel) {
+    this.allLabel = dedupeAllLabel(allLabel);
+}
+----
+
+.Adder
+[source,java,options="nowrap"]
+----
+@JsonIgnore <1>
+public Sale addAllLabel(final String... text) { <2>
+    for (final var label : text) {
+        if (!this.allLabel.contains(label)) {
+            this.allLabel.add(label);
+        }
+    }
+    return this; <3>
+}
+----
+
+<1> The method is marked with `@JsonIgnore` as it is not part of the JSON API.
+<2> The method accepts a variable number of `String` arguments and skips duplicates.
+<3> The method returns `this` for operation chaining.
+
+== Collection verification
+
+The collection participates in `isEqual` via `List.copyOf` as above.
+
+The `verify` operation may include custom validation logic.
+
+== Collection serialization
+
+The collection is part of the JSON structure as a string array.
+GraphQL exposes `all{Name}: [String!]!` on the owning type.
+Order in responses is not a stable contract without `@OrderColumn`.
+
+== `{Entity}Test` approach
+
+The `json{Name}` test verifies the happy path, e.g.
+
+- `verify` does not throw
+- correct deserialization from JSON
+- assert size and membership (`contains`)
+- duplicate input values are not retained
+
+Do not assert sort order (`.first()` / `.last()` or fixed index order).
+
+== `{Entity}RepositoryTest` approach
+
+A `save{Entity}` test verifies persistence of collection rows for present elements.
+Assert membership, not sort order.
+
+== `{Entity}GraphqlTest` approach
+
+A `query{Entity}ById` test includes the collection in the selection set and asserts size / membership without fixed order.
+
+== `{Entity}RestApiTest` approach
+
+The `postApi{Entity}` and `putApi{Entity}` tests include a JSON array of strings when the collection is present.
+Assert length and membership; do not assert index order.
+
+The `patchApi{Entity}{Name}` test verifies merge-patch replacement of the whole array (`application/merge-patch+json`).
+Do not add RestApi tests for RFC 6902 JSON Patch add/remove.

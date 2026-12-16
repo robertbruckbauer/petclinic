@@ -42,7 +42,7 @@ Replace placeholder `{category}` and `{topic}` accordingly; the file is `obsidia
 
 ### Verify the claim against the code
 
-Before writing or editing the note's content, locate the code (or `openspec`/`arc42`/`doc/backend`) it will describe and read it. Every note is a hypothesis about the code, never an independent fact — never write a note's factual claim from memory or assumption.
+Before writing or editing the note's content, locate the code (or `openspec`/`arc42`/`doc/backend`/`doc/migrate`) it will describe and read it. Every note is a hypothesis about the code, never an independent fact — never write a note's factual claim from memory or assumption.
 
 ## Task steps
 
@@ -52,7 +52,7 @@ Every category has a map of contents at `obsidian/{category}/moc.md`, linked fro
 
 ### Write or update the note body
 
-State the fact/pattern/rationale concisely — one fact per note, small and atomic. Use standard Markdown links only (no `[[wikilinks]]`). Never restate `openspec/`, `arc42/`, `doc/backend/`, `doc/project/`, or `doc/service/` content — link to it instead.
+State the fact/pattern/rationale concisely — one fact per note, small and atomic. Use standard Markdown links only (no `[[wikilinks]]`). Never restate `openspec/`, `arc42/`, `doc/backend/`, `doc/migrate/`, `doc/project/`, or `doc/service/` content — link to it instead.
 Name a type or class by its simple name (for example `EndpointRestControllerAdvice`) — do not append its source path when the name already identifies it. Keep a path only when naming a directory, resource, or other artifact that has no clear type name.
 
 ### Set frontmatter

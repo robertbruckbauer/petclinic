@@ -5,14 +5,6 @@
 This implementation guide applies whenever exactly one entity instance is directly associated with exactly one other entity instance, and the foreign key is owned by the referencing side.
 The referenced entity is read lazily.
 
-.Example
-....
-A visit can be linked to exactly one `Invoice` that records the billing details for that appointment.
-The foreign key `invoice_id` is stored on the `visit` table.
-The owner is read lazily.
-As the recipient of the invoice the owner is exposed as a lightweight item object in API responses to avoid circular references.
-....
-
 == Default implementation
 
 .Property - Required Relationship
@@ -22,18 +14,18 @@ As the recipient of the invoice the owner is exposed as a lightweight item objec
         fetch = FetchType.LAZY, <1>
         optional = false) <2>
 @JoinColumn(
-        name = "invoice_id", 
+        name = "contact_id",
         referencedColumnName = "id") <3>
 @Getter <4>
 @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) <5>
-private Invoice invoice; <6>
+private Contact contact; <6>
 ----
 
 <1> The field is marked with `@OneToOne` with `LAZY` fetch type.
 The parent entity is not loaded immediately; it's fetched only when accessed.
 <2> The `optional = false` indicates this relationship is required (not nullable).
 <3> The `@JoinColumn` annotation specifies the foreign key column name and the referenced id column name in the parent table.
-It is the clean way to provide the parent field and avoid a mapping table in case of an uni-directional mapping. 
+It is the clean way to provide the parent field and avoid a mapping table in case of an uni-directional mapping.
 <4> The field is marked with `@Getter`.
 This allows the parent entity to be accessed via a getter method.
 <5> The field is marked with `@JsonProperty`.
@@ -49,18 +41,18 @@ It can be null during initialization but must be set before any persistence oper
         fetch = FetchType.LAZY, <1>
         optional = true) <2>
 @JoinColumn(
-        name = "invoice_id", 
+        name = "contact_id",
         referencedColumnName = "id") <3>
 @Getter <4>
 @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) <5>
-private Invoice invoice; <6>
+private Contact contact; <6>
 ----
 
 <1> The field is marked with `@OneToOne` with `LAZY` fetch type.
 The entity is not loaded immediately; it's fetched only when accessed.
 <2> The `optional = true` indicates this relationship is optional (nullable).
 <3> The `@JoinColumn` annotation specifies the foreign key column name and the referenced id column name in the parent table.
-It is the clean way to provide the parent field and avoid a mapping table in case of an uni-directional mapping. 
+It is the clean way to provide the parent field and avoid a mapping table in case of an uni-directional mapping.
 <4> The field is marked with `@Getter`.
 This allows the parent entity to be accessed via a getter method.
 <5> The field is marked with `@JsonProperty`.
@@ -69,7 +61,7 @@ The full parent object is only used during deserialization, not in JSON response
 This is a mutable field due to requirements from the JPA provider.
 It can remain null, representing the absence of a relationship.
 
-Add also a `@UniqueConstraint` for the 
+Add also a `@UniqueConstraint` for the
 
 == Liquibase changeset
 
@@ -115,23 +107,23 @@ Use `nullable="true"` constraint for optional relationships.
 The relation is typically initialized to `null` and set later through setter methods.
 `null` represent the absence of a relationship.
 
-The `merge` method must copy the relation so that cloned instances remain semantically equal.
+The `withId` method must copy the relation so that cloned instances remain semantically equal.
 
 == Relation manipulation
 
 .Setter
 [source,java,options="nowrap"]
 ----
-@JsonIgnore <1>
+@JsonSetter <1>
 public Visit setInvoice(final Invoice invoice) { <2>
     this.invoice = invoice;
     return this; <3>
 }
 ----
 
-<1> The method is marked with `@JsonIgnore` as it is not part of the JSON API.
-<2> The method accepts the parent entity.
-Annotate with `@Nullable` for an optional relation.
+<1> The method is marked with `@JsonSetter`.
+<2> The method accepts the related entity.
+Annotate the parameter with `@Nullable` for an optional relation.
 <3> The method returns `this` for method chaining.
 
 == Relation verification
@@ -145,30 +137,9 @@ Do not use relations in the `verify` operation.
 
 The relation is by default *not* part of the JSON structure.
 
-The relation can be added to the JSON structure only with item classes.
-This prevents circular references and reduces payload size.
-Be aware of the potential impact on performance.
-
-.Item
-[source,java,options="nowrap"]
-----
-@Override <1>
-protected void extraJson(final Map<String, Object> allExtra) {
-    allExtra.put("ownerItem", OwnerItem.fromValue(visit)); <2>
-}
-----
-
-<1> Callback from the base operation with `@JsonAnyGetter` annotation.
-<2> The Owner entity is converted to a simple state transfer object.
-This does break lazy loading, but it makes sense because the recipient is always needed.
-
 == `{Entity}Test` approach
 
-Create test data from JSON using `fromJson` method of entity classes.
-Create fixtures parameterized with the unique keys needed to provide referenced required entities with a fixed primary key value.
-
 The `equalsHashcodeToString` test verifies equality operations.
-For `isEqual` to succeed, referenced entities must have a fixed primary key.
 
 The `withId` test verifies cloning.
 
@@ -177,112 +148,41 @@ The `writeJson` test verifies serialisation to JSON.
 == `{Entity}RepositoryTest` approach
 
 A `save{Entity}` test verifies the happy path for a persistence operation.
-Persist fixtures parameterized with the unique keys needed to provide referenced required entities with a fixed primary key value.
-
-.Example
-[source,text,options="nowrap"]
-----
-@ParameterizedTest
-@ValueSource(strings = {
-        "Lorem ipsum."
-})
-void saveInvoice(final String text) {
-    final var value0 = createWithText(text);
-    assertFalse(value0.isPersisted());
-    assertEquals(0L, value0.getVersion());
-    assertNotNull(value0.getId());
-    assertNull(value0.getVisit());
-    // other assertions
-
-    final var visit = saveVisit("Ipso facto");
-    final var value1 = invoiceRepository.save(value0.setVisit(visit));
-    assertNotNull(value1);
-    assertNotSame(value0, value1);
-    assertTrue(value1.isPersisted());
-    assertEquals(0L, value1.getVersion());
-    assertNotNull(value1.getId());
-    assertNotNull(value1.getVisit());
-    assertTrue(value1.isEqual(value0));
-}
-----
+Add entity test data for the relation.
 
 A `save{Entity}UniqueContraint` verifies the unique constraint.
 
-.Example
-[source,text,options="nowrap"]
-----
-@Test
-void saveInvoiceUniqueConstraint() {
-    final var visit = saveVisit("Ipso falso");
-    final var value1 = invoiceRepository.save(createWithText("Invoice one").setVisit(visit));
-    assertNotNull(value1);
-    assertThrows(DataIntegrityViolationException.class, () -> {
-        final var value2 = invoiceRepository.save(createWithText("Invoice two").setVisit(visit));
-        assertNotNull(value2);
-        invoiceRepository.flush();
-    });
-}
-----
-
 == `{Entity}GraphqlTest` approach
 
-A `queryAll{Entity}` test verifies the happy path for a query operation.
-Create fixtures parameterized with the unique keys needed to provide referenced required entities with a fixed primary key value.
-
-.Example
-[source,text,options="nowrap"]
-----
-@Test
-void queryAllInvoice() {
-    final var value = createWithText("Ipso facto.");
-    when(invoiceRepository.findAll())
-            .thenReturn(List.of(value));
-    when(visitRepository.findAllById(any()))
-            .thenReturn(List.of(value.getVisit()));
-    final var data = graphQlTester
-            .document("{allInvoice{text visit{id}}}")
-            .execute();
-    assertNotNull(data);
-    data.path("allInvoice[0].text")
-            .hasValue()
-            .entity(String.class)
-            .isEqualTo(value.getText());
-    data.path("allInvoice[0].visit.id")
-            .hasValue()
-            .entity(UUID.class)
-            .isEqualTo(value.getVisit().getId());
-    verify(invoiceRepository).findAll();
-    verifyNoMoreInteractions(invoiceRepository);
-    verify(visitRepository).findAllById(any());
-    verifyNoMoreInteractions(visitRepository);
-}
-----
+A `query{Entity}ById` test verifies the happy path for a query operation including the relation in the selection set.
+Create test fixtures for the relation with fixed primary keys.
 
 == `{Entity}RestApiTest` approach
 
 Annotate the `getApi{Entity}NoElement` test with `@Sql` annotations for each SQL fixture file needed to provide referenced entities.
 
 The `postApi{Entity}` test verifies the happy path of the POST entity operation with a valid value for the new relation in the payload for the request.
+Assert the `ETag` value.
 Assert the status.
-Create asciidoc snippets for endpoint documentation.
 
 The `putApi{Entity}` test verifies the happy path of the PUT entity operation with a valid value for the new relation in the payload for the request.
+Assert the `ETag` value.
 Assert the status.
-Create asciidoc snippets for endpoint documentation.
 
 The `patchApi{Entity}{Name}` test verifies the happy path of the PATCH entity operation with a valid value for the relation in the payload for the request.
 Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
 Assert the status.
-Create asciidoc snippets for endpoint documentation.
 
 Add `getApi{Entity}{Name}` test.
 The test verifies the happy path of the GET entity operation for the relation.
 Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
 Assert the status.
-Create asciidoc snippets for endpoint documentation.
 
 The `getApi{Entity}ById` test verifies the happy path of the GET entity operation.
 Use the entity with the primary key from the `putApi{Entity}` test.
-Compute the new `ETag` value according to the new test.
+Assert the `ETag` value.
 Assert the status.
-Create asciidoc snippets for endpoint documentation.
+
+TIP: The relation is not part of the JSON structure.

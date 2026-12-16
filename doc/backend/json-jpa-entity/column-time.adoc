@@ -2,17 +2,13 @@
 
 == Domain story
 
-This implementation guide applies whenever an entity owns a `LocalTime` property that must be persisted with a specific time format, exposed via the REST and GraphQL APIs, and must not be null.
-
-.Example
-....
-A visit has a time indicating when the appointment starts.
-The time is stored as a `TIME` column on the `visit` table and is managed as part of the `Visit` entity.
-....
+This implementation guide applies whenever an entity owns a `LocalTime` property that must be persisted and exposed via the REST and GraphQL APIs.
+The property is either mandatory and non-null, or optional and non-null when set.
+JSON uses a fixed time pattern such as `HH:mm` or `HH:mm:ss`.
 
 == Default implementation
 
-.Entity
+.Mandatory property
 [source,java,options="nowrap"]
 ----
 @NotNull <1>
@@ -24,6 +20,7 @@ private LocalTime time; <6>
 ----
 
 <1> The field is marked with `@NotNull` validation constraint.
+This ensures the value is not null.
 <2> The field is marked with `@Column`.
 The column name in the database is explicitly specified.
 The column definition is explicitly specified as `TIME`.
@@ -32,8 +29,32 @@ This allows the current value to be queried via a getter method.
 <4> The field is marked with `@JsonProperty`.
 The value is included in the JSON structure of the REST API.
 <5> The field is marked with `@JsonFormat` to control JSON serialization format.
+The pattern constant defines the time format.
 <6> The field has type `LocalTime`.
 This is a mutable field due to requirements from the JPA provider.
+
+.Optional property
+[source,java,options="nowrap"]
+----
+@Column(name = "time", columnDefinition = "TIME") <1>
+@Getter <2>
+@JsonProperty <3>
+@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = TIME_PATTERN) <4>
+private LocalTime time; <5>
+----
+
+<1> The field is marked with `@Column`.
+The column name in the database is explicitly specified.
+The column definition is explicitly specified as `TIME`.
+<2> The field is marked with `@Getter`.
+This allows the current value to be queried via a getter method.
+<3> The field is marked with `@JsonProperty`.
+The value is included in the JSON structure of the REST API.
+<4> The field is marked with `@JsonFormat` to control JSON serialization format.
+The pattern constant defines the time format.
+<5> The field has type `LocalTime`.
+This is a mutable field due to requirements from the JPA provider.
+Absence is represented as `null`.
 
 A `String` constant defines the time pattern for consistent formatting.
 A `DateTimeFormatter` is created for parsing and formatting operations; use also in controller or unit tests for consistency.
@@ -50,35 +71,37 @@ A `DateTimeFormatter` is created for parsing and formatting operations; use also
 </addColumn>
 ----
 
-<1> The column type is `TIME` (without date component) with default value.
+<1> The column type is `TIME` (without date component) with a default value for a mandatory property.
 <2> The column is marked as NOT NULL.
 
 Omit the default value if the field is nullable.
 
 == Property initialization
 
-The property is typically not nullable and initialized to a default time like `LocalTime.of(0, 0, 0)` in the constructor.
+A mandatory property is initialized to a default time such as `LocalTime.of(0, 0, 0)` in the constructor.
+An optional property is initialized to `null` in the constructor.
 
-The `merge` method must copy the property so that cloned instances remain semantically equal.
+The `withId` method must copy the property so that cloned instances remain semantically equal.
 
 == Property manipulation
 
 The property is typically not nullable and therefore only changed through REST endpoints.
 
-Add a setter if a controller must be able to update a property directly.
+Add a setter for an optional property.
 
 .Setter
 [source,java,options="nowrap"]
 ----
-@JsonIgnore <1>
-public Enum setTime(final LocalTime time) { <2>
+@JsonSetter <1>
+public Visit setTime(final LocalTime time) { <2>
     this.time = time;
     return this; <3>
 }
 ----
 
-<1> The method is marked with `@JsonIgnore` as it is not part of the JSON API.
+<1> The method is marked with `@JsonSetter`.
 <2> The method accepts a `LocalTime` argument.
+Annotate the parameter with `@Nullable` for an optional property.
 <3> The method returns `this` for operation chaining.
 
 == Property verification
@@ -86,22 +109,30 @@ public Enum setTime(final LocalTime time) { <2>
 The property participates in the `isEqual` method comparison.
 Use `Objects#equals`.
 
+Do not add Bean Validation annotations by default.
+Add them only when a requirement specifies constraint.
+
 Use only the following validation annotations:
 
 * `@NotNull`: Value must not be null
-* `@Min(value)`: Value must be at least the specified minimum
-* `@Max(value)`: Value must not exceed the specified maximum
 
 The `verify` operation may include custom validation logic (e.g., time ranges).
 
 == Property serialization
 
 The property is by default part of the JSON structure.
+Values are serialized as strings matching `TIME_PATTERN` (e.g. `HH:mm` or `HH:mm:ss`).
+
+In the GraphQL schema the field type is `LocalTime`; add `!` for an optional property.
+Declare `scalar LocalTime` in the schema and register `LocalTimeScalar` in the GraphQL runtime wiring.
 
 == `{Entity}Test` approach
 
-Create test data from JSON using `fromJson` method of entity classes.
-The date value is provided as a string literal in `HH:mm` format matching `TIME_PATTERN`.
+Create test fixtures for the class under test with `JsonJpaBuilder` and Querydsl Q-paths.
+Do not use JSON text blocks with hard-coded property name strings.
+Create test fixtures for relations with random keys.
+Relations stay out of the builder map and are attached with setters after `build()`.
+The time value is provided as a string literal matching `TIME_PATTERN` (e.g. `HH:mm`).
 
 The `equalsHashcodeToString` test verifies equality operations.
 
@@ -115,24 +146,7 @@ The `json{Name}` parameterized test verifies the happy path, e.g.
 - correct deserialization from JSON
 - assert property value
 
-.Example
-[source,java,options="nowrap"]
-----
-@ParameterizedTest
-@MethodSource
-void jsonTime(final LocalTime time) {
-    final var value = Visit.fromJson("""
-        {
-            "date":"2021-04-22",
-            "time":"%s"
-        }
-        """.formatted(Visit.TIME_FORMATTER.format(time)));
-    assertDoesNotThrow(value::verify);
-    assertEquals(time.getHour(), value.getTime().getHour());
-    assertEquals(time.getMinute(), value.getTime().getMinute());
-    assertEquals(0, value.getTime().getSecond());
-}
-----
+The `json{Name}Optional` test verifies for an optional property that it may be omitted.
 
 The `json{Name}Constraints` parameterized test verifies constraints, e.g.
 
@@ -140,109 +154,34 @@ The `json{Name}Constraints` parameterized test verifies constraints, e.g.
 - invalid values are rejected
 - missing values are rejected
 
-.Example
-[source,java,options="nowrap"]
-----
-@ParameterizedTest
-@ValueSource(strings = {
-        "00",
-        "24:01",
-        "23:59:01"
-})
-void jsonTimeConstraints(final String text) {
-    final var json = """
-        {
-            "date":"2021-04-22",
-            "time":"%s"
-        }
-        """.formatted(text);
-    assertThrows(IllegalArgumentException.class, () -> Visit.fromJson(json).verify());
-}
-----
-
 == `{Entity}RepositoryTest` approach
 
 A `save{Entity}` test verifies the happy path for a persistence operation.
 
-.Example
-[source,text,options="nowrap"]
-----
-@ParameterizedTest
-@ValueSource(strings = {
-        "Tschüss und schöne Grüße!"
-})
-void saveVisit(final String text) {
-    final var value0 = createWithText(text);
-    assertFalse(value0.isPersisted());
-    assertEquals(0L, value0.getVersion());
-    assertNotNull(value0.getId());
-    assertNull(value0.getPet());
-    assertNull(value0.getVet());
-    // other assertions
-    assertNotNull(value0.getTime());
-
-    final var pet = savePet("Tom");
-    final var vet = saveVet("Dr. Doolittle");
-    final var value1 = visitRepository.save(value0.setPet(pet).setVet(vet));
-    assertNotNull(value1);
-    assertNotSame(value0, value1);
-    assertTrue(value1.isPersisted());
-    assertEquals(0L, value1.getVersion());
-    assertNotNull(value1.getId());
-    assertNotNull(value1.getPet());
-    assertNotNull(value1.getVet());
-    assertTrue(value1.isEqual(value0));
-}
-----
-
 == `{Entity}GraphqlTest` approach
 
-A `queryAll{Entity}` test verifies the happy path for a query operation.
-
-.Example
-[source,text,options="nowrap"]
-----
-@Test
-void queryAllVisit() {
-    final var value = createWithText("Lorem ipsum.");
-    when(visitRepository.findAll())
-            .thenReturn(List.of(value));
-    final var data = graphQlTester
-            .document("{allVisit{time}}")
-            .execute();
-    assertNotNull(data);
-    data.path("allVisit[0].time")
-            .hasValue()
-            .entity(LocalTime.class)
-            .isEqualTo(value.getTime());
-    verify(visitRepository).findAll();
-    verifyNoMoreInteractions(visitRepository);
-    verifyNoInteractions(petRepository);
-    verifyNoInteractions(vetRepository);
-}
-----
+A `query{Entity}ById` test verifies the happy path for a query operation including the property in the selection set.
 
 == `{Entity}RestApiTest` approach
 
 The `postApi{Entity}` test verifies the happy path of the POST entity operation with a valid value for the new property in the payload for the request.
+Assert the `ETag` value.
 Assert the status.
 Assert a non-empty value of the property in the response.
-Create asciidoc snippets for endpoint documentation.
 
 The `putApi{Entity}` test verifies the happy path of the PUT entity operation with a valid value for the new property in the payload for the request.
+Assert the `ETag` value.
 Assert the status.
 Assert a non-empty value of the property in the response.
-Create asciidoc snippets for endpoint documentation.
 
 The `patchApi{Entity}{Name}` test verifies the happy path of the PATCH entity operation with a valid value for the new property in the payload for the request.
 Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
 Assert the status.
 Assert the value of the property in the response.
-Create asciidoc snippets for endpoint documentation.
 
 The `getApi{Entity}ById` test verifies the happy path of the GET entity operation.
 Use the entity with the primary key from the `putApi{Entity}` test.
-Compute the new `ETag` value according to the new test.
+Assert the `ETag` value.
 Assert the status.
 Assert the value of the property in the response.
-Create asciidoc snippets for endpoint documentation.

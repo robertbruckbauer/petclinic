@@ -2,8 +2,8 @@ package esy.app.client;
 
 import esy.api.client.Pet;
 import esy.api.client.QPet;
-import esy.rest.JsonJpaRepository;
-import esy.rest.QuerydslRepository;
+import esy.rest.JsonJpaRestRepository;
+import esy.rest.JsonJpaQueryRepository;
 import org.springframework.data.querydsl.binding.QuerydslBindings;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 
@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 
 @RepositoryRestResource(path = "pet", collectionResourceRel = "allPet")
-public interface PetRepository extends JsonJpaRepository<Pet>, QuerydslRepository<Pet, QPet> {
+public interface PetRepository extends JsonJpaRestRepository<Pet>, JsonJpaQueryRepository<Pet, QPet> {
 
     @Override
     default void customize(final QuerydslBindings bindings, final QPet root) {
