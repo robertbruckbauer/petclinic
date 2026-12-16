@@ -185,10 +185,10 @@ sequenceDiagram
 
 ### 1. Add `JsonPatchOpenEntityManagerInterceptor`
 
-Create `lib/backend-data/src/main/java/com/skidata/JsonPatchOpenEntityManagerInterceptor.java`:
+Create `lib/backend-data/src/main/java/esy/JsonPatchOpenEntityManagerInterceptor.java`:
 
 ```java
-package com.skidata;
+package esy;
 
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.servlet.http.HttpServletRequest;
@@ -269,7 +269,7 @@ Package is `@NullMarked`; use `final` / `var` per AGENTS checklist.
 
 ### 2. Register as `MappedInterceptor` bean
 
-In `lib/backend-data/src/main/java/com/skidata/EndpointConfiguration.java`:
+In `lib/backend-data/src/main/java/esy/EndpointConfiguration.java`:
 
 ```java
 /**

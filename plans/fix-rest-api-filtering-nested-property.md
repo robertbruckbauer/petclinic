@@ -51,7 +51,7 @@ With enriched `contact.sql` (distinct `address_*` per row), stock SDR:
 | Public API | Keep dotted params (`address.street`) | Matches Spring Data property-path docs; avoid flat aliases that change the contract |
 | Top-level behaviour | Preserve Jackson visibility + rename mapping | Same gate as GH-2572 for non-dotted keys |
 | Nested behaviour | If the **first** path segment is Jackson-visible on the domain type, forward `persistentRootName + remainder` | Embeddables (e.g. `Address`) are often not `PersistentEntity`s, so full segment-by-segment `MappedJacksonProperties` (as in PR #2581) would reject valid `address.*` filters |
-| Location | `com.skidata.rest.NestedPathAwareQuerydslRootResourceInformationHandlerMethodArgumentResolver` | Same module as other REST platform types; wired from `EndpointConfiguration` |
+| Location | `esy.rest.NestedPathAwareQuerydslRootResourceInformationHandlerMethodArgumentResolver` | Same module as other REST platform types; wired from `EndpointConfiguration` |
 | Scope | Platform-wide for all QueryDSL-exported repositories | One bean; Contact is the proving ground, not a Contact-only hack |
 | Out of scope | Forking/shading `spring-data-rest-webmvc`; changing JSON shape (`@JsonUnwrapped`); flat query aliases | Heavier or changes the public filter API |
 
@@ -91,7 +91,7 @@ Paging (`page`/`size`) and sorting (`sort`) are not Jackson entity properties an
 
 ### 1. Custom resolver class
 
-**File:** `lib/backend-data/src/main/java/com/skidata/rest/NestedPathAwareQuerydslRootResourceInformationHandlerMethodArgumentResolver.java`
+**File:** `lib/backend-data/src/main/java/esy/rest/NestedPathAwareQuerydslRootResourceInformationHandlerMethodArgumentResolver.java`
 
 - Extend public `RootResourceInformationHandlerMethodArgumentResolver`.
 - Mirror stock Querydsl-aware `postProcess`: require `@QuerydslPredicate`, resolve `QuerydslPredicateExecutor`, build predicate, wrap with `QuerydslRepositoryInvokerAdapter`.
@@ -109,7 +109,7 @@ Java style: `@NullMarked` package rules, `final` parameters, `var` locals.
 
 ### 2. Register `@Primary` bean
 
-**File:** `lib/backend-data/src/main/java/com/skidata/EndpointConfiguration.java`
+**File:** `lib/backend-data/src/main/java/esy/EndpointConfiguration.java`
 
 ```java
 @Bean
@@ -140,7 +140,7 @@ Enrich the three shared contacts with distinct `address_*` (and titles as requir
 
 ### 4. Feature tests
 
-**File:** `lib/backend-data/src/test/java/com/skidata/rest/FilteringRestApiTest.java`
+**File:** `lib/backend-data/src/test/java/esy/rest/FilteringRestApiTest.java`
 
 Same stack as `PagingRestApiTest` / `SortingRestApiTest`.
 

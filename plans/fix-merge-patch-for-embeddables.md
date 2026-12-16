@@ -2,12 +2,12 @@
 
 ## Overview
 
-Add `com.skidata.rest.JsonJpaDomainObjectReader` (fork of SDR `DomainObjectReader`) and wire it into Spring Data REST so merge-patch treats `@Embeddable` value objects (for example `Price`) as replaceable wholes: nested JSON stays on the root `ObjectNode`, `readerForUpdating` calls the owner setter (for example `Product.setPrice`), and domain side effects registered in that setter run.
+Add `esy.rest.JsonJpaDomainObjectReader` (fork of SDR `DomainObjectReader`) and wire it into Spring Data REST so merge-patch treats `@Embeddable` value objects (for example `Price`) as replaceable wholes: nested JSON stays on the root `ObjectNode`, `readerForUpdating` calls the owner setter (for example `Product.setPrice`), and domain side effects registered in that setter run.
 
 ## Constraints
 
 - Do not add `spring-data-keyvalue` as a dependency.
-- Full fork of `DomainObjectReader` is required: the methods that need the `isEntity`+id patch (`doMerge`, PUT merge via private `MergingPropertyHandler`) are package-private / private in SDR, so a thin override in `com.skidata.rest` cannot reuse the unpatched parent merge path. A minimal override is only realistic if SDR opens those methods (or the subclass lives in SDR’s package and still reimplements a large chunk of PUT merge).
+- Full fork of `DomainObjectReader` is required: the methods that need the `isEntity`+id patch (`doMerge`, PUT merge via private `MergingPropertyHandler`) are package-private / private in SDR, so a thin override in `esy.rest` cannot reuse the unpatched parent merge path. A minimal override is only realistic if SDR opens those methods (or the subclass lives in SDR’s package and still reimplements a large chunk of PUT merge).
 
 ## Todos
 
@@ -27,7 +27,7 @@ Add `com.skidata.rest.JsonJpaDomainObjectReader` (fork of SDR `DomainObjectReade
 { "price": { "value": 12.50, "currency": "EUR" } }
 ```
 
-`Product.price` is an `@Embedded` [`Price`](lib/backend-api/src/main/java/com/skidata/api/shared/Price.java): an `@Embeddable` value object with `value` (`BigDecimal`) and `currency` (`Currency`). It has **no setters**—only getters, a package constructor, and `Price.of(...)`. Domain side effects live on the owner:
+`Product.price` is an `@Embedded` [`Price`](lib/backend-api/src/main/java/esy/api/shared/Price.java): an `@Embeddable` value object with `value` (`BigDecimal`) and `currency` (`Currency`). It has **no setters**—only getters, a package constructor, and `Price.of(...)`. Domain side effects live on the owner:
 
 ```java
 public Product setPrice(final Price price) {
@@ -39,7 +39,7 @@ public Product setPrice(final Price price) {
 }
 ```
 
-[`JsonJpaEntity`](lib/backend-api/src/main/java/com/skidata/rest/JsonJpaEntity.java) sets Spring Data `@AccessType(PROPERTY)` so REST is supposed to write through setters. That only helps for properties Jackson actually assigns on `Product`.
+[`JsonJpaEntity`](lib/backend-api/src/main/java/esy/rest/JsonJpaEntity.java) sets Spring Data `@AccessType(PROPERTY)` so REST is supposed to write through setters. That only helps for properties Jackson actually assigns on `Product`.
 
 ### What Spring Data REST does
 
@@ -92,9 +92,9 @@ For nested JSON on an `@Embeddable` (no identifier), **do not** deep-merge and *
 
 **Constraint:** Keep the fork as close to upstream as possible so SDR upgrades are a mechanical re-copy + re-apply of a tiny patch.
 
-Add [`lib/backend-data/src/main/java/com/skidata/rest/JsonJpaDomainObjectReader.java`](lib/backend-data/src/main/java/com/skidata/rest/JsonJpaDomainObjectReader.java) as a near-verbatim copy of SDR 5.1.2 `org.springframework.data.rest.webmvc.json.DomainObjectReader` (Jackson 3 / `tools.jackson`), renamed to `JsonJpaDomainObjectReader` in package `com.skidata.rest`.
+Add [`lib/backend-data/src/main/java/esy/rest/JsonJpaDomainObjectReader.java`](lib/backend-data/src/main/java/esy/rest/JsonJpaDomainObjectReader.java) as a near-verbatim copy of SDR 5.1.2 `org.springframework.data.rest.webmvc.json.DomainObjectReader` (Jackson 3 / `tools.jackson`), renamed to `JsonJpaDomainObjectReader` in package `esy.rest`.
 
-**Practical shape that works with SDR’s typed constructor:** let the class `extends DomainObjectReader`, call `super(entities, associationLinks)`, and keep a private `entities` / `associationLinks` field pair for the fork’s own methods (same as stock). Override / reimplement the merge entry points that contain the nested `isEntity()` sites so the patched condition is actually executed (stock package-private methods on `DomainObjectReader` are not overridable from `com.skidata.rest` in a useful way if left uncopied).
+**Practical shape that works with SDR’s typed constructor:** let the class `extends DomainObjectReader`, call `super(entities, associationLinks)`, and keep a private `entities` / `associationLinks` field pair for the fork’s own methods (same as stock). Override / reimplement the merge entry points that contain the nested `isEntity()` sites so the patched condition is actually executed (stock package-private methods on `DomainObjectReader` are not overridable from `esy.rest` in a useful way if left uncopied).
 
 **Allowed divergence from upstream (keep this list short):**
 
@@ -154,7 +154,7 @@ Unchanged: earlier in `doMerge`, `associationLinks.isLinkableAssociation(propert
 
 Do **not** copy `DomainObjectReaderUnitTests` and do **not** add `spring-data-keyvalue` (or `KeyValueMappingContext`) as a test dependency.
 
-Add [`lib/backend-data/src/test/java/com/skidata/rest/MergePatchTest.java`](lib/backend-data/src/test/java/com/skidata/rest/MergePatchTest.java):
+Add [`lib/backend-data/src/test/java/esy/rest/MergePatchTest.java`](lib/backend-data/src/test/java/esy/rest/MergePatchTest.java):
 
 - Do **not** use `@RepositoryTest` or `@RestApiTest` (that starts a database).
 - Build JPA `PersistentEntities` from Hibernate metadata for the domain entity types (no live database).
@@ -177,7 +177,7 @@ Stock SDR `DomainObjectReader` is not a standalone `@Bean`; `RepositoryRestMvcCo
 
 Do **not** declare a same-named `@Primary` `persistentEntityArgumentResolver` bean. Boot defaults to `spring.main.allow-bean-definition-overriding=false`, so a duplicate name fails context startup; enabling overriding would let SDR’s later definition win when user config registers first.
 
-In [`EndpointConfiguration`](lib/backend-data/src/main/java/com/skidata/EndpointConfiguration.java):
+In [`EndpointConfiguration`](lib/backend-data/src/main/java/esy/EndpointConfiguration.java):
 
 1. Declare a `@Bean` named `jsonJpaPersistentEntityArgumentResolver` of type `PersistentEntityResourceHandlerMethodArgumentResolver` that mirrors the stock factory method but constructs `new JsonJpaDomainObjectReader(entities, associationLinks)`.
 2. Declare a static `@Bean` `BeanDefinitionRegistryPostProcessor` that removes the stock bean definition `persistentEntityArgumentResolver` after all configuration classes have registered definitions. Type lookup then resolves only the JsonJpa bean for both merge-patch and json-patch.
