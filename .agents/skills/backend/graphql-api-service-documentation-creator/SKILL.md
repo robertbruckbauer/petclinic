@@ -68,6 +68,7 @@ Strictly follow the template's formatting rules and conventions.
 Maintain consistent style with existing documentation.
 Use all instructions from the template but do not include them in the documentation.
 Use the include directive to reference GraphQL schema definition files.
+Do not add an `xref` to any `*-restapi.adoc`.
 Document batch loading strategies where applicable.
 Document custom scalar types and their Java mappings.
 

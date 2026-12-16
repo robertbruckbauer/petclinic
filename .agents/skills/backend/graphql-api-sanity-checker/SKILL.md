@@ -32,6 +32,7 @@ Ensure all required sections are present and properly formatted.
 Fix any typos or grammatical errors.
 Verify AsciiDoc syntax correctness.
 Check for consistent formatting and style.
+Do not add an `xref` to any `*-restapi.adoc` file.
 
 ### Verify implementation files alignment
 
