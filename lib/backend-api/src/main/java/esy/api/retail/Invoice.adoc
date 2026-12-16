@@ -1,0 +1,4 @@
+An `Invoice` is an exclusive child of a `Sale`.
+The `title` attribute is required and not blank.
+The `sale` relation is a mandatory one-to-one relation to a `Sale`; it is the owning side of a bi-directional association with `Sale.invoice`, and each sale has at most one invoice.
+The `recipient` relation is a mandatory many-to-one relation to a `Contact`; the same contact may be the recipient of more than one invoice.

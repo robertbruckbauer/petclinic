@@ -1,34 +1,29 @@
 package esy.app.clinic;
 
-import esy.api.client.Owner;
-import esy.api.client.Pet;
 import esy.api.clinic.QVisit;
-import esy.api.clinic.Vet;
 import esy.api.clinic.Visit;
-import esy.app.client.OwnerRepository;
 import esy.app.client.PetRepository;
-import org.junit.jupiter.api.Tag;
+import esy.rest.JsonJpaBuilder;
+import esy.spring.RepositoryTest;
+import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.Rollback;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.test.context.jdbc.Sql;
 
-import java.util.ArrayList;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@Tag("slow")
-@SpringBootTest
-@Transactional
-@Rollback(true)
+@RepositoryTest
 public class VisitRepositoryTest {
 
-    @Autowired
-    private OwnerRepository ownerRepository;
+    static final UUID PET_ID = UUID.fromString("c1111111-1111-beef-dead-beefdeadbeef");
+    static final UUID VET_ID = UUID.fromString("d1111111-1111-beef-dead-beefdeadbeef");
 
     @Autowired
     private PetRepository petRepository;
@@ -39,152 +34,112 @@ public class VisitRepositoryTest {
     @Autowired
     private VisitRepository visitRepository;
 
-    Visit createWithText(final String text) {
-        return Visit.fromJson("""
-            {
-                "date":"2021-04-22",
-                "time":"13:27",
-                "text":"%s"
-            }
-            """.formatted(text));
-    }
-
-    Pet savePet(final String name) {
-        final var owner = Owner.fromJson("""
-                {
-                    "name":"Max Mustermann",
-                    "title":"Mr.",
-                    "address":"Bergweg 1, 5400 Hallein",
-                    "contact":"+43 660 5557683"
-                }
-                """);
-        final var pet = Pet.fromJson("""
-                {
-                    "name":"%s",
-                    "born":"2007-03-09",
-                    "species":"Cat",
-                    "sex":"M"
-                }
-                """.formatted(name));
-        return petRepository.save(pet.setOwner(ownerRepository.save(owner)));
-    }
-
-    Vet saveVet(final String name) {
-        final var vet = Vet.fromJson("""
-                {
-                    "name":"%s"
-                }
-                """.formatted(name));
-        return vetRepository.save(vet);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "Tschüss und schöne Grüße!"
-    })
-    void saveVisit(final String text) {
-        final var value0 = createWithText(text);
-        assertFalse(value0.isPersisted());
-        assertEquals(0L, value0.getVersion());
-        assertNotNull(value0.getId());
-        assertEquals(text, value0.getText());
-        assertNotNull(value0.getDate());
-        assertNotNull(value0.getTime());
-        assertFalse(value0.isBillable());
-        assertNotNull(value0.getDuration());
-        assertNull(value0.getPet());
-        assertNull(value0.getVet());
-
-        final var pet = savePet("Tom");
-        final var vet = saveVet("Dr. Doolittle");
-        final var value1 = visitRepository.save(value0.setPet(pet).setVet(vet));
-        assertNotNull(value1);
-        assertNotSame(value0, value1);
-        assertTrue(value1.isPersisted());
-        assertEquals(0L, value1.getVersion());
-        assertTrue(value1.isEqual(value0));
-        assertNotNull(value1.getPet());
-        assertNotNull(value1.getVet());
-    }
-
-    @Test
-    void saveVisitWithPetOnly() {
-        final var value0 = createWithText("Pet only");
-        final var value1 = visitRepository.save(value0
-                .setPet(savePet("Tom")));
-        assertNotNull(value1);
-        assertNotNull(value1.getPet());
-        assertNull(value1.getVet());
-        assertTrue(value1.isPersisted());
-        assertEquals(0L, value1.getVersion());
-        assertTrue(value1.isEqual(value0));
-    }
-
-    @Test
-    void saveVisitWithVetOnly() {
-        final var value0 = createWithText("Vet only");
-        final var value1 = visitRepository.save(value0
-                .setVet(saveVet("Dr. House")));
-        assertNotNull(value1);
-        assertNull(value1.getPet());
-        assertNotNull(value1.getVet());
-        assertTrue(value1.isPersisted());
-        assertEquals(0L, value1.getVersion());
-        assertTrue(value1.isEqual(value0));
-    }
-
-    @Test
-    void saveVisitOnly() {
-        final var value0 = createWithText("Visit only");
-        final var value1 = visitRepository.save(value0);
-        assertNotNull(value1);
-        assertNull(value1.getPet());
-        assertNull(value1.getVet());
-        assertTrue(value1.isPersisted());
-        assertEquals(0L, value1.getVersion());
-        assertTrue(value1.isEqual(value0));
-    }
-
-    @Test
-    void findVisit() {
-        final var text = "Lorem ipsum";
-        final var value = visitRepository.save(createWithText(text));
-        assertTrue(visitRepository.existsById(value.getId()));
-        assertTrue(visitRepository.findById(value.getId()).orElseThrow().isEqual(value));
+    static Visit createWithDate(final String date) {
+        return JsonJpaBuilder.of(Visit.class)
+                .setValue(QVisit.visit.date, date)
+                .setValue(QVisit.visit.time, "13:27")
+                .setValue(QVisit.visit.text, "Lorem ipsum")
+                .build();
     }
 
     @Test
     void findVisitNoElement() {
-        final var uuid = UUID.randomUUID();
-        assertFalse(visitRepository.existsById(uuid));
-        assertFalse(visitRepository.findById(uuid).isPresent());
+        assertEquals(0, visitRepository.count());
+        assertTrue(visitRepository.findAll().isEmpty());
+        final var entityId = UUID.randomUUID();
+        assertFalse(visitRepository.existsById(entityId));
+        assertFalse(visitRepository.findById(entityId).isPresent());
     }
 
     @Test
-    void findAll() {
-        final var value1 = visitRepository.save(createWithText("Lorem ipsue")
-                .setPet(savePet("Odi")));
-        final var value2 = visitRepository.save(createWithText("Dolor sit amet")
-                .setVet(saveVet("Dr.")));
-        final var value3 = visitRepository.save(createWithText("Dolore magna aliqua"));
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void findVisit() {
         assertEquals(3, visitRepository.count());
-        final var allValue = visitRepository.findAll();
-        assertEquals(3, allValue.size());
-        assertTrue(allValue.remove(value1));
-        assertTrue(allValue.remove(value2));
-        assertTrue(allValue.remove(value3));
-        assertTrue(allValue.isEmpty());
-        
-        final var allValueWithPet = new ArrayList<Visit>();
-        visitRepository.findAll(QVisit.visit.pet.name.eq("Odi")).forEach(allValueWithPet::add);
-        assertEquals(1, allValueWithPet.size());
-        assertTrue(allValueWithPet.remove(value1));
-        assertTrue(allValueWithPet.isEmpty());
+        final var allEntity = visitRepository.findAll();
+        final var entityId = allEntity.getFirst().getId();
+        assertTrue(visitRepository.existsById(entityId));
+        assertTrue(visitRepository.findById(entityId).isPresent());
+        assertTrue(visitRepository.findOne(QVisit.visit.text.eq("Vaccination")).isPresent());
+        assertTrue(visitRepository.findOne(QVisit.visit.text.eq("Check-up")).isPresent());
+        assertTrue(visitRepository.findOne(QVisit.visit.text.eq("Walk-in")).isPresent());
+        assertEquals(1, visitRepository.count(QVisit.visit.pet.name.eq("Odi")));
+        assertEquals(1, visitRepository.count(QVisit.visit.vet.name.eq("Phillip Dick")));
+        assertEquals(0, visitRepository.count(QVisit.visit.vet.name.eq("Mark Allen")));
+    }
 
-        final var allValueWithVet = new ArrayList<Visit>();
-        visitRepository.findAll(QVisit.visit.vet.name.eq("Dr.")).forEach(allValueWithVet::add);
-        assertEquals(1, allValueWithVet.size());
-        assertTrue(allValueWithVet.remove(value2));
-        assertTrue(allValueWithVet.isEmpty());
+    static Stream<Visit> saveVisit() {
+        return Stream.of(
+                createWithDate("2021-04-23"),
+                JsonJpaBuilder.of(Visit.class)
+                        .setValue(QVisit.visit.date, "2021-04-24")
+                        .setValue(QVisit.visit.text, "Tschüss und schöne Grüße!")
+                        .setValue(QVisit.visit.billable, true)
+                        .setValue(QVisit.visit.duration, "PT45M")
+                        .build());
+    }
+
+    @ParameterizedTest
+    @MethodSource
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void saveVisit(final Visit entity0) {
+        assertFalse(entity0.isPersisted());
+        assertEquals(0L, entity0.getVersion());
+        assertNotNull(entity0.getId());
+        assertNull(entity0.getPet());
+        assertNull(entity0.getVet());
+
+        final var pet = petRepository.findById(PET_ID).orElseThrow();
+        final var vet = vetRepository.findById(VET_ID).orElseThrow();
+        final var entity1 = visitRepository.saveAndFlush(entity0.setPet(pet).setVet(vet));
+        assertNotNull(entity1);
+        assertNotSame(entity0, entity1);
+        assertTrue(entity1.isPersisted());
+        assertEquals(0L, entity1.getVersion());
+        assertTrue(entity1.isEqual(entity0));
+        assertNotNull(entity1.getPet());
+        assertNotNull(entity1.getVet());
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql"})
+    void saveVisitWithPetOnly() {
+        final var pet = petRepository.findById(PET_ID).orElseThrow();
+        final var entity = visitRepository.saveAndFlush(createWithDate("2021-04-23").setPet(pet));
+        assertTrue(entity.isPersisted());
+        assertNotNull(entity.getPet());
+        assertNull(entity.getVet());
+    }
+
+    @Test
+    @Sql("/sql/vet.sql")
+    void saveVisitWithVetOnly() {
+        final var vet = vetRepository.findById(VET_ID).orElseThrow();
+        final var entity = visitRepository.saveAndFlush(createWithDate("2021-04-23").setVet(vet));
+        assertTrue(entity.isPersisted());
+        assertNull(entity.getPet());
+        assertNotNull(entity.getVet());
+    }
+
+    @Test
+    void saveVisitOnly() {
+        final var entity = visitRepository.saveAndFlush(createWithDate("2021-04-23"));
+        assertTrue(entity.isPersisted());
+        assertNull(entity.getPet());
+        assertNull(entity.getVet());
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void saveVisitUniqueConstraint() {
+        final var pet = petRepository.findById(PET_ID).orElseThrow();
+        final var entity = createWithDate("2021-04-20").setPet(pet);
+        assertThrows(DataIntegrityViolationException.class, () -> visitRepository.saveAndFlush(entity));
+    }
+
+    @ParameterizedTest
+    @NullSource
+    void saveVisitNotNullConstraint(final String date) {
+        final var entity = createWithDate(date);
+        assertThrows(ConstraintViolationException.class, () -> visitRepository.saveAndFlush(entity));
     }
 }

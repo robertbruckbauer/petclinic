@@ -11,7 +11,7 @@ HyperSQL (in-memory) and PostgreSQL are the supported database backends.
 HyperSQL is used for local development and as the default database for component integration tests (`@SpringBootTest`).
 The same component integration tests may optionally run against PostgreSQL with Testcontainers support.
 PostgreSQL is the target database for acceptance test, system test, load test, and production stages.
-Both backends run the same Liquibase changelog (`backend-data`'s `liquibase/changelog.xml` and its included `v1/*.xml` files) — there is no per-database changelog branch.
+Both backends run the same Liquibase changelog (`backend-data`'s `liquibase/changelog.xml` and its included `v2/*.xml` files) — there is no per-database changelog branch.
 
 #### Scenario: The same changelog targets either database
 - **GIVEN** the packaged Liquibase changelog in `backend-data`

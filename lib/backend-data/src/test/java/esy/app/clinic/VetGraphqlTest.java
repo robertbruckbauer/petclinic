@@ -1,68 +1,92 @@
 package esy.app.clinic;
 
-import esy.api.clinic.Vet;
-import esy.GraphqlConfiguration;
-import org.junit.jupiter.api.Tag;
+import esy.api.clinic.QVet;
+import esy.graphql.GraphqlBuilder;
+import esy.spring.GraphqlTest;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.graphql.test.tester.GraphQlTester;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.jdbc.Sql;
 
-import java.util.List;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.*;
 
-@Tag("fast")
-@GraphQlTest(VetGraphqlController.class)
-@Import(GraphqlConfiguration.class)
-@ExtendWith({MockitoExtension.class})
+@GraphqlTest
 class VetGraphqlTest {
 
     @Autowired
     private GraphQlTester graphQlTester;
 
-    @MockitoBean
+    @Autowired
     private VetRepository vetRepository;
 
-    static Vet createWithName(final String name) {
-        return Vet.fromJson("""
-                {
-                    "name":"%s",
-                    "allSkill":["Z","A"],
-                    "allSpecies":["Dog","Cat"]
-                }
-                """.formatted(name));
-    }
-
     @Test
+    @Sql("/sql/vet.sql")
     void queryAllVet() {
-        final var value = createWithName("Tom");
-        when(vetRepository.findAll())
-                .thenReturn(List.of(value));
-        final var data = graphQlTester
-                .document("""
-                        {allVet{name allSkill allSpecies}}
-                        """)
+        assertEquals(3, vetRepository.count());
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("allVet")
+                        .addField(QVet.vet.name)
+                        .addField(QVet.vet.allSkill)
+                        .addField(QVet.vet.allSpecies)
+                        .writeJson())
                 .execute();
         assertNotNull(data);
-        data.path("allVet[0].name")
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo(value.getName());
-        data.path("allVet[0].allSkill")
+        data.path("allVet")
+                .entityList(Object.class)
+                .hasSize(3);
+        data.path("allVet[?(@.name == 'Alex Fleming')].allSkill[*]")
                 .hasValue()
                 .entityList(String.class)
-                .containsExactly("A", "Z");
-        data.path("allVet[0].allSpecies")
+                .containsExactly("Dentistry", "Surgery");
+        data.path("allVet[?(@.name == 'Alex Fleming')].allSpecies[*]")
                 .hasValue()
                 .entityList(String.class)
                 .containsExactly("Cat", "Dog");
-        verify(vetRepository).findAll();
-        verifyNoMoreInteractions(vetRepository);
+    }
+
+    @Test
+    @Sql("/sql/vet.sql")
+    void queryVetById() {
+        final var entity = vetRepository
+                .findOne(QVet.vet.name.eq("Alex Fleming"))
+                .orElseThrow();
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("vetById")
+                        .setArgument("id", entity.getId())
+                        .addField(QVet.vet.id)
+                        .addField(QVet.vet.name)
+                        .writeJson())
+                .execute();
+        assertNotNull(data);
+        data.path("vetById.id")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo(entity.getId().toString());
+        data.path("vetById.name")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo("Alex Fleming");
+    }
+
+    @Test
+    @Sql("/sql/vet.sql")
+    void queryVetByName() {
+        final var name = "Phillip Dick";
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("vetByName")
+                        .setArgument("name", name)
+                        .addField(QVet.vet.name)
+                        .addField(QVet.vet.allSkill)
+                        .writeJson())
+                .execute();
+        assertNotNull(data);
+        data.path("vetByName.name")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo(name);
+        data.path("vetByName.allSkill")
+                .entityList(String.class)
+                .hasSize(0);
     }
 }

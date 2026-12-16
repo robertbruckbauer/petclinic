@@ -4,19 +4,17 @@ type: moc
 related:
   - ../index.md
 status: current
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Backend — map of contents
 
-Patterns and conventions behind the Spring-based REST/GraphQL backend (`lib/backend-data`, `app/backend`).
-
-- [spring-data-rest-conventions.md](spring-data-rest-conventions.md) — how Owner/Pet/Vet/Visit's REST CRUD is auto-exposed by Spring Data REST, and how Enum/Ping are the hand-written exception.
-- [querydsl-repository-pattern.md](querydsl-repository-pattern.md) — the shared repository base interfaces behind type-safe QueryDSL filtering.
-- [entity-item-projection-pattern.md](entity-item-projection-pattern.md) — the `{Entity}Item` projection used for item pickers and embedded relations.
-- [controller-advice-error-mapping.md](controller-advice-error-mapping.md) — shared `EndpointExceptionResolver` behind REST `@RestControllerAdvice` and GraphQL `DataFetcherExceptionResolverAdapter`.
-- [entity-lifecycle-logging.md](entity-lifecycle-logging.md) — which entity handlers use shared repository lifecycle logging, and which do not.
-- [log-level-configuration.md](log-level-configuration.md) — log verbosity is fixed via `application.properties`, with no config file and no runtime Actuator toggle — changing it means editing and restarting.
-- [graphql-batch-loading.md](graphql-batch-loading.md) — why relation fields resolve via `@BatchMapping` instead of one-by-one, avoiding N+1 queries.
-
-↑ [Vault index](../index.md)
+- [log-level-configuration.md](log-level-configuration.md) — log levels are static; Actuator `/loggers` is not exposed.
+- [rest-merge-patch-skips-embeddable-setters.md](rest-merge-patch-skips-embeddable-setters.md) — stock SDR deep-merges embeddables; `JsonJpaDomainObjectReader` workaround.
+- [json-patch-element-collections-need-list.md](json-patch-element-collections-need-list.md) — JSON Patch index ops need `List`; Set/SortedSet and OIV=false pitfalls.
+- [querydsl-rest-nested-filter-params.md](querydsl-rest-nested-filter-params.md) — nested `address.*` Contact filters work here; pinned by `FilteringRestApiTest`.
+- [querydsl-rest-empty-filter-params.md](querydsl-rest-empty-filter-params.md) — empty filter params are skipped, not IS NULL.
+- [rest-put-skips-linked-associations.md](rest-put-skips-linked-associations.md) — PUT on an existing entity leaves linked associations (Sale.allProduct) and setter-registered events untouched.
+- [path-variable-needs-name.md](path-variable-needs-name.md) — explicit `@PathVariable` / `@Argument` names required without `-parameters`.
+- [one-to-one-inverse-needs-cascade.md](one-to-one-inverse-needs-cascade.md) — `Sale.invoice` inverse needs cascade/orphanRemoval for sale delete; PUT/PATCH keep the invoice.
+- [querydsl-exclude-inverse-one-to-one.md](querydsl-exclude-inverse-one-to-one.md) — `@QueryType(NONE)` on `Sale.invoice` avoids circular Q-class references.

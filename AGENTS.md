@@ -171,7 +171,7 @@ For Liquibase script files (*.xml):
 
 | Artifact | Pattern | Location |
 |---|---|---|
-| Liquibase changeset | `{table}.xml` | `src/main/resources/liquibase/v1/` |
+| Liquibase changeset | `{table}.xml` | `src/main/resources/liquibase/v2/` |
 | Repository interface | `{Entity}Repository.java` | `src/main/java/esy/app/{package}/` |
 | Repository test | `{Entity}RepositoryTest.java` | `src/test/java/esy/app/{package}/` |
 | REST API controller class | `{Entity}RestController.java` | `src/main/java/esy/app/{package}/` |

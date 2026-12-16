@@ -1,0 +1,192 @@
+= Location REST API
+
+REST-API for managing locations in the retail application.
+A location is the place where a sale took place and is referenced as the point of sale of a sale.
+It provides standard CRUD operations, partial updates via PATCH, and query capabilities for filtering locations by external identifier.
+
+== Model
+
+=== Location
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Location.adoc[]
+
+The liquibase script defines the database table.
+
+.Liquibase
+[source,xml,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v2/location.xml[]
+----
+
+The entity class `Location` is the aggregate root.
+
+.Entity
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Location.java[indent=0,tags=properties]
+----
+
+== Operations
+
+=== `POST /api/location`
+
+This operation creates a new entity.
+Response is of type `Location`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-location/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-location/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-location/response-body.adoc[]
+
+****
+
+This operation reports `Created` or code 201 if the entity was successfully created.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+=== `PUT /api/location/{id}`
+
+This operation updates an existing entity or creates a new one.
+Response is of type `Location`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-location/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-location/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-location/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Created` or code 201 if the entity was successfully created.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+=== `PATCH /api/location/{id}`
+
+This operation partially updates an existing entity without affecting other properties.
+Response is of type `Location`.
+
+==== `externalId` attribute
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-location-external-id/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-location-external-id/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-location-external-id/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+=== `GET /api/location`
+
+This operation returns persisted entities.
+The response is a collection of type `Location`.
+
+This operation supports advanced query parameters for filtering, e.g.
+
+`?externalId=POS-A`::
+Find locations with the exact external identifier (case-insensitive)
+`?externalId=POS%`::
+Find locations with an external identifier starting with "POS" (case-insensitive)
+
+This operation supports sorting, e.g.
+
+`?sort=externalId,asc`::
+Sort locations by external identifier in ascending order
+
+This operation supports pagination, e.g.
+
+`?size=10&page=1`::
+Find 10 locations on page 1
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-location/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-location/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-location/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+=== `GET /api/location/{id}`
+
+This operation returns a single persisted entity.
+The response is of type `Location`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-location-by-id/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-location-by-id/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-location-by-id/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+=== `DELETE /api/location/{id}`
+
+This operation deletes a single persisted entity.
+The response is of type `Location`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-location/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-location/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-location/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully deleted.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.

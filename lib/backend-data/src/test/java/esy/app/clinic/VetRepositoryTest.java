@@ -1,90 +1,100 @@
 package esy.app.clinic;
 
+import esy.api.clinic.QVet;
 import esy.api.clinic.Vet;
-import org.junit.jupiter.api.Tag;
+import esy.rest.JsonJpaBuilder;
+import esy.spring.RepositoryTest;
+import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.Rollback;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.test.context.jdbc.Sql;
 
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@Tag("slow")
-@SpringBootTest
-@Transactional
-@Rollback(true)
+@RepositoryTest
 public class VetRepositoryTest {
 
     @Autowired
     private VetRepository vetRepository;
 
-    Vet createWithName(final String name) {
-        return Vet.fromJson("""
-                {
-                    "name":"%s",
-                    "allSkill":["Z","A"],
-                    "allSpecies":["Dog","Cat"]
-                }
-                """.formatted(name));
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "Jörg Weiß",
-            "Bärbel Krüger"
-    })
-    void saveVet(final String name) {
-        final var value0 = createWithName(name);
-        assertFalse(value0.isPersisted());
-        assertEquals(0L, value0.getVersion());
-        assertNotNull(value0.getId());
-        assertEquals(name, value0.getName());
-        assertEquals(2, value0.getAllSkill().size());
-        assertEquals("A", value0.getAllSkill().first());
-        assertEquals("Z", value0.getAllSkill().last());
-        assertEquals(2, value0.getAllSpecies().size());
-        assertEquals("Cat", value0.getAllSpecies().first());
-        assertEquals("Dog", value0.getAllSpecies().last());
-
-        final var value1 = vetRepository.save(value0);
-        assertNotNull(value1);
-        assertNotSame(value0, value1);
-        assertTrue(value1.isPersisted());
-        assertEquals(0L, value1.getVersion());
-        assertTrue(value1.isEqual(value0));
-    }
-
-    @Test
-    void findVet() {
-        final var name = "Max Mustermann";
-        final var value = vetRepository.save(createWithName(name));
-        assertTrue(vetRepository.existsById(value.getId()));
-        assertTrue(vetRepository.findById(value.getId()).orElseThrow().isEqual(value));
+    static Vet createWithName(final String name) {
+        return JsonJpaBuilder.of(Vet.class)
+                .setValue(QVet.vet.name, name)
+                .build();
     }
 
     @Test
     void findVetNoElement() {
-        final var uuid = UUID.randomUUID();
-        assertFalse(vetRepository.existsById(uuid));
-        assertFalse(vetRepository.findById(uuid).isPresent());
+        assertEquals(0, vetRepository.count());
+        assertTrue(vetRepository.findAll().isEmpty());
+        final var entityId = UUID.randomUUID();
+        assertFalse(vetRepository.existsById(entityId));
+        assertFalse(vetRepository.findById(entityId).isPresent());
     }
 
     @Test
-    void findAll() {
-        final var value1 = vetRepository.save(createWithName("Max Mustermann"));
-        final var value2 = vetRepository.save(createWithName("Mia Musterfrau"));
-        final var value3 = vetRepository.save(createWithName("Jet Li"));
+    @Sql("/sql/vet.sql")
+    void findVet() {
         assertEquals(3, vetRepository.count());
-        final var allValue = vetRepository.findAll();
-        assertEquals(3, allValue.size());
-        assertTrue(allValue.remove(value1));
-        assertTrue(allValue.remove(value2));
-        assertTrue(allValue.remove(value3));
-        assertTrue(allValue.isEmpty());
+        final var allEntity = vetRepository.findAll();
+        final var entityId = allEntity.getFirst().getId();
+        assertTrue(vetRepository.existsById(entityId));
+        assertTrue(vetRepository.findById(entityId).isPresent());
+        assertTrue(vetRepository.findOne(QVet.vet.name.eq("Alex Fleming")).isPresent());
+        assertTrue(vetRepository.findOne(QVet.vet.name.eq("Phillip Dick")).isPresent());
+        assertTrue(vetRepository.findOne(QVet.vet.name.eq("Mark Allen")).isPresent());
+    }
+
+    static Stream<Vet> saveVet() {
+        return Stream.of(
+                JsonJpaBuilder.of(Vet.class)
+                        .setValue(QVet.vet.name, "Jörg Weiß")
+                        .setArray(QVet.vet.allSkill, "Surgery")
+                        .setArray(QVet.vet.allSpecies, "Rat")
+                        .build(),
+                JsonJpaBuilder.of(Vet.class)
+                        .setValue(QVet.vet.name, "Bärbel Krüger")
+                        .setArray(QVet.vet.allSkill, "Z", "A")
+                        .setArray(QVet.vet.allSpecies, "Dog", "Cat")
+                        .build());
+    }
+
+    @ParameterizedTest
+    @MethodSource
+    @Sql("/sql/vet.sql")
+    void saveVet(final Vet entity0) {
+        assertFalse(entity0.isPersisted());
+        assertEquals(0L, entity0.getVersion());
+        assertNotNull(entity0.getId());
+
+        final var entity1 = vetRepository.saveAndFlush(entity0);
+        assertNotNull(entity1);
+        assertNotSame(entity0, entity1);
+        assertTrue(entity1.isPersisted());
+        assertEquals(1L, entity1.getVersion());
+        assertTrue(entity1.isEqual(entity0));
+        assertEquals(entity0.getAllSkill(), entity1.getAllSkill());
+        assertEquals(entity0.getAllSpecies(), entity1.getAllSpecies());
+    }
+
+    @Test
+    @Sql("/sql/vet.sql")
+    void saveVetUniqueConstraint() {
+        final var entity = createWithName("Alex Fleming");
+        assertThrows(DataIntegrityViolationException.class, () -> vetRepository.saveAndFlush(entity));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    void saveVetNotNullConstraint(final String name) {
+        final var entity = createWithName(name);
+        assertThrows(ConstraintViolationException.class, () -> vetRepository.saveAndFlush(entity));
     }
 }

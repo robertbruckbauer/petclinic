@@ -1,83 +1,124 @@
 package esy.app.client;
 
-import esy.api.client.Owner;
-import esy.api.client.Pet;
-import esy.GraphqlConfiguration;
-import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
+import esy.api.client.QOwner;
+import esy.api.client.QPet;
+import esy.graphql.GraphqlBuilder;
+import esy.spring.GraphqlTest;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.graphql.test.tester.GraphQlTester;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.jdbc.Sql;
 
-import java.util.List;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.anySet;
-import static org.mockito.Mockito.*;
 
-@Tag("fast")
-@GraphQlTest(OwnerGraphqlController.class)
-@Import(GraphqlConfiguration.class)
-@ExtendWith({MockitoExtension.class})
+@GraphqlTest
 class OwnerGraphqlTest {
 
     @Autowired
     private GraphQlTester graphQlTester;
 
-    @MockitoBean
+    @Autowired
     private OwnerRepository ownerRepository;
 
-    @MockitoBean
-    private PetRepository petRepository;
-
-    static Owner createWithName(final String name) {
-        return Owner.fromJson("""
-            {
-                "name":"%s",
-                "title":"Mr.",
-                "address":"Bergweg 1, 5400 Hallein",
-                "contact":"+43 660 5557683"
-            }
-            """.formatted(name));
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql"})
+    void queryAllOwner() {
+        assertEquals(3, ownerRepository.count());
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("allOwner")
+                        .addField(QOwner.owner.name)
+                        .addField(QOwner.owner.title)
+                        .addField(QOwner.owner.allPet, s -> s
+                                .addField(QPet.pet.name))
+                        .writeJson())
+                .execute();
+        assertNotNull(data);
+        data.path("allOwner")
+                .entityList(Object.class)
+                .hasSize(3);
+        data.path("allOwner[?(@.name == 'Emma Milner')].title")
+                .hasValue()
+                .entityList(String.class)
+                .containsExactly("Ms.");
+        data.path("allOwner[?(@.name == 'Emma Milner')].allPet[*].name")
+                .hasValue()
+                .entityList(String.class)
+                .hasSize(3);
     }
 
     @Test
-    void queryAllOwner() {
-        final var value = createWithName("Jet Li");
-        final var pet = Pet.fromJson("""
-                {
-                    "name":"Tom"
-                }
-                """)
-                .setOwner(value);
-        when(ownerRepository.findAll())
-                .thenReturn(List.of(value));
-        when(petRepository.findAllByOwnerIdIn(anySet()))
-                .thenReturn(List.of(pet));
-        final var data = graphQlTester
-                .document("""
-                        {allOwner{name title allPet{name}}}
-                        """)
+    @Sql("/sql/owner.sql")
+    void queryOwnerById() {
+        final var entity = ownerRepository
+                .findOne(QOwner.owner.name.eq("Emma Milner"))
+                .orElseThrow();
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("ownerById")
+                        .setArgument("id", entity.getId())
+                        .addField(QOwner.owner.id)
+                        .addField(QOwner.owner.name)
+                        .addField(QOwner.owner.title)
+                        .addField(QOwner.owner.address)
+                        .addField(QOwner.owner.contact)
+                        .writeJson())
                 .execute();
         assertNotNull(data);
-        data.path("allOwner[0].name")
+        data.path("ownerById.id")
                 .hasValue()
                 .entity(String.class)
-                .isEqualTo(value.getName());
-        data.path("allOwner[0].title")
+                .isEqualTo(entity.getId().toString());
+        data.path("ownerById.name")
                 .hasValue()
                 .entity(String.class)
-                .isEqualTo(value.getTitle());
-        data.path("allOwner[0].allPet[0].name")
+                .isEqualTo(entity.getName());
+        data.path("ownerById.title")
                 .hasValue()
                 .entity(String.class)
-                .isEqualTo(pet.getName());
-        verify(ownerRepository).findAll();
-        verifyNoMoreInteractions(ownerRepository);
-        verify(petRepository).findAllByOwnerIdIn(anySet());
-        verifyNoMoreInteractions(petRepository);
+                .isEqualTo(entity.getTitle());
+        data.path("ownerById.address")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo(entity.getAddress());
+        data.path("ownerById.contact")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo(entity.getContact());
+    }
+
+    @Test
+    @Sql("/sql/owner.sql")
+    void queryOwnerByName() {
+        final var name = "Toby Elsden";
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("ownerByName")
+                        .setArgument("name", name)
+                        .addField(QOwner.owner.name)
+                        .addField(QOwner.owner.title)
+                        .writeJson())
+                .execute();
+        assertNotNull(data);
+        data.path("ownerByName.name")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo(name);
+        data.path("ownerByName.title")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo("Mr.");
+    }
+
+    @Test
+    void queryOwnerByNameNotFound() {
+        assertEquals(0, ownerRepository.count());
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("ownerByName")
+                        .setArgument("name", "Nobody")
+                        .addField(QOwner.owner.name)
+                        .writeJson())
+                .execute();
+        assertNotNull(data);
+        data.path("ownerByName")
+                .valueIsNull();
     }
 }

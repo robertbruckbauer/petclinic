@@ -19,19 +19,19 @@ public class VetGraphqlController {
     private final VetRepository vetRepository;
 
     @QueryMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Vet> allVet() {
         return vetRepository.findAll();
     }
 
     @QueryMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public Optional<Vet> vetById(@Argument final UUID id) {
         return vetRepository.findById(id);
     }
 
     @QueryMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public Optional<Vet> vetByName(@Argument final String name) {
         final var query = QVet.vet.name.eq(name);
         return vetRepository.findOne(query);

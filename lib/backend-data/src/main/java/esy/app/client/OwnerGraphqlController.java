@@ -23,26 +23,26 @@ public class OwnerGraphqlController {
     private final PetRepository petRepository;
 
     @QueryMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Owner> allOwner() {
         return ownerRepository.findAll();
     }
 
     @QueryMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public Optional<Owner> ownerById(@Argument final UUID id) {
         return ownerRepository.findById(id);
     }
 
     @QueryMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public Optional<Owner> ownerByName(@Argument final String name) {
         final var query = QOwner.owner.name.eq(name);
         return ownerRepository.findOne(query);
     }
 
     @BatchMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public Mono<Map<Owner, Set<Pet>>> allPet(final List<Owner> allOwner) {
         final var allOwnerId = allOwner
                 .stream()

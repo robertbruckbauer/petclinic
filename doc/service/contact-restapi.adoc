@@ -1,0 +1,205 @@
+= Contact REST API
+
+REST-API for managing contacts in the retail application.
+A contact is a person or organization that is referenced as the customer of a sale or as the recipient of an invoice.
+It provides standard CRUD operations, partial updates via PATCH, and query capabilities for filtering contacts by name, title, and address.
+
+== Model
+
+=== Contact
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Contact.adoc[]
+
+The liquibase script defines the database table.
+
+.Liquibase
+[source,xml,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v2/contact.xml[]
+----
+
+The entity class `Contact` is the aggregate root.
+
+.Entity
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Contact.java[indent=0,tags=properties]
+----
+
+=== Address
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/shared/Address.adoc[]
+
+The embeddable class `Address` is part of the aggregate root.
+It is stored in the columns of the table `contact` with the prefix `address_`.
+
+== Operations
+
+=== `POST /api/contact`
+
+This operation creates a new entity.
+Response is of type `Contact`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-contact/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-contact/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-contact/response-body.adoc[]
+
+****
+
+This operation reports `Created` or code 201 if the entity was successfully created.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+=== `PUT /api/contact/{id}`
+
+This operation updates an existing entity or creates a new one.
+Response is of type `Contact`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-contact/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-contact/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-contact/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Created` or code 201 if the entity was successfully created.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+=== `PATCH /api/contact/{id}`
+
+This operation partially updates an existing entity without affecting other properties.
+Response is of type `Contact`.
+
+==== `name` attribute
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-contact-name/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-contact-name/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-contact-name/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+TIP: The descriptions of attributes other than `name` are omitted for simplicity because they are following the same pattern (e.g. `title`, `address`).
+
+=== `GET /api/contact`
+
+This operation returns persisted entities.
+The response is a collection of type `Contact`.
+
+This operation supports advanced query parameters for filtering, e.g.
+
+`?name=Max Mustermann`::
+Find contacts with the exact name (case-insensitive)
+`?name=Max%`::
+Find contacts with a name starting with "Max" (case-insensitive)
+`?title=Dr.`::
+Find contacts with the title "Dr."
+`?address.city=Salzburg`::
+Find contacts with an address in the city "Salzburg"
+
+This operation supports sorting, e.g.
+
+`?sort=name,asc`::
+Sort contacts by name in ascending order
+
+This operation supports pagination, e.g.
+
+`?size=10&page=1`::
+Find 10 contacts on page 1
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-contact/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-contact/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-contact/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+=== `GET /api/contact/{id}`
+
+This operation returns a single persisted entity.
+The response is of type `Contact`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-contact-by-id/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-contact-by-id/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-contact-by-id/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+=== `DELETE /api/contact/{id}`
+
+This operation deletes a single persisted entity.
+The response is of type `Contact`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-contact/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-contact/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-contact/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully deleted.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.

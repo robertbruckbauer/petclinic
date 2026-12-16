@@ -1,36 +1,34 @@
 package esy.app.basis;
 
+import esy.spring.RestApiTest;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.restdocs.RestDocumentationExtension;
+import org.springframework.restdocs.RestDocumentationContextProvider;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.restdocs.RestDocumentationContextProvider;
-import org.springframework.restdocs.RestDocumentationExtension;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
 
+import static esy.EndpointAware.*;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
-import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.documentationConfiguration;
-import static org.springframework.restdocs.operation.preprocess.Preprocessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.restdocs.operation.preprocess.Preprocessors.prettyPrint;
+import static org.springframework.restdocs.operation.preprocess.Preprocessors.preprocessResponse;
+import static org.springframework.restdocs.operation.preprocess.Preprocessors.preprocessRequest;
+import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.documentationConfiguration;
+import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
 
-@Tag("slow")
-@SpringBootTest
-@AutoConfigureMockMvc(addFilters = false)
-@ExtendWith({MockitoExtension.class, RestDocumentationExtension.class})
+@RestApiTest
+@ExtendWith(RestDocumentationExtension.class)
 class BaseRestApiTest {
 
     @Autowired
@@ -49,7 +47,7 @@ class BaseRestApiTest {
 
     @Test
     void getBaseNotFound() throws Exception {
-        mockMvc.perform(get("/"))
+        mockMvc.perform(get(ROOT_PATH))
                 .andDo(print())
                 .andExpect(status()
                         .isNotFound());
@@ -72,7 +70,7 @@ class BaseRestApiTest {
 
     @Test
     void getHealthz() throws Exception {
-        mockMvc.perform(get("/healthz"))
+        mockMvc.perform(get(HEALTHZ_PATH))
                 .andDo(print())
                 .andExpect(status()
                         .isOk());
@@ -122,7 +120,7 @@ class BaseRestApiTest {
 
     @Test
     void home() throws Exception {
-        mockMvc.perform(get("/home"))
+        mockMvc.perform(get(HOME_PATH))
                 .andDo(print())
                 .andExpect(status()
                         .isOk())
@@ -132,7 +130,7 @@ class BaseRestApiTest {
 
     @Test
     void getVersionJson() throws Exception {
-        mockMvc.perform(get("/version")
+        mockMvc.perform(get(VERSION_PATH)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
@@ -151,8 +149,8 @@ class BaseRestApiTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "/version",
-            "/version.adoc"
+            VERSION_PATH,
+            VERSION_PATH + ".adoc"
     })
     void getVersionAdoc(final String uri) throws Exception {
         final var adoc = mockMvc.perform(get(uri)
@@ -172,8 +170,8 @@ class BaseRestApiTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "/version",
-            "/version.html"
+            VERSION_PATH,
+            VERSION_PATH + ".html"
     })
     void getVersionHtml(final String uri) throws Exception {
         final var html = mockMvc.perform(get(uri)

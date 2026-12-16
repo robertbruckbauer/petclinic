@@ -1,14 +1,14 @@
 package esy.app.basis;
 
 import esy.api.basis.Ping;
-import org.junit.jupiter.api.Tag;
+import esy.api.basis.QPing;
+import esy.rest.JsonJpaBuilder;
+import esy.spring.RepositoryTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.Rollback;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.context.jdbc.Sql;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -18,24 +18,19 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@Tag("slow")
-@SpringBootTest
-@Transactional
-@Rollback(true)
+@RepositoryTest
 public class PingRepositoryTest {
 
     @Autowired
     private PingRepository pingRepository;
 
-    Ping createWithTime(final LocalDateTime time) {
-        return Ping.fromJson("""
-                {
-                    "at":"%s"
-                }
-                """.formatted(Ping.TIME_FORMATTER.format(time)));
+    static Ping createWithTime(final LocalDateTime time) {
+        return JsonJpaBuilder.of(Ping.class)
+                .setValue(QPing.ping.at, Ping.TIME_FORMATTER.format(time))
+                .build();
     }
 
-    static Stream<LocalDateTime> atSource() {
+    static Stream<LocalDateTime> savePing() {
         return Stream.of(
                 LocalDateTime.now(),
                 LocalDateTime.of(LocalDate.now(), LocalTime.of(1, 3, 5, 123456789)),
@@ -45,45 +40,46 @@ public class PingRepositoryTest {
     }
 
     @ParameterizedTest
-    @MethodSource("atSource")
+    @MethodSource
+    @Sql("/sql/ping.sql")
     void savePing(final LocalDateTime at) {
-        final var value0 = createWithTime(at);
-        assertFalse(value0.isPersisted());
-        assertEquals(0L, value0.getVersion());
+        final var entity0 = createWithTime(at);
+        assertFalse(entity0.isPersisted());
+        assertEquals(0L, entity0.getVersion());
+        assertNotNull(entity0.getId());
 
-        final var value1 = pingRepository.saveAndFlush(value0);
-        assertNotNull(value1);
-        assertNotSame(value1, value0);
-        assertTrue(value1.isPersisted());
-        assertEquals(0L, value1.getVersion());
-        assertTrue(value1.isEqual(value0));
+        final var entity1 = pingRepository.saveAndFlush(entity0);
+        assertNotNull(entity1);
+        assertNotSame(entity0, entity1);
+        assertTrue(entity1.isPersisted());
+        assertEquals(0L, entity1.getVersion());
+        assertTrue(entity1.isEqual(entity0));
     }
 
     @Test
+    @Sql("/sql/ping.sql")
     void findPing() {
-        final var value = pingRepository.save(createWithTime(LocalDateTime.now()));
-        assertTrue(pingRepository.existsById(value.getId()));
-        assertTrue(pingRepository.findById(value.getId()).orElseThrow().isEqual(value));
+        assertEquals(2, pingRepository.count());
+        final var entityId = UUID.fromString("a2222222-2222-beef-dead-beefdeadbeef");
+        assertTrue(pingRepository.existsById(entityId));
+        final var entity = pingRepository.findById(entityId).orElseThrow();
+        assertEquals(LocalDateTime.of(2024, 4, 23, 11, 16, 31), entity.getAt());
     }
 
     @Test
     void findPingNoElement() {
-        final var uuid = UUID.randomUUID();
-        assertFalse(pingRepository.existsById(uuid));
-        assertFalse(pingRepository.findById(uuid).isPresent());
+        assertEquals(0, pingRepository.count());
+        assertTrue(pingRepository.findAll().isEmpty());
+        final var entityId = UUID.randomUUID();
+        assertFalse(pingRepository.existsById(entityId));
+        assertFalse(pingRepository.findById(entityId).isPresent());
     }
 
     @Test
+    @Sql("/sql/ping.sql")
     void findAll() {
-        final var value1 = pingRepository.save(createWithTime(LocalDateTime.now()));
-        final var value2 = pingRepository.save(createWithTime(LocalDateTime.now()));
-        final var value3 = pingRepository.save(createWithTime(LocalDateTime.now()));
-        assertEquals(3, pingRepository.count());
-        final var allValue = pingRepository.findAll();
-        assertEquals(3, allValue.size());
-        assertTrue(allValue.remove(value1));
-        assertTrue(allValue.remove(value2));
-        assertTrue(allValue.remove(value3));
-        assertTrue(allValue.isEmpty());
+        assertEquals(2, pingRepository.count());
+        assertEquals(2, pingRepository.findAll().size());
+        assertEquals(1, pingRepository.count(QPing.ping.at.before(LocalDateTime.of(2024, 4, 23, 0, 0))));
     }
 }

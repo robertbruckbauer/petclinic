@@ -1,0 +1,29 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+    <changeSet id="1" author="robert">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="sale_option" /></not>
+        </preConditions>
+        <createTable tableName="sale_option">
+            <column name="id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="key" type="VARCHAR(512)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="value" type="VARCHAR(512)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint
+                constraintName="fk_sale_option_id"
+                baseTableName="sale_option"
+                baseColumnNames="id"
+                referencedTableName="sale"
+                referencedColumnNames="id"
+        />
+    </changeSet>
+</databaseChangeLog>

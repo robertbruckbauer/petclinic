@@ -22,19 +22,19 @@ public class PetGraphqlController {
     private final OwnerRepository ownerRepository;
 
     @QueryMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Pet> allPet() {
         return petRepository.findAll();
     }
 
     @QueryMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public Optional<Pet> petById(@Argument final UUID id) {
         return petRepository.findById(id);
     }
 
     @BatchMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public Mono<Map<Pet, Owner>> owner(final List<Pet> allPet) {
         final var allOwnerId = allPet
                 .stream()

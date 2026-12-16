@@ -1,7 +1,6 @@
 package esy.app.client;
 
 import com.querydsl.core.types.Predicate;
-import esy.EndpointAware;
 import esy.api.client.Pet;
 import esy.api.client.PetItem;
 import esy.api.client.QPet;
@@ -11,19 +10,19 @@ import org.springframework.hateoas.CollectionModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
 
+import static esy.EndpointAware.API_PET;
+
 @RestController
-@RequestMapping(EndpointAware.API_PATH)
 @RequiredArgsConstructor
 public class PetItemController {
 
     private final PetRepository petRepository;
 
-    @GetMapping("/pet/search/findAllItem")
+    @GetMapping(API_PET + "/search/findAllItem")
     public ResponseEntity<CollectionModel<PetItem>> findAllItem(@QuerydslPredicate(root = Pet.class) Predicate predicate) {
         final var allItem = new ArrayList<PetItem>();
         final var orderBy = QPet.pet.name.asc();

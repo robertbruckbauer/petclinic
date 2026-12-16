@@ -64,6 +64,15 @@ A configurer bean configures the behavior of auto-exposed REST endpoints.
 include::{projectdir}/lib/backend-data/src/main/java/esy/EndpointConfiguration.java[tags=repositoryRestConfigurer,indent=0]
 ----
 
+Stock Spring Data REST deep-merges nested `@Embeddable` JSON in place, so owner setters never run on merge-patch.
+This project wires `JsonJpaDomainObjectReader` (fork of `DomainObjectReader` in the SDR package for package-private access) so nested types without an identifier keep their JSON node and the owner setter runs.
+
+.domainObjectReader
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/java/esy/EndpointConfiguration.java[tags=domainObjectReader,indent=0]
+----
+
 == Implementation
 
 === Entity

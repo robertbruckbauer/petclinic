@@ -1,7 +1,6 @@
 package esy.app.client;
 
 import com.querydsl.core.types.Predicate;
-import esy.EndpointAware;
 import esy.api.client.Owner;
 import esy.api.client.OwnerItem;
 import esy.api.client.QOwner;
@@ -11,19 +10,19 @@ import org.springframework.hateoas.CollectionModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
 
+import static esy.EndpointAware.API_OWNER;
+
 @RestController
-@RequestMapping(EndpointAware.API_PATH)
 @RequiredArgsConstructor
 public class OwnerItemController {
 
     private final OwnerRepository ownerRepository;
 
-    @GetMapping("/owner/search/findAllItem")
+    @GetMapping(API_OWNER + "/search/findAllItem")
     public ResponseEntity<CollectionModel<OwnerItem>> findAllItem(@QuerydslPredicate(root = Owner.class) Predicate predicate) {
         final var allItem = new ArrayList<OwnerItem>();
         final var orderBy = QOwner.owner.name.asc();

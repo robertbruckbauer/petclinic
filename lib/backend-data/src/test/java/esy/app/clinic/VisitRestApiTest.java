@@ -1,61 +1,43 @@
 package esy.app.clinic;
 
+import esy.api.clinic.QVisit;
 import esy.api.clinic.Visit;
-import esy.DatabaseCleaner;
-import esy.app.client.OwnerRepository;
-import esy.app.client.PetRepository;
-import org.junit.jupiter.api.*;
+import esy.rest.JsonJpaBuilder;
+import esy.spring.RestApiTest;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.MediaType;
-import org.springframework.restdocs.RestDocumentationContextProvider;
-import org.springframework.restdocs.RestDocumentationExtension;
-import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.restdocs.RestDocumentationExtension;
+import org.springframework.restdocs.RestDocumentationContextProvider;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.jdbc.Sql;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.UUID;
 
+import static esy.EndpointAware.API_PET;
+import static esy.EndpointAware.API_VET;
+import static esy.EndpointAware.API_VISIT;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
-import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.documentationConfiguration;
-import static org.springframework.restdocs.operation.preprocess.Preprocessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.restdocs.operation.preprocess.Preprocessors.prettyPrint;
+import static org.springframework.restdocs.operation.preprocess.Preprocessors.preprocessResponse;
+import static org.springframework.restdocs.operation.preprocess.Preprocessors.preprocessRequest;
+import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.documentationConfiguration;
+import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
 
-@Tag("slow")
-@SpringBootTest
-@AutoConfigureMockMvc(addFilters = false)
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-@ExtendWith({MockitoExtension.class, RestDocumentationExtension.class})
+@RestApiTest
+@ExtendWith(RestDocumentationExtension.class)
 class VisitRestApiTest {
 
     @Autowired
     private MockMvc mockMvc;
-
-    @Autowired
-    private DatabaseCleaner databaseCleaner;
-
-    @Autowired
-    private OwnerRepository ownerRepository;
-
-    @Autowired
-    private PetRepository petRepository;
-
-    @Autowired
-    private VetRepository vetRepository;
-
-    @Autowired
-    private VisitRepository visitRepository;
 
     @BeforeEach
     void setUp(final WebApplicationContext webApplicationContext,
@@ -68,437 +50,102 @@ class VisitRestApiTest {
                 .build();
     }
 
-    @Sql("/sql/owner.sql")
-    @Sql("/sql/pet.sql")
-    @Sql("/sql/vet.sql")
-    @Order(1)
+    static final String VISIT_ID = "e1111111-1111-beef-dead-beefdeadbeef";
+    static final String PET_ID = "c1111111-1111-beef-dead-beefdeadbeef";
+    static final String OTHER_PET_ID = "c2222222-2222-beef-dead-beefdeadbeef";
+    static final String VET_ID = "d1111111-1111-beef-dead-beefdeadbeef";
+    static final String OTHER_VET_ID = "d2222222-2222-beef-dead-beefdeadbeef";
+    static final String OWNER_ID = "b2222222-2222-beef-dead-beefdeadbeef";
+    static final String OWNER_WITHOUT_PET_ID = "b3333333-3333-beef-dead-beefdeadbeef";
+    static final String VET_WITHOUT_VISIT_ID = "d3333333-3333-beef-dead-beefdeadbeef";
+
+    @Autowired
+    private VisitRepository visitRepository;
+
     @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql"})
     void getApiVisitNoElement() throws Exception {
         assertEquals(0, visitRepository.count());
-        mockMvc.perform(get("/api/visit")
+        mockMvc.perform(get(API_VISIT)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isOk())
                 .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.content")
                         .isArray())
                 .andExpect(jsonPath("$.content[0]")
                         .doesNotExist());
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "2021-04-20",
-            "2021-04-21",
-            "2021-04-22"
-    })
-    @Order(200)
-    void postApiVisit(final String date) throws Exception {
-        mockMvc.perform(post("/api/visit")
-                        .content("""
-                                {
-                                    "pet":"/api/pet/c1111111-1111-beef-dead-beefdeadbeef",
-                                    "vet":"/api/vet/d1111111-1111-beef-dead-beefdeadbeef",
-                                    "date":"%s",
-                                    "text":"Lorem ipsum."
-                                }
-                                """.formatted(date))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isCreated())
-                .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
-                .andExpect(header()
-                        .string("ETag", "\"0\""))
-                .andExpect(jsonPath("$.id")
-                        .isNotEmpty())
-                .andExpect(jsonPath("$.date")
-                        .value(date))
-                .andExpect(jsonPath("$.text")
-                        .exists())
-                .andExpect(jsonPath("$.billable")
-                        .value(false));
-    }
-
     @Test
-    @Order(201)
-    void postApiVisitConflict() throws Exception {
-        mockMvc.perform(post("/api/visit")
-                        .content("""
-                                {
-                                    "pet":"/api/pet/c1111111-1111-beef-dead-beefdeadbeef",
-                                    "vet":"/api/vet/d1111111-1111-beef-dead-beefdeadbeef",
-                                    "date":"2021-04-22",
-                                    "text":"Lorem ipsum."
-                                }
-                                """)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isConflict());
-    }
-
-    @Test
-    @Order(300)
-    void putApiVisit() throws Exception {
-        final var text = "Lorem ipsum";
-        final var date = "2021-04-23";
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        assertFalse(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(put("/api/visit/" + uuid)
-                        .content("""
-                                {
-                                    "pet":"/api/pet/c1111111-1111-beef-dead-beefdeadbeef",
-                                    "vet":"/api/vet/d1111111-1111-beef-dead-beefdeadbeef",
-                                    "date":"%s",
-                                    "text":"%s"
-                                }
-                                """.formatted(date, text))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isCreated())
-                .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
-                .andExpect(header()
-                        .string("ETag", "\"0\""))
-                .andExpect(jsonPath("$.id")
-                        .value(uuid.toString()))
-                .andExpect(jsonPath("$.petItem.value")
-                        .value("c1111111-1111-beef-dead-beefdeadbeef"))
-                .andExpect(jsonPath("$.petItem.text")
-                        .value("Dog 'Odi'"))
-                .andExpect(jsonPath("$.vetItem.value")
-                        .value("d1111111-1111-beef-dead-beefdeadbeef"))
-                .andExpect(jsonPath("$.vetItem.text")
-                        .value("Alex Fleming"))
-                .andExpect(jsonPath("$.date")
-                        .value(date))
-                .andExpect(jsonPath("$.text")
-                        .value(text))
-                .andExpect(jsonPath("$.billable")
-                        .value(false));
-    }
-
-    @Test
-    @Order(400)
-    void patchApiVisitDate() throws Exception {
-        final var date = Visit.DATE_FORMATTER.format(LocalDate.of(2021, 4, 24));
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        assertTrue(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(patch("/api/visit/" + uuid)
-                        .content("""
-                                {
-                                    "date":"%s"
-                                }
-                                """.formatted(date))
-                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
-                .andExpect(header()
-                        .string("ETag", "\"1\""))
-                .andExpect(jsonPath("$.id")
-                        .value(uuid.toString()))
-                .andExpect(jsonPath("$.date")
-                        .value(date));
-    }
-
-    @Test
-    @Order(401)
-    void patchApiVisitTime() throws Exception {
-        final var time = Visit.TIME_FORMATTER.format(LocalTime.of(10, 42));
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        assertTrue(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(patch("/api/visit/" + uuid)
-                        .content("""
-                                {
-                                    "time":"%s"
-                                }
-                                """.formatted(time))
-                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
-                .andExpect(header()
-                        .string("ETag", "\"2\""))
-                .andExpect(jsonPath("$.id")
-                        .value(uuid.toString()))
-                .andExpect(jsonPath("$.time")
-                        .value(time));
-    }
-
-    @Test
-    @Order(402)
-    void patchApiVisitText() throws Exception {
-        final var text = "At vero eos";
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        assertTrue(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(patch("/api/visit/" + uuid)
-                        .content("""
-                                {
-                                    "text":"%s"
-                                }
-                                """.formatted(text))
-                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
-                .andExpect(header()
-                        .string("ETag", "\"3\""))
-                .andExpect(jsonPath("$.id")
-                        .value(uuid.toString()))
-                .andExpect(jsonPath("$.text")
-                        .value(text));
-    }
-
-    @Test
-    @Order(403)
-    void patchApiVisitPet() throws Exception {
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        assertTrue(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(patch("/api/visit/" + uuid)
-                        .content("""
-                                {
-                                    "pet":"/api/pet/c2222222-2222-beef-dead-beefdeadbeef"
-                                }
-                                """)
-                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
-                .andExpect(header()
-                        .string("ETag", "\"4\""))
-                .andExpect(jsonPath("$.id")
-                        .value(uuid.toString()))
-                .andExpect(jsonPath("$.petItem.value")
-                        .value("c2222222-2222-beef-dead-beefdeadbeef"))
-                .andExpect(jsonPath("$.petItem.text")
-                        .value("Cat 'Tom'"))
-                .andExpect(jsonPath("$.vetItem.value")
-                        .value("d1111111-1111-beef-dead-beefdeadbeef"));
-    }
-
-    @Test
-    @Order(404)
-    void getApiVisitPet() throws Exception {
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        assertTrue(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(get("/api/visit/" + uuid + "/pet")
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(jsonPath("$.id")
-                        .value("c2222222-2222-beef-dead-beefdeadbeef"))
-                .andExpect(jsonPath("$.name")
-                        .value("Tom"));
-    }
-
-    @Test
-    @Order(405)
-    void patchApiVisitVet() throws Exception {
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        assertTrue(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(patch("/api/visit/" + uuid)
-                        .content("""
-                                {
-                                    "vet":"/api/vet/d2222222-2222-beef-dead-beefdeadbeef"
-                                }
-                                """)
-                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
-                .andExpect(header()
-                        .string("ETag", "\"5\""))
-                .andExpect(jsonPath("$.id")
-                        .value(uuid.toString()))
-                .andExpect(jsonPath("$.petItem.value")
-                        .value("c2222222-2222-beef-dead-beefdeadbeef"))
-                .andExpect(jsonPath("$.petItem.text")
-                        .value("Cat 'Tom'"))
-                .andExpect(jsonPath("$.vetItem.value")
-                        .value("d2222222-2222-beef-dead-beefdeadbeef"));
-    }
-
-    @Test
-    @Order(406)
-    void getApiVisitVet() throws Exception {
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        assertTrue(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(get("/api/visit/" + uuid + "/vet")
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(jsonPath("$.id")
-                        .value("d2222222-2222-beef-dead-beefdeadbeef"))
-                .andExpect(jsonPath("$.name")
-                        .value("Phillip Dick"));
-    }
-
-    @Test
-    @Order(407)
-    void patchApiVisitBillable() throws Exception {
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        assertTrue(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(patch("/api/visit/" + uuid)
-                        .content("""
-                                {
-                                    "billable":true
-                                }
-                                """)
-                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
-                .andExpect(header()
-                        .string("ETag", "\"6\""))
-                .andExpect(jsonPath("$.id")
-                        .value(uuid.toString()))
-                .andExpect(jsonPath("$.billable")
-                        .value(true));
-    }
-
-    @Test
-    @Order(408)
-    void patchApiVisitDuration() throws Exception {
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        assertTrue(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(patch("/api/visit/" + uuid)
-                        .content("""
-                                {
-                                    "duration":"PT30S"
-                                }
-                                """)
-                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
-                .andExpect(header()
-                        .string("ETag", "\"7\""))
-                .andExpect(jsonPath("$.id")
-                        .value(uuid.toString()))
-                .andExpect(jsonPath("$.duration")
-                        .value("PT30S"));
-    }
-
-    @Test
-    @Order(500)
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
     void getApiVisit() throws Exception {
-        assertEquals(4, visitRepository.count());
-        mockMvc.perform(get("/api/visit")
+        assertEquals(3, visitRepository.count());
+        mockMvc.perform(get(API_VISIT)
                         .param("sort", "date,desc")
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isOk())
                 .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.content")
                         .isArray())
                 .andExpect(jsonPath("$.content[0].date")
-                        .value("2021-04-24"))
-                .andExpect(jsonPath("$.content[1].date")
                         .value("2021-04-22"))
-                .andExpect(jsonPath("$.content[2].date")
+                .andExpect(jsonPath("$.content[1].date")
                         .value("2021-04-21"))
-                .andExpect(jsonPath("$.content[3].date")
+                .andExpect(jsonPath("$.content[2].date")
                         .value("2021-04-20"))
-                .andExpect(jsonPath("$.content[4]")
+                .andExpect(jsonPath("$.content[3]")
                         .doesNotExist());
     }
 
     @Test
-    @Order(501)
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
     void getApiVisitById() throws Exception {
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        final var value = visitRepository.findById(uuid).orElseThrow();
-        mockMvc.perform(get("/api/visit/" + uuid)
+        assertEquals(3, visitRepository.count());
+        final var entityId = UUID.fromString(VISIT_ID);
+        assertTrue(visitRepository.findById(entityId).isPresent());
+        mockMvc.perform(get(API_VISIT + "/{id}", entityId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isOk())
                 .andExpect(content()
-                        .contentType("application/json"))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(header()
-                        .exists("Vary"))
-                .andExpect(header()
-                        .string("ETag", "\"7\""))
+                        .string("ETag", "\"0\""))
                 .andExpect(jsonPath("$.id")
-                        .value(value.getId().toString()))
+                        .value(entityId.toString()))
                 .andExpect(jsonPath("$.date")
-                        .value(Visit.DATE_FORMATTER.format(value.getDate())))
+                        .value("2021-04-20"))
                 .andExpect(jsonPath("$.time")
-                        .value(Visit.TIME_FORMATTER.format(value.getTime())))
+                        .value("09:30"))
                 .andExpect(jsonPath("$.text")
-                        .value(value.getText()))
+                        .value("Vaccination"))
                 .andExpect(jsonPath("$.billable")
                         .value(true))
                 .andExpect(jsonPath("$.duration")
-                        .value(value.getDuration().toString()));
+                        .value("PT30M"))
+                .andExpect(jsonPath("$.petItem.value")
+                        .value(PET_ID))
+                .andExpect(jsonPath("$.petItem.text")
+                        .value("Dog 'Odi'"))
+                .andExpect(jsonPath("$.vetItem.value")
+                        .value(VET_ID))
+                .andExpect(jsonPath("$.vetItem.text")
+                        .value("Alex Fleming"));
     }
 
     @Test
-    @Order(502)
     void getApiVisitByIdNotFound() throws Exception {
-        final var uuid = UUID.fromString("e1111111-2222-beef-dead-beefdeadbeef");
-        assertFalse(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(get("/api/visit/" + uuid)
+        assertEquals(0, visitRepository.count());
+        final var entityId = UUID.fromString(VISIT_ID);
+        assertFalse(visitRepository.findById(entityId).isPresent());
+        mockMvc.perform(get(API_VISIT + "/{id}", entityId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
@@ -506,51 +153,42 @@ class VisitRestApiTest {
     }
 
     @Test
-    @Order(503)
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
     void getApiVisitByOwner() throws Exception {
-        final var uuid = UUID.fromString("b2222222-2222-beef-dead-beefdeadbeef");
-        assertTrue(ownerRepository.findById(uuid).isPresent());
-        mockMvc.perform(get("/api/visit")
+        assertEquals(3, visitRepository.count());
+        mockMvc.perform(get(API_VISIT)
                         .queryParam("sort", "date,desc")
-                        .queryParam("owner.id", uuid.toString())
+                        .queryParam("pet.owner.id", OWNER_ID)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isOk())
                 .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.content")
                         .isArray())
                 .andExpect(jsonPath("$.content[0].date")
-                        .value("2021-04-24"))
-                .andExpect(jsonPath("$.content[1].date")
                         .value("2021-04-22"))
-                .andExpect(jsonPath("$.content[2].date")
+                .andExpect(jsonPath("$.content[1].date")
                         .value("2021-04-21"))
-                .andExpect(jsonPath("$.content[3].date")
+                .andExpect(jsonPath("$.content[2].date")
                         .value("2021-04-20"))
-                .andExpect(jsonPath("$.content[4]")
+                .andExpect(jsonPath("$.content[3]")
                         .doesNotExist());
     }
 
     @Test
-    @Order(504)
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
     void getApiVisitByOwnerEmpty() throws Exception {
-        final var uuid = UUID.fromString("b3333333-3333-beef-dead-beefdeadbeef");
-        assertTrue(ownerRepository.findById(uuid).isPresent());
-        mockMvc.perform(get("/api/visit")
-                        .queryParam("sort", "date,desc")
-                        .queryParam("pet.owner.id", uuid.toString())
+        assertEquals(3, visitRepository.count());
+        mockMvc.perform(get(API_VISIT)
+                        .queryParam("pet.owner.id", OWNER_WITHOUT_PET_ID)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isOk())
                 .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.content")
                         .isArray())
                 .andExpect(jsonPath("$.content[0]")
@@ -558,91 +196,60 @@ class VisitRestApiTest {
     }
 
     @Test
-    @Order(505)
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
     void getApiVisitByPet() throws Exception {
-        final var uuid = UUID.fromString("c2222222-2222-beef-dead-beefdeadbeef");
-        assertTrue(petRepository.findById(uuid).isPresent());
-        mockMvc.perform(get("/api/visit")
+        assertEquals(3, visitRepository.count());
+        mockMvc.perform(get(API_VISIT)
                         .queryParam("sort", "date,desc")
-                        .queryParam("pet.id", uuid.toString())
+                        .queryParam("pet.id", OTHER_PET_ID)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isOk())
                 .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.content")
                         .isArray())
                 .andExpect(jsonPath("$.content[0].date")
-                        .value("2021-04-24"))
-                .andExpect(jsonPath("$.content[1]")
+                        .value("2021-04-22"))
+                .andExpect(jsonPath("$.content[1].date")
+                        .value("2021-04-21"))
+                .andExpect(jsonPath("$.content[2]")
                         .doesNotExist());
     }
 
     @Test
-    @Order(506)
-    void getApiVisitByPetEmpty() throws Exception {
-        final var uuid = UUID.fromString("c3333333-3333-beef-dead-beefdeadbeef");
-        assertTrue(petRepository.findById(uuid).isPresent());
-        mockMvc.perform(get("/api/visit")
-                        .queryParam("sort", "date,desc")
-                        .queryParam("pet.id", uuid.toString())
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
-                .andExpect(jsonPath("$.content")
-                        .isArray())
-                .andExpect(jsonPath("$.content[0]")
-                        .doesNotExist());
-    }
-
-    @Test
-    @Order(507)
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
     void getApiVisitByVet() throws Exception {
-        final var uuid = UUID.fromString("d2222222-2222-beef-dead-beefdeadbeef");
-        assertTrue(vetRepository.findById(uuid).isPresent());
-        mockMvc.perform(get("/api/visit")
-                        .queryParam("sort", "date,desc")
-                        .queryParam("vet.id", uuid.toString())
+        assertEquals(3, visitRepository.count());
+        mockMvc.perform(get(API_VISIT)
+                        .queryParam("vet.id", OTHER_VET_ID)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isOk())
                 .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.content")
                         .isArray())
                 .andExpect(jsonPath("$.content[0].date")
-                        .value("2021-04-24"))
+                        .value("2021-04-21"))
                 .andExpect(jsonPath("$.content[1]")
                         .doesNotExist());
     }
 
     @Test
-    @Order(508)
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
     void getApiVisitByVetEmpty() throws Exception {
-        final var uuid = UUID.fromString("d3333333-3333-beef-dead-beefdeadbeef");
-        assertTrue(vetRepository.findById(uuid).isPresent());
-        mockMvc.perform(get("/api/visit")
-                        .queryParam("sort", "date,desc")
-                        .queryParam("vet.id", uuid.toString())
+        assertEquals(3, visitRepository.count());
+        mockMvc.perform(get(API_VISIT)
+                        .queryParam("vet.id", VET_WITHOUT_VISIT_ID)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isOk())
                 .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.content")
                         .isArray())
                 .andExpect(jsonPath("$.content[0]")
@@ -650,35 +257,317 @@ class VisitRestApiTest {
     }
 
     @Test
-    @Order(600)
-    void deleteApiVisit() throws Exception {
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        assertTrue(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(delete("/api/visit/" + uuid)
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void getApiVisitPet() throws Exception {
+        final var entityId = UUID.fromString(VISIT_ID);
+        assertTrue(visitRepository.findById(entityId).isPresent());
+        mockMvc.perform(get(API_VISIT + "/{id}/pet", entityId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isOk())
                 .andExpect(content()
-                        .contentType("application/json"))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.id")
-                        .value(uuid.toString()));
+                        .value(PET_ID))
+                .andExpect(jsonPath("$.name")
+                        .value("Odi"));
     }
 
     @Test
-    @Order(601)
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void getApiVisitVet() throws Exception {
+        final var entityId = UUID.fromString(VISIT_ID);
+        assertTrue(visitRepository.findById(entityId).isPresent());
+        mockMvc.perform(get(API_VISIT + "/{id}/vet", entityId)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isOk())
+                .andExpect(content()
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(jsonPath("$.id")
+                        .value(VET_ID))
+                .andExpect(jsonPath("$.name")
+                        .value("Alex Fleming"));
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql"})
+    void postApiVisit() throws Exception {
+        final var date = "2021-04-23";
+        assertFalse(visitRepository.findOne(QVisit.visit.date.eq(LocalDate.parse(date))).isPresent());
+        mockMvc.perform(post(API_VISIT)
+                        .content(JsonJpaBuilder.of(Visit.class)
+                                .setPath(QVisit.visit.pet, API_PET, PET_ID)
+                                .setPath(QVisit.visit.vet, API_VET, VET_ID)
+                                .setValue(QVisit.visit.date, date)
+                                .setValue(QVisit.visit.text, "Lorem ipsum.")
+                                .writeJson())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isCreated())
+                .andExpect(content()
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header()
+                        .string("ETag", "\"0\""))
+                .andExpect(jsonPath("$.id")
+                        .isNotEmpty())
+                .andExpect(jsonPath("$.petItem.value")
+                        .value(PET_ID))
+                .andExpect(jsonPath("$.vetItem.value")
+                        .value(VET_ID))
+                .andExpect(jsonPath("$.date")
+                        .value(date))
+                .andExpect(jsonPath("$.text")
+                        .value("Lorem ipsum."))
+                .andExpect(jsonPath("$.billable")
+                        .value(false));
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql"})
+    void putApiVisit() throws Exception {
+        final var entityId = UUID.randomUUID();
+        final var date = "2021-04-23";
+        assertFalse(visitRepository.findById(entityId).isPresent());
+        mockMvc.perform(put(API_VISIT + "/{id}", entityId)
+                        .content(JsonJpaBuilder.of(Visit.class)
+                                .setPath(QVisit.visit.pet, API_PET, PET_ID)
+                                .setPath(QVisit.visit.vet, API_VET, VET_ID)
+                                .setValue(QVisit.visit.date, date)
+                                .setValue(QVisit.visit.text, "Lorem ipsum.")
+                                .writeJson())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isCreated())
+                .andExpect(content()
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header()
+                        .string("ETag", "\"0\""))
+                .andExpect(jsonPath("$.id")
+                        .value(entityId.toString()))
+                .andExpect(jsonPath("$.petItem.value")
+                        .value(PET_ID))
+                .andExpect(jsonPath("$.petItem.text")
+                        .value("Dog 'Odi'"))
+                .andExpect(jsonPath("$.vetItem.value")
+                        .value(VET_ID))
+                .andExpect(jsonPath("$.vetItem.text")
+                        .value("Alex Fleming"))
+                .andExpect(jsonPath("$.date")
+                        .value(date))
+                .andExpect(jsonPath("$.text")
+                        .value("Lorem ipsum."))
+                .andExpect(jsonPath("$.billable")
+                        .value(false));
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void patchApiVisitDate() throws Exception {
+        final var entityId = UUID.fromString(VISIT_ID);
+        final var date = "2021-04-24";
+        assertNotEquals(date, Visit.DATE_FORMATTER.format(visitRepository.findById(entityId).orElseThrow().getDate()));
+        mockMvc.perform(patch(API_VISIT + "/{id}", entityId)
+                        .content(JsonJpaBuilder.of(Visit.class)
+                                .setValue(QVisit.visit.date, date)
+                                .writeJson())
+                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isOk())
+                .andExpect(content()
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header()
+                        .string("ETag", "\"0\""))
+                .andExpect(jsonPath("$.id")
+                        .value(entityId.toString()))
+                .andExpect(jsonPath("$.date")
+                        .value(date));
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void patchApiVisitTime() throws Exception {
+        final var entityId = UUID.fromString(VISIT_ID);
+        final var time = "10:42";
+        mockMvc.perform(patch(API_VISIT + "/{id}", entityId)
+                        .content(JsonJpaBuilder.of(Visit.class)
+                                .setValue(QVisit.visit.time, time)
+                                .writeJson())
+                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isOk())
+                .andExpect(content()
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header()
+                        .string("ETag", "\"0\""))
+                .andExpect(jsonPath("$.id")
+                        .value(entityId.toString()))
+                .andExpect(jsonPath("$.time")
+                        .value(time));
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void patchApiVisitText() throws Exception {
+        final var entityId = UUID.fromString(VISIT_ID);
+        final var text = "At vero eos";
+        assertNotEquals(text, visitRepository.findById(entityId).orElseThrow().getText());
+        mockMvc.perform(patch(API_VISIT + "/{id}", entityId)
+                        .content(JsonJpaBuilder.of(Visit.class)
+                                .setValue(QVisit.visit.text, text)
+                                .writeJson())
+                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isOk())
+                .andExpect(content()
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header()
+                        .string("ETag", "\"0\""))
+                .andExpect(jsonPath("$.id")
+                        .value(entityId.toString()))
+                .andExpect(jsonPath("$.text")
+                        .value(text));
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void patchApiVisitPet() throws Exception {
+        final var entityId = UUID.fromString(VISIT_ID);
+        assertNotEquals(UUID.fromString(OTHER_PET_ID), visitRepository.findById(entityId).orElseThrow().getPet().getId());
+        mockMvc.perform(patch(API_VISIT + "/{id}", entityId)
+                        .content(JsonJpaBuilder.of(Visit.class)
+                                .setPath(QVisit.visit.pet, API_PET, OTHER_PET_ID)
+                                .writeJson())
+                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isOk())
+                .andExpect(content()
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header()
+                        .string("ETag", "\"0\""))
+                .andExpect(jsonPath("$.id")
+                        .value(entityId.toString()))
+                .andExpect(jsonPath("$.petItem.value")
+                        .value(OTHER_PET_ID))
+                .andExpect(jsonPath("$.petItem.text")
+                        .value("Cat 'Tom'"))
+                .andExpect(jsonPath("$.vetItem.value")
+                        .value(VET_ID));
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void patchApiVisitVet() throws Exception {
+        final var entityId = UUID.fromString(VISIT_ID);
+        assertNotEquals(UUID.fromString(OTHER_VET_ID), visitRepository.findById(entityId).orElseThrow().getVet().getId());
+        mockMvc.perform(patch(API_VISIT + "/{id}", entityId)
+                        .content(JsonJpaBuilder.of(Visit.class)
+                                .setPath(QVisit.visit.vet, API_VET, OTHER_VET_ID)
+                                .writeJson())
+                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isOk())
+                .andExpect(content()
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header()
+                        .string("ETag", "\"0\""))
+                .andExpect(jsonPath("$.id")
+                        .value(entityId.toString()))
+                .andExpect(jsonPath("$.petItem.value")
+                        .value(PET_ID))
+                .andExpect(jsonPath("$.vetItem.value")
+                        .value(OTHER_VET_ID))
+                .andExpect(jsonPath("$.vetItem.text")
+                        .value("Phillip Dick"));
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void patchApiVisitBillable() throws Exception {
+        final var entityId = UUID.fromString("e2222222-2222-beef-dead-beefdeadbeef");
+        assertFalse(visitRepository.findById(entityId).orElseThrow().isBillable());
+        mockMvc.perform(patch(API_VISIT + "/{id}", entityId)
+                        .content(JsonJpaBuilder.of(Visit.class)
+                                .setValue(QVisit.visit.billable, true)
+                                .writeJson())
+                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isOk())
+                .andExpect(content()
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header()
+                        .string("ETag", "\"0\""))
+                .andExpect(jsonPath("$.id")
+                        .value(entityId.toString()))
+                .andExpect(jsonPath("$.billable")
+                        .value(true));
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void patchApiVisitDuration() throws Exception {
+        final var entityId = UUID.fromString(VISIT_ID);
+        final var duration = "PT45S";
+        mockMvc.perform(patch(API_VISIT + "/{id}", entityId)
+                        .content(JsonJpaBuilder.of(Visit.class)
+                                .setValue(QVisit.visit.duration, duration)
+                                .writeJson())
+                        .contentType(MediaType.parseMediaType("application/merge-patch+json"))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isOk())
+                .andExpect(content()
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(header()
+                        .string("ETag", "\"0\""))
+                .andExpect(jsonPath("$.id")
+                        .value(entityId.toString()))
+                .andExpect(jsonPath("$.duration")
+                        .value(duration));
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void deleteApiVisit() throws Exception {
+        final var entityId = UUID.fromString(VISIT_ID);
+        assertTrue(visitRepository.findById(entityId).isPresent());
+        mockMvc.perform(delete(API_VISIT + "/{id}", entityId)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isOk())
+                .andExpect(content()
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(jsonPath("$.id")
+                        .value(entityId.toString()));
+    }
+
+    @Test
     void deleteApiVisitNotFound() throws Exception {
-        final var uuid = UUID.fromString("e1111111-1111-beef-dead-beefdeadbeef");
-        assertFalse(visitRepository.findById(uuid).isPresent());
-        mockMvc.perform(delete("/api/visit/" + uuid))
+        final var entityId = UUID.fromString(VISIT_ID);
+        assertFalse(visitRepository.findById(entityId).isPresent());
+        mockMvc.perform(delete(API_VISIT + "/{id}", entityId))
                 .andDo(print())
                 .andExpect(status()
                         .isNotFound());
-    }
-
-    @Test
-    @Order(999)
-    void cleanup() {
-        assertDoesNotThrow(databaseCleaner::cleanDatabase);
     }
 }

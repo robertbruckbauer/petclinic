@@ -1,0 +1,74 @@
+= Invoice GraphQL API
+
+GraphQL API for attaching invoices to sales in the retail application.
+An invoice is an exclusive child of a sale and has a recipient contact.
+It provides the schema type `Invoice` and a mutation that attaches an invoice to an existing sale, but no root queries.
+
+== Model
+
+=== Invoice
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Invoice.adoc[]
+
+The schema type `Invoice` defines properties, collections and relations.
+
+.Schema
+[source,graphql,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Invoice.gqls[]
+----
+
+The relation `sale` uses batch loading via `@BatchMapping` to efficiently load sales for multiple invoices.
+
+The relation `recipient` uses batch loading via `@BatchMapping` to efficiently load contacts for multiple invoices.
+
+== Queries
+
+TIP: There are no root query operations for `Invoice`.
+The type is selectable only as part of the payload of the mutation `attachInvoice`.
+
+== Mutations
+
+The schema file `Mutation.gqls` defines all mutation operations and their input and payload types.
+Only the types of the operation `attachInvoice` are described here.
+
+.Schema
+[source,graphql,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Mutation.gqls[]
+----
+
+=== `attachInvoice`
+
+This mutation attaches a new invoice to an existing sale.
+
+.Mutation Definition
+[source,graphql,options="nowrap"]
+----
+attachInvoice(input: AttachInvoiceInput!): AttachInvoicePayload!
+----
+
+*Arguments:*
+
+`input` (AttachInvoiceInput, required)::
+The invoice to attach.
+
+`input.saleId` (ID, required)::
+The unique identifier of the sale (UUID format).
+
+`input.title` (String, required)::
+The title of the invoice, which must not be blank.
+
+`input.recipient` (AttachInvoiceRecipientInput, required)::
+The recipient of the invoice.
+If `id` is set, the existing contact is loaded and not updated, and all other properties are ignored.
+Otherwise, a new contact is created from `name`, `title`, and `address`.
+The property `address` is a string with the segments street, zip, city, and country delimited by `|`, e.g. "Hauptstrasse 1|5020|Salzburg|AT".
+
+*Returns:*
+
+An `AttachInvoicePayload` with the created `invoice` and the resolved or created `recipient`.
+
+*Errors:*
+
+The mutation fails and nothing is persisted if no sale exists for `saleId`, if the sale already has an invoice, if `title` is blank, if `recipient.id` does not match an existing contact, or if the data of a new recipient violates a constraint (e.g. a blank name).

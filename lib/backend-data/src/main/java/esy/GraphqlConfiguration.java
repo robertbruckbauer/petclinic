@@ -1,5 +1,7 @@
 package esy;
 
+import esy.graphql.BigDecimalScalar;
+import esy.graphql.CurrencyScalar;
 import esy.graphql.LocalDateScalar;
 import esy.graphql.LocalTimeScalar;
 import esy.graphql.LongScalar;
@@ -23,6 +25,8 @@ public class GraphqlConfiguration {
     @Bean
     public RuntimeWiringConfigurer graphqlWiringConfigurer() {
         return builder -> builder
+                .scalar(BigDecimalScalar.createScalarType())
+                .scalar(CurrencyScalar.createScalarType())
                 .scalar(LocalDateScalar.createScalarType())
                 .scalar(LocalTimeScalar.createScalarType())
                 .scalar(LongScalar.createScalarType());

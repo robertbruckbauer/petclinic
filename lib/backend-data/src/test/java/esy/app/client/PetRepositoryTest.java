@@ -1,26 +1,30 @@
 package esy.app.client;
 
-import esy.api.client.Owner;
 import esy.api.client.Pet;
-import org.junit.jupiter.api.Tag;
+import esy.api.client.QPet;
+import esy.api.shared.Sex;
+import esy.rest.JsonJpaBuilder;
+import esy.spring.RepositoryTest;
+import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.test.annotation.Rollback;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.context.jdbc.Sql;
 
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@Tag("slow")
-@SpringBootTest
-@Transactional
-@Rollback(true)
+@RepositoryTest
 public class PetRepositoryTest {
+
+    static final UUID OWNER_ID = UUID.fromString("b1111111-1111-beef-dead-beefdeadbeef");
+    static final UUID OWNER_WITH_PET_ID = UUID.fromString("b2222222-2222-beef-dead-beefdeadbeef");
 
     @Autowired
     private OwnerRepository ownerRepository;
@@ -28,116 +32,98 @@ public class PetRepositoryTest {
     @Autowired
     private PetRepository petRepository;
 
-    Pet createWithName(final String name) {
-        return Pet.fromJson("""
-                {
-                    "name":"%s",
-                    "born":"2021-04-22",
-                    "species":"Cat",
-                    "sex":"M"
-                }
-                """.formatted(name));
-    }
-
-    Owner saveOwner(final String name) {
-        final var owner = Owner.fromJson("""
-                {
-                    "name":"%s",
-                    "title":"Mr.",
-                    "address":"Bergweg 1, 5400 Hallein",
-                    "contact":"+43 660 5557683"
-                }
-                """.formatted(name));
-        return ownerRepository.save(owner);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "Käthe",
-            "Jörg",
-            "Ümit"
-    })
-    void savePet(final String name) {
-        final var value0 = createWithName(name);
-        assertFalse(value0.isPersisted());
-        assertEquals(0L, value0.getVersion());
-        assertNotNull(value0.getId());
-        assertEquals(name, value0.getName());
-        assertNotNull(value0.getBorn());
-        assertNotNull(value0.getSpecies());
-        assertNotNull(value0.getSex());
-        assertNull(value0.getOwner());
-
-        final var owner = saveOwner("Max Mustermann");
-        final var value1 = petRepository.save(value0.setOwner(owner));
-        assertNotNull(value1);
-        assertNotSame(value0, value1);
-        assertTrue(value1.isPersisted());
-        assertEquals(0L, value1.getVersion());
-        assertTrue(value1.isEqual(value0));
-        assertNotNull(value1.getOwner());
-    }
-
-    @Test
-    void savePetWithSameNameDifferentOwners() {
-        final var owner1 = saveOwner("Max Mustermann");
-        final var owner2 = saveOwner("Mia Musterfrau");
-        final var name = "Garfield";
-        final var pet1 = petRepository.save(createWithName(name).setOwner(owner1));
-        assertNotNull(pet1);
-        assertEquals(name, pet1.getName());
-        final var pet2 = petRepository.save(createWithName(name).setOwner(owner2));
-        assertNotNull(pet2);
-        assertEquals(name, pet2.getName());
-        assertNotEquals(pet1.getId(), pet2.getId());
-        assertNotEquals(pet1.getOwner().getId(), pet2.getOwner().getId());
-    }
-
-    @Test
-    void savePetWithSameNameSameOwner() {
-        final var owner = saveOwner("Max Mustermann");
-        final var name = "Garfield";
-        final var pet1 = petRepository.save(createWithName(name).setOwner(owner));
-        assertNotNull(pet1);
-        assertEquals(name, pet1.getName());
-        assertThrows(DataIntegrityViolationException.class, () -> {
-            final var pet2 = petRepository.save(createWithName(name).setOwner(owner));
-            assertNotNull(pet2);
-            assertEquals(name, pet2.getName());
-            assertNotEquals(pet1.getId(), pet2.getId());
-            assertEquals(pet1.getOwner().getId(), pet2.getOwner().getId());
-            petRepository.flush();
-        });
-    }
-
-    @Test
-    void findPet() {
-        final var owner = saveOwner("Max Mustermann");
-        final var name = "Odi";
-        final var value = petRepository.save(createWithName(name).setOwner(owner));
-        assertTrue(petRepository.existsById(value.getId()));
-        assertTrue(petRepository.findById(value.getId()).orElseThrow().isEqual(value));
+    static Pet createWithName(final String name) {
+        return JsonJpaBuilder.of(Pet.class)
+                .setValue(QPet.pet.name, name)
+                .setValue(QPet.pet.born, "2021-04-22")
+                .setValue(QPet.pet.species, "Cat")
+                .setValue(QPet.pet.sex, Sex.M)
+                .build();
     }
 
     @Test
     void findPetNoElement() {
-        final var uuid = UUID.randomUUID();
-        assertFalse(petRepository.existsById(uuid));
-        assertFalse(petRepository.findById(uuid).isPresent());
+        assertEquals(0, petRepository.count());
+        assertTrue(petRepository.findAll().isEmpty());
+        final var entityId = UUID.randomUUID();
+        assertFalse(petRepository.existsById(entityId));
+        assertFalse(petRepository.findById(entityId).isPresent());
     }
 
     @Test
-    void findAll() {
-        final var owner = saveOwner("Max Mustermann");
-        final var value1 = petRepository.save(createWithName("Odi").setOwner(owner));
-        final var value2 = petRepository.save(createWithName("Tom").setOwner(owner));
-        final var value3 = petRepository.save(createWithName("Jerry").setOwner(owner));
+    @Sql({"/sql/owner.sql", "/sql/pet.sql"})
+    void findPet() {
         assertEquals(3, petRepository.count());
-        final var allValue = petRepository.findAll();
-        assertEquals(3, allValue.size());
-        assertTrue(allValue.remove(value1));
-        assertTrue(allValue.remove(value2));
-        assertTrue(allValue.remove(value3));
-        assertTrue(allValue.isEmpty());
+        final var allEntity = petRepository.findAll();
+        final var entityId = allEntity.getFirst().getId();
+        assertTrue(petRepository.existsById(entityId));
+        assertTrue(petRepository.findById(entityId).isPresent());
+        assertTrue(petRepository.findOne(QPet.pet.name.eq("Odi")).isPresent());
+        assertTrue(petRepository.findOne(QPet.pet.name.eq("Tom")).isPresent());
+        assertTrue(petRepository.findOne(QPet.pet.name.eq("Garfield")).isPresent());
+        assertEquals(3, petRepository.findAllByOwnerIdIn(Set.of(OWNER_WITH_PET_ID)).size());
+        assertTrue(petRepository.findAllByOwnerIdIn(Set.of(OWNER_ID)).isEmpty());
+    }
+
+    static Stream<Pet> savePet() {
+        return Stream.of(
+                createWithName("Käthe"),
+                JsonJpaBuilder.of(Pet.class)
+                        .setValue(QPet.pet.name, "Jörg")
+                        .setValue(QPet.pet.born, "2019-11-05")
+                        .setValue(QPet.pet.species, "Dog")
+                        .setValue(QPet.pet.sex, Sex.F)
+                        .build());
+    }
+
+    @ParameterizedTest
+    @MethodSource
+    @Sql({"/sql/owner.sql", "/sql/pet.sql"})
+    void savePet(final Pet entity0) {
+        assertFalse(entity0.isPersisted());
+        assertEquals(0L, entity0.getVersion());
+        assertNotNull(entity0.getId());
+        assertNull(entity0.getOwner());
+
+        final var owner = ownerRepository.findById(OWNER_ID).orElseThrow();
+        final var entity1 = petRepository.saveAndFlush(entity0.setOwner(owner));
+        assertNotNull(entity1);
+        assertNotSame(entity0, entity1);
+        assertTrue(entity1.isPersisted());
+        assertEquals(0L, entity1.getVersion());
+        assertTrue(entity1.isEqual(entity0));
+        assertNotNull(entity1.getOwner());
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql"})
+    void savePetWithSameNameDifferentOwner() {
+        final var owner = ownerRepository.findById(OWNER_ID).orElseThrow();
+        final var entity = petRepository.saveAndFlush(createWithName("Odi").setOwner(owner));
+        assertTrue(entity.isPersisted());
+        assertEquals(4, petRepository.count());
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql"})
+    void savePetUniqueConstraint() {
+        final var owner = ownerRepository.findById(OWNER_WITH_PET_ID).orElseThrow();
+        final var entity = createWithName("Odi").setOwner(owner);
+        assertThrows(DataIntegrityViolationException.class, () -> petRepository.saveAndFlush(entity));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @Sql("/sql/owner.sql")
+    void savePetNotNullConstraint(final String name) {
+        final var owner = ownerRepository.findById(OWNER_ID).orElseThrow();
+        final var entity = createWithName(name).setOwner(owner);
+        assertThrows(ConstraintViolationException.class, () -> petRepository.saveAndFlush(entity));
+    }
+
+    @Test
+    void savePetNoOwnerConstraint() {
+        final var entity = createWithName("Odi");
+        assertThrows(DataIntegrityViolationException.class, () -> petRepository.saveAndFlush(entity));
     }
 }

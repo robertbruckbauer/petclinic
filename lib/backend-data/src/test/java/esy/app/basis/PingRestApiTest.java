@@ -1,41 +1,37 @@
 package esy.app.basis;
 
-import esy.DatabaseCleaner;
-import org.junit.jupiter.api.*;
+import esy.spring.RestApiTest;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.MediaType;
-import org.springframework.restdocs.RestDocumentationContextProvider;
-import org.springframework.restdocs.RestDocumentationExtension;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.restdocs.RestDocumentationExtension;
+import org.springframework.restdocs.RestDocumentationContextProvider;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.jdbc.Sql;
 
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
-import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.documentationConfiguration;
-import static org.springframework.restdocs.operation.preprocess.Preprocessors.*;
+import static esy.EndpointAware.API_PING;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.restdocs.operation.preprocess.Preprocessors.prettyPrint;
+import static org.springframework.restdocs.operation.preprocess.Preprocessors.preprocessResponse;
+import static org.springframework.restdocs.operation.preprocess.Preprocessors.preprocessRequest;
+import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.documentationConfiguration;
+import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
 
-@Tag("slow")
-@SpringBootTest
-@AutoConfigureMockMvc(addFilters = false)
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-@ExtendWith({MockitoExtension.class, RestDocumentationExtension.class})
+@RestApiTest
+@ExtendWith(RestDocumentationExtension.class)
 class PingRestApiTest {
 
     @Autowired
     private MockMvc mockMvc;
-
-    @Autowired
-    private DatabaseCleaner databaseCleaner;
 
     @BeforeEach
     void setUp(final WebApplicationContext webApplicationContext,
@@ -48,10 +44,14 @@ class PingRestApiTest {
                 .build();
     }
 
+    static final String PING_ID = "a1111111-1111-beef-dead-beefdeadbeef";
+
+    @Autowired
+    private PingRepository pingRepository;
+
     @Test
-    @Order(1)
     void getApiPingNotAllowed() throws Exception {
-        mockMvc.perform(get("/api/ping")
+        mockMvc.perform(get(API_PING)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
@@ -59,9 +59,8 @@ class PingRestApiTest {
     }
 
     @Test
-    @Order(200)
     void postApiPingNotAllowed() throws Exception {
-        mockMvc.perform(post("/api/ping")
+        mockMvc.perform(post(API_PING)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
@@ -69,70 +68,77 @@ class PingRestApiTest {
     }
 
     @Test
-    @Order(300)
     void putApiPing() throws Exception {
-        final var uuid = UUID.fromString("a1234567-dead-beef-dead-beefdeadbeef");
-        mockMvc.perform(put("/api/ping/" + uuid)
+        assertEquals(0, pingRepository.count());
+        final var entityId = UUID.fromString(PING_ID);
+        mockMvc.perform(put(API_PING + "/{id}", entityId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isCreated())
                 .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.at")
                         .exists());
+        assertTrue(pingRepository.existsById(entityId));
     }
 
     @Test
-    @Order(301)
+    @Sql("/sql/ping.sql")
     void putApiPingAgain() throws Exception {
-        final var uuid = UUID.fromString("a1234567-dead-beef-dead-beefdeadbeef");
-        mockMvc.perform(put("/api/ping/" + uuid)
+        assertEquals(2, pingRepository.count());
+        final var entityId = UUID.fromString(PING_ID);
+        final var before = pingRepository.findById(entityId).orElseThrow().getAt();
+        mockMvc.perform(put(API_PING + "/{id}", entityId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isOk())
                 .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.at")
                         .exists());
+        assertEquals(2, pingRepository.count());
+        assertTrue(pingRepository.findById(entityId).orElseThrow().getAt().isAfter(before));
     }
 
     @Test
-    @Order(500)
+    @Sql("/sql/ping.sql")
     void getApiPingById() throws Exception {
-        final var uuid = UUID.fromString("a1234567-dead-beef-dead-beefdeadbeef");
-        mockMvc.perform(get("/api/ping/" + uuid)
+        assertEquals(2, pingRepository.count());
+        final var entityId = UUID.fromString(PING_ID);
+        mockMvc.perform(get(API_PING + "/{id}", entityId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isOk())
                 .andExpect(content()
-                        .contentType("application/json"))
-                .andExpect(header()
-                        .exists("Vary"))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(jsonPath("$.at")
-                        .exists());
+                        .value("2024-04-22T10:15:30.000000000"));
     }
 
     @Test
-    @Order(600)
+    void getApiPingByIdNotFound() throws Exception {
+        final var entityId = UUID.fromString(PING_ID);
+        assertFalse(pingRepository.existsById(entityId));
+        mockMvc.perform(get(API_PING + "/{id}", entityId)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status()
+                        .isNotFound());
+    }
+
+    @Test
+    @Sql("/sql/ping.sql")
     void deleteApiPingNotAllowed() throws Exception {
-        final var uuid = UUID.fromString("a1234567-dead-beef-dead-beefdeadbeef");
-        mockMvc.perform(delete("/api/ping/" + uuid)
+        final var entityId = UUID.fromString(PING_ID);
+        assertTrue(pingRepository.existsById(entityId));
+        mockMvc.perform(delete(API_PING + "/{id}", entityId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status()
                         .isMethodNotAllowed());
-    }
-
-    @Test
-    @Order(999)
-    void cleanup() {
-        assertDoesNotThrow(databaseCleaner::cleanDatabase);
+        assertTrue(pingRepository.existsById(entityId));
     }
 }

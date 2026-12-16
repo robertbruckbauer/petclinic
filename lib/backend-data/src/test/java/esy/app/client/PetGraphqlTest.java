@@ -1,88 +1,113 @@
 package esy.app.client;
 
-import esy.api.shared.Sex;
-import esy.api.client.Owner;
-import esy.api.client.Pet;
-import esy.GraphqlConfiguration;
-import org.junit.jupiter.api.Tag;
+import esy.api.client.QOwner;
+import esy.api.client.QPet;
+import esy.graphql.GraphqlBuilder;
+import esy.spring.GraphqlTest;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.graphql.test.tester.GraphQlTester;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.jdbc.Sql;
 
-import java.util.List;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.*;
 
-@Tag("fast")
-@GraphQlTest(PetGraphqlController.class)
-@Import(GraphqlConfiguration.class)
-@ExtendWith({MockitoExtension.class})
+@GraphqlTest
 class PetGraphqlTest {
 
     @Autowired
     private GraphQlTester graphQlTester;
 
-    @MockitoBean
+    @Autowired
     private PetRepository petRepository;
 
-    @MockitoBean
-    private OwnerRepository ownerRepository;
-
-    static Pet createWithName(final String name) {
-        return Pet.fromJson("""
-                {
-                    "name":"%s",
-                    "born":"2021-04-22",
-                    "species":"Cat",
-                    "sex":"M"
-                }
-                """.formatted(name));
-    }
-
-    static Owner createOwner(final String name) {
-        return Owner.fromJson("""
-                {
-                    "name":"%s",
-                    "title":"Mr."
-                }
-                """.formatted(name));
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql"})
+    void queryAllPet() {
+        assertEquals(3, petRepository.count());
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("allPet")
+                        .addField(QPet.pet.name)
+                        .addField(QPet.pet.sex)
+                        .addField(QPet.pet.owner, s -> s
+                                .addField(QOwner.owner.name))
+                        .writeJson())
+                .execute();
+        assertNotNull(data);
+        data.path("allPet")
+                .entityList(Object.class)
+                .hasSize(3);
+        data.path("allPet[?(@.name == 'Odi')].sex")
+                .hasValue()
+                .entityList(String.class)
+                .containsExactly("M");
+        data.path("allPet[*].owner.name")
+                .hasValue()
+                .entityList(String.class)
+                .containsExactly("Emma Milner", "Emma Milner", "Emma Milner");
     }
 
     @Test
-    void queryAllPet() {
-        final var value = createWithName("Tom")
-                .setOwner(createOwner("Alice Cooper"));
-        when(petRepository.findAll())
-                .thenReturn(List.of(value));
-        when(ownerRepository.findAllById(anySet()))
-                .thenReturn(List.of(value.getOwner()));
-        final var data = graphQlTester
-                .document("""
-                        {allPet{name sex owner{name}}}
-                        """)
+    @Sql({"/sql/owner.sql", "/sql/pet.sql"})
+    void queryPetById() {
+        final var entity = petRepository
+                .findOne(QPet.pet.name.eq("Odi"))
+                .orElseThrow();
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("petById")
+                        .setArgument("id", entity.getId())
+                        .addField(QPet.pet.id)
+                        .addField(QPet.pet.name)
+                        .addField(QPet.pet.born)
+                        .addField(QPet.pet.species)
+                        .addField(QPet.pet.sex)
+                        .addField(QPet.pet.owner, s -> s
+                                .addField(QOwner.owner.id)
+                                .addField(QOwner.owner.name))
+                        .writeJson())
                 .execute();
         assertNotNull(data);
-        data.path("allPet[0].name")
+        data.path("petById.id")
                 .hasValue()
                 .entity(String.class)
-                .isEqualTo(value.getName());
-        data.path("allPet[0].sex")
-                .hasValue()
-                .entity(Sex.class)
-                .isEqualTo(value.getSex());
-        data.path("allPet[0].owner.name")
+                .isEqualTo(entity.getId().toString());
+        data.path("petById.name")
                 .hasValue()
                 .entity(String.class)
-                .isEqualTo(value.getOwner().getName());
-        verify(petRepository).findAll();
-        verifyNoMoreInteractions(petRepository);
-        verify(ownerRepository).findAllById(anySet());
-        verifyNoMoreInteractions(ownerRepository);
+                .isEqualTo("Odi");
+        data.path("petById.born")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo("2021-04-01");
+        data.path("petById.species")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo("Dog");
+        data.path("petById.sex")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo("M");
+        data.path("petById.owner.id")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo(entity.getOwner().getId().toString());
+        data.path("petById.owner.name")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo("Emma Milner");
+    }
+
+    @Test
+    void queryPetByIdNotFound() {
+        assertEquals(0, petRepository.count());
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("petById")
+                        .setArgument("id", "c1111111-1111-beef-dead-beefdeadbeef")
+                        .addField(QPet.pet.name)
+                        .writeJson())
+                .execute();
+        assertNotNull(data);
+        data.path("petById")
+                .valueIsNull();
     }
 }

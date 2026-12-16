@@ -1,88 +1,97 @@
 package esy.app.client;
 
 import esy.api.client.Owner;
-import org.junit.jupiter.api.Tag;
+import esy.api.client.QOwner;
+import esy.rest.JsonJpaBuilder;
+import esy.spring.RepositoryTest;
+import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.Rollback;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.test.context.jdbc.Sql;
 
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@Tag("slow")
-@SpringBootTest
-@Transactional
-@Rollback(true)
+@RepositoryTest
 public class OwnerRepositoryTest {
 
     @Autowired
     private OwnerRepository ownerRepository;
 
-    Owner createWithName(final String name) {
-        return Owner.fromJson("""
-            {
-                "name":"%s",
-                "title":"Mr.",
-                "address":"Bergweg 1, 5400 Hallein",
-                "contact":"+43 660 5557683"
-            }
-            """.formatted(name));
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "Jörg Weiß",
-            "Bärbel Krüger"
-    })
-    void saveOwner(final String name) {
-        final var value0 = createWithName(name);
-        assertFalse(value0.isPersisted());
-        assertEquals(0L, value0.getVersion());
-        assertNotNull(value0.getId());
-        assertEquals(name, value0.getName());
-        assertEquals("Mr.", value0.getTitle());
-        assertNotNull(value0.getAddress());
-        assertNotNull(value0.getContact());
-
-        final var value1 = ownerRepository.save(value0);
-        assertNotNull(value1);
-        assertNotSame(value0, value1);
-        assertTrue(value1.isPersisted());
-        assertEquals(0L, value1.getVersion());
-        assertTrue(value1.isEqual(value0));
-    }
-
-    @Test
-    void findOwner() {
-        final var name = "Max Mustermann";
-        final var value = ownerRepository.save(createWithName(name));
-        assertTrue(ownerRepository.existsById(value.getId()));
-        assertTrue(ownerRepository.findById(value.getId()).orElseThrow().isEqual(value));
+    static Owner createWithName(final String name) {
+        return JsonJpaBuilder.of(Owner.class)
+                .setValue(QOwner.owner.name, name)
+                .setValue(QOwner.owner.address, "Bergweg 1, 5400 Hallein")
+                .setValue(QOwner.owner.contact, "+43 660 5557683")
+                .build();
     }
 
     @Test
     void findOwnerNoElement() {
-        final var uuid = UUID.randomUUID();
-        assertFalse(ownerRepository.existsById(uuid));
-        assertFalse(ownerRepository.findById(uuid).isPresent());
+        assertEquals(0, ownerRepository.count());
+        assertTrue(ownerRepository.findAll().isEmpty());
+        final var entityId = UUID.randomUUID();
+        assertFalse(ownerRepository.existsById(entityId));
+        assertFalse(ownerRepository.findById(entityId).isPresent());
     }
 
     @Test
-    void findAll() {
-        final var value1 = ownerRepository.save(createWithName("Max Mustermann"));
-        final var value2 = ownerRepository.save(createWithName("Mia Musterfrau"));
-        final var value3 = ownerRepository.save(createWithName("Jet Li"));
+    @Sql("/sql/owner.sql")
+    void findOwner() {
         assertEquals(3, ownerRepository.count());
-        final var allValue = ownerRepository.findAll();
-        assertEquals(3, allValue.size());
-        assertTrue(allValue.remove(value1));
-        assertTrue(allValue.remove(value2));
-        assertTrue(allValue.remove(value3));
-        assertTrue(allValue.isEmpty());
+        final var allEntity = ownerRepository.findAll();
+        final var entityId = allEntity.getFirst().getId();
+        assertTrue(ownerRepository.existsById(entityId));
+        assertTrue(ownerRepository.findById(entityId).isPresent());
+        assertTrue(ownerRepository.findOne(QOwner.owner.name.eq("Toby Elsden")).isPresent());
+        assertTrue(ownerRepository.findOne(QOwner.owner.name.eq("Emma Milner")).isPresent());
+        assertTrue(ownerRepository.findOne(QOwner.owner.name.eq("Dave Milner")).isPresent());
+    }
+
+    static Stream<Owner> saveOwner() {
+        return Stream.of(
+                createWithName("Jörg Weiß"),
+                JsonJpaBuilder.of(Owner.class)
+                        .setValue(QOwner.owner.name, "Bärbel Krüger")
+                        .setValue(QOwner.owner.title, "Dr.")
+                        .setValue(QOwner.owner.address, "Domplatz 2, 5020 Salzburg")
+                        .setValue(QOwner.owner.contact, "me@we.com")
+                        .build());
+    }
+
+    @ParameterizedTest
+    @MethodSource
+    @Sql("/sql/owner.sql")
+    void saveOwner(final Owner entity0) {
+        assertFalse(entity0.isPersisted());
+        assertEquals(0L, entity0.getVersion());
+        assertNotNull(entity0.getId());
+
+        final var entity1 = ownerRepository.saveAndFlush(entity0);
+        assertNotNull(entity1);
+        assertNotSame(entity0, entity1);
+        assertTrue(entity1.isPersisted());
+        assertEquals(0L, entity1.getVersion());
+        assertTrue(entity1.isEqual(entity0));
+    }
+
+    @Test
+    @Sql("/sql/owner.sql")
+    void saveOwnerUniqueConstraint() {
+        final var entity = createWithName("Toby Elsden");
+        assertThrows(DataIntegrityViolationException.class, () -> ownerRepository.saveAndFlush(entity));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    void saveOwnerNotNullConstraint(final String name) {
+        final var entity = createWithName(name);
+        assertThrows(ConstraintViolationException.class, () -> ownerRepository.saveAndFlush(entity));
     }
 }

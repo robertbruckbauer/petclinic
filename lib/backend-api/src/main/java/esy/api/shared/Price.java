@@ -47,7 +47,7 @@ public final class Price {
 
     public static Price of(final BigDecimal value, final Currency currency) {
         final var price = new Price();
-        price.value = value;
+        price.value = value.setScale(2, RoundingMode.HALF_UP);
         price.currency = currency;
         return price;
     }

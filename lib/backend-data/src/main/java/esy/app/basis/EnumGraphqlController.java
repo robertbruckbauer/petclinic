@@ -15,7 +15,7 @@ public class EnumGraphqlController {
 
     private final EnumRepository enumRepository;
 
-    @Transactional
+    @Transactional(readOnly = true)
     @QueryMapping
     public List<Enum> allEnum(@Argument final String art) {
         return enumRepository.findAll(art);

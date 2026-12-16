@@ -1,13 +1,23 @@
+scalar BigDecimal
+scalar Currency
 scalar LocalDate
 scalar LocalTime
 scalar Long
 type Query {
     allEnum(art: String!): [Enum]
+    countContact: Int!
+    allContactByTitle(title: String!): [Contact]
+    contactById(id: ID!): Contact
+    contactByName(name: String!): Contact
+    countLocation: Int!
+    locationById(id: ID!): Location
     allOwner: [Owner]
     ownerById(id: ID!): Owner
     ownerByName(name: String!): Owner
     allPet: [Pet]
     petById(id: ID!): Pet
+    countSale: Int!
+    saleById(id: ID!): Sale
     allVet: [Vet]
     vetById(id: ID!): Vet
     vetByName(name: String!): Vet

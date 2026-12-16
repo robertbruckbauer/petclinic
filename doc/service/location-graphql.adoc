@@ -1,0 +1,59 @@
+= Location GraphQL API
+
+GraphQL API for querying locations in the retail application.
+A location is the place where a sale took place.
+It provides query operations to count locations and to find a location by identifier.
+
+== Model
+
+=== Location
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Location.adoc[]
+
+The schema type `Location` defines properties, collections and relations.
+
+.Schema
+[source,graphql,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Location.gqls[]
+----
+
+== Queries
+
+=== Collection queries
+
+==== `countLocation`
+
+This query returns the number of locations in the system.
+
+.Query Definition
+[source,graphql,options="nowrap"]
+----
+countLocation: Int!
+----
+
+*Returns:*
+
+The number of persisted `Location` objects.
+Returns `0` if no locations exist.
+
+=== Object queries
+
+==== `locationById`
+
+This query returns a single location by unique identifier.
+
+.Query Definition
+[source,graphql,options="nowrap"]
+----
+locationById(id: ID!): Location
+----
+
+*Arguments:*
+
+`id` (ID, required)::
+The unique identifier of the location (UUID format).
+
+*Returns:*
+
+A `Location` object if found, or null if no location exists with the given identifier.

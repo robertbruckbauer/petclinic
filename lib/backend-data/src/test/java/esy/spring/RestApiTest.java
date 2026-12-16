@@ -10,6 +10,7 @@ import java.lang.annotation.*;
 
 /**
  * Shared {@code @SpringBootTest} stack for REST API tests.
+ * Does not configure Spring REST Docs — each test class opts in explicitly when snippets are required.
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
@@ -19,6 +20,6 @@ import java.lang.annotation.*;
 @SpringBootTest
 @Transactional
 @Rollback(true)
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 public @interface RestApiTest {
 }

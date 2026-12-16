@@ -1,0 +1,11 @@
+A `Sale` is one paid basket.
+The `externalId` attribute is required, not blank and unique.
+The `cancelled` attribute is a `boolean` that defaults to `false`; `true` means the sale is no longer active.
+The `priceTotal` attribute is a mandatory embedded `Price` in EUR.
+It is derived from the products of the sale and read-only for clients.
+The `customer` relation is a mandatory many-to-one relation to a `Contact`.
+The `pointOfSale` relation is a mandatory many-to-one relation to a `Location`.
+The `allLabel` attribute is a sorted unique collection of `String`; it may be empty.
+The `allOption` attribute is a sorted unique embedded collection of `Option`; it may be empty.
+The `allProduct` relation is an ordered one-to-many relation to `Product`; it may be empty.
+The `invoice` relation is an optional one-to-one relation to an `Invoice`; it is the inverse side of `Invoice.sale` and each sale has at most one invoice.

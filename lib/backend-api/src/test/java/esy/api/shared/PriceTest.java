@@ -22,6 +22,13 @@ class PriceTest {
     }
 
     @Test
+    void ofRoundsHalfUpToTwoDigits() {
+        assertEquals(new BigDecimal("12.35"), Price.of("12.345").getValue());
+        assertEquals(new BigDecimal("12.35"), Price.of("12.346").getValue());
+        assertEquals(new BigDecimal("12.34"), Price.of(new BigDecimal("12.344"), Currency.getInstance("EUR")).getValue());
+    }
+
+    @Test
     void ofDefault() {
         final var price = new Price();
         assertEquals(new BigDecimal("0.00"), price.getValue());

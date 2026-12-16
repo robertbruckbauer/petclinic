@@ -31,13 +31,13 @@ public class VisitGraphqlController {
     private final VetRepository vetRepository;
 
     @QueryMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Visit> allVisit() {
         return visitRepository.findAll();
     }
 
     @QueryMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Visit> allVisitAt(@Argument final LocalDate date) {
         final var query = QVisit.visit.date.eq(date);
         final var order = QVisit.visit.date.asc();
@@ -47,7 +47,7 @@ public class VisitGraphqlController {
     }
 
     @QueryMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Visit> allVisitByPetId(@Argument("id") final UUID petId) {
         final var query = QVisit.visit.pet.id.eq(petId);
         final var order = QVisit.visit.date.asc();
@@ -57,7 +57,7 @@ public class VisitGraphqlController {
     }
 
     @QueryMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Visit> allVisitByVetId(@Argument("id") final UUID vetId) {
         final var query = QVisit.visit.vet.id.eq(vetId);
         final var order = QVisit.visit.date.asc();
@@ -67,7 +67,7 @@ public class VisitGraphqlController {
     }
 
     @BatchMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public Mono<Map<Visit, Pet>> pet(final List<Visit> allVisit) {
         final var allPetId = allVisit
                 .stream()
@@ -84,7 +84,7 @@ public class VisitGraphqlController {
     }
 
     @BatchMapping
-    @Transactional
+    @Transactional(readOnly = true)
     public Mono<Map<Visit, Vet>> vet(final List<Visit> allVisit) {
         final var allVetId = allVisit
                 .stream()

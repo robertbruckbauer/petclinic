@@ -9,13 +9,5 @@ updated: 2026-12-16
 
 # Domain — map of contents
 
-Relationship/context notes for the clinic's core entities.
-Exact field/value-object definitions are in `glossary.md`.
-
-- [glossary.md](glossary.md) — where entity/value-object definitions actually live (`arc42` chapter 12).
-- [owner.md](owner.md) — the clinic's client, who brings pets in for treatment.
-- [pet.md](pet.md) — an animal treated at the clinic, belonging to exactly one owner.
-- [vet.md](vet.md) — a clinic veterinarian who conducts visits.
-- [visit.md](visit.md) — a single examination of a pet by a vet.
-
-↑ [Vault index](../index.md)
+No current notes.
+Domain facts belong in OpenSpec, `doc/service`, and the arc42 glossary — not here unless a true deviation or workaround appears.

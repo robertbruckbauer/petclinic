@@ -1,169 +1,168 @@
 package esy.app.clinic;
 
-import com.querydsl.core.types.OrderSpecifier;
-import com.querydsl.core.types.dsl.BooleanExpression;
-import esy.api.client.Pet;
-import esy.api.clinic.Vet;
-import esy.api.clinic.Visit;
-import esy.GraphqlConfiguration;
-import esy.app.client.PetRepository;
-import org.junit.jupiter.api.Tag;
+import esy.api.client.QPet;
+import esy.api.clinic.QVet;
+import esy.api.clinic.QVisit;
+import esy.graphql.GraphqlBuilder;
+import esy.spring.GraphqlTest;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.graphql.test.tester.GraphQlTester;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-
-import java.time.LocalDate;
-import java.util.List;
+import org.springframework.test.context.jdbc.Sql;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.*;
 
-@Tag("fast")
-@GraphQlTest(VisitGraphqlController.class)
-@Import(GraphqlConfiguration.class)
-@ExtendWith({MockitoExtension.class})
+@GraphqlTest
 class VisitGraphqlTest {
+
+    static final String PET_ID = "c2222222-2222-beef-dead-beefdeadbeef";
+    static final String VET_ID = "d1111111-1111-beef-dead-beefdeadbeef";
 
     @Autowired
     private GraphQlTester graphQlTester;
 
-    @MockitoBean
+    @Autowired
     private VisitRepository visitRepository;
 
-    @MockitoBean
-    private PetRepository petRepository;
-
-    @MockitoBean
-    private VetRepository vetRepository;
-
-    static Visit createWithText(final String text) {
-        return Visit.fromJson("""
-            {
-                "date":"2021-04-22",
-                "time":"13:27",
-                "text":"%s"
-            }
-            """.formatted(text));
-    }
-
-    static Pet createPet(final String name) {
-        return Pet.fromJson("""
-            {
-                "name":"%s",
-                "born":"2021-04-22",
-                "species":"Cat"
-            }
-            """.formatted(name));
-    }
-
-    static Vet createVet(final String name) {
-        return Vet.fromJson("""
-            {
-                "name":"%s"
-            }
-            """.formatted(name));
-    }
-
     @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
     void queryAllVisit() {
-        final var value = createWithText("Lorem ipsum.");
-        when(visitRepository.findAll())
-                .thenReturn(List.of(value));
-        final var data = graphQlTester
-                .document("{allVisit{text billable duration}}")
+        assertEquals(3, visitRepository.count());
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("allVisit")
+                        .addField(QVisit.visit.text)
+                        .addField(QVisit.visit.billable)
+                        .addField(QVisit.visit.duration)
+                        .writeJson())
                 .execute();
         assertNotNull(data);
-        data.path("allVisit[0].text")
+        data.path("allVisit")
+                .entityList(Object.class)
+                .hasSize(3);
+        data.path("allVisit[?(@.text == 'Vaccination')].billable")
                 .hasValue()
-                .entity(String.class)
-                .isEqualTo(value.getText());
-        data.path("allVisit[0].billable")
+                .entityList(Boolean.class)
+                .containsExactly(true);
+        data.path("allVisit[?(@.text == 'Vaccination')].duration")
                 .hasValue()
-                .entity(Boolean.class)
-                .isEqualTo(value.isBillable());
-        data.path("allVisit[0].duration")
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo(value.getDuration().toString());
-        verify(visitRepository).findAll();
-        verifyNoMoreInteractions(visitRepository);
-        verifyNoInteractions(petRepository);
-        verifyNoInteractions(vetRepository);
+                .entityList(String.class)
+                .containsExactly("PT30M");
     }
 
     @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
     void queryAllVisitWithPetAndVet() {
-        final var value = createWithText("Ipso facto.")
-                .setPet(createPet("Tom"))
-                .setVet(createVet("Dr. Smith"));
-        when(visitRepository.findAll())
-                .thenReturn(List.of(value));
-        when(petRepository.findAllById(any()))
-                .thenReturn(List.of(value.getPet()));
-        when(vetRepository.findAllById(any()))
-                .thenReturn(List.of(value.getVet()));
-        final var data = graphQlTester
-                .document("{allVisit{text pet{name} vet{name}}}")
+        assertEquals(3, visitRepository.count());
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("allVisit")
+                        .addField(QVisit.visit.text)
+                        .addField(QVisit.visit.pet, s -> s
+                                .addField(QPet.pet.name))
+                        .addField(QVisit.visit.vet, s -> s
+                                .addField(QVet.vet.name))
+                        .writeJson())
                 .execute();
         assertNotNull(data);
-        data.path("allVisit[0].text")
+        data.path("allVisit[?(@.text == 'Vaccination')].pet.name")
                 .hasValue()
-                .entity(String.class)
-                .isEqualTo(value.getText());
-        data.path("allVisit[0].pet.name")
+                .entityList(String.class)
+                .containsExactly("Odi");
+        data.path("allVisit[?(@.text == 'Vaccination')].vet.name")
                 .hasValue()
-                .entity(String.class)
-                .isEqualTo(value.getPet().getName());
-        data.path("allVisit[0].vet.name")
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo(value.getVet().getName());
-        verify(visitRepository).findAll();
-        verifyNoMoreInteractions(visitRepository);
-        verify(petRepository).findAllById(any());
-        verifyNoMoreInteractions(petRepository);
-        verify(vetRepository).findAllById(any());
-        verifyNoMoreInteractions(vetRepository);
+                .entityList(String.class)
+                .containsExactly("Alex Fleming");
+        data.path("allVisit[?(@.text == 'Walk-in')].vet")
+                .entityList(Object.class)
+                .containsExactly((Object) null);
     }
 
     @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
     void queryAllVisitAt() {
-        final var date = "2021-04-22";
-        final var text = "Lorem tempus.";
-        final var value = Visit.fromJson("""
-                {
-                    "date":"%s",
-                    "text":"%s"
-                }
-                """.formatted(date, text));
-        when(visitRepository.findAll(any(BooleanExpression.class), any(OrderSpecifier.class)))
-                .thenReturn(List.of(value));
-        final var data = graphQlTester
-                .document("""
-                        {allVisitAt(date: "%s"){text}}
-                        """.formatted(date))
+        final var date = "2021-04-21";
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("allVisitAt")
+                        .setArgument("date", date)
+                        .addField(QVisit.visit.date)
+                        .addField(QVisit.visit.time)
+                        .addField(QVisit.visit.text)
+                        .writeJson())
                 .execute();
         assertNotNull(data);
+        data.path("allVisitAt")
+                .entityList(Object.class)
+                .hasSize(1);
+        data.path("allVisitAt[0].date")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo(date);
+        data.path("allVisitAt[0].time")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo("11:00:00");
         data.path("allVisitAt[0].text")
                 .hasValue()
                 .entity(String.class)
-                .isEqualTo(text);
-        final var queryCaptor = ArgumentCaptor.<BooleanExpression>captor();
-        final var orderCaptor = ArgumentCaptor.<OrderSpecifier<LocalDate>>captor();
-        verify(visitRepository).findAll(queryCaptor.capture(), orderCaptor.capture());
-        verifyNoMoreInteractions(visitRepository);
-        verifyNoInteractions(petRepository);
-        verifyNoInteractions(vetRepository);
-        assertEquals("visit.date = " + date,
-                queryCaptor.getValue().toString());
-        assertEquals("visit.date ASC",
-                orderCaptor.getValue().toString());
+                .isEqualTo("Check-up");
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void queryAllVisitByPetId() {
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("allVisitByPetId")
+                        .setArgument("id", PET_ID)
+                        .addField(QVisit.visit.date)
+                        .addField(QVisit.visit.text)
+                        .writeJson())
+                .execute();
+        assertNotNull(data);
+        data.path("allVisitByPetId")
+                .entityList(Object.class)
+                .hasSize(2);
+        data.path("allVisitByPetId[0].text")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo("Check-up");
+        data.path("allVisitByPetId[1].text")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo("Walk-in");
+    }
+
+    @Test
+    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
+    void queryAllVisitByVetId() {
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("allVisitByVetId")
+                        .setArgument("id", VET_ID)
+                        .addField(QVisit.visit.date)
+                        .addField(QVisit.visit.text)
+                        .writeJson())
+                .execute();
+        assertNotNull(data);
+        data.path("allVisitByVetId")
+                .entityList(Object.class)
+                .hasSize(1);
+        data.path("allVisitByVetId[0].text")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo("Vaccination");
+    }
+
+    @Test
+    void queryAllVisitAtNoElement() {
+        assertEquals(0, visitRepository.count());
+        final var data = graphQlTester.document(GraphqlBuilder
+                        .query("allVisitAt")
+                        .setArgument("date", "2021-04-21")
+                        .addField(QVisit.visit.text)
+                        .writeJson())
+                .execute();
+        assertNotNull(data);
+        data.path("allVisitAt")
+                .entityList(Object.class)
+                .hasSize(0);
     }
 }

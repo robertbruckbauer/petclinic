@@ -199,6 +199,25 @@ For item and association resources, pass a URI template with path variables to `
 
 Tests show pretty-printed JSON structures with `.andDo(print())`.
 
+Tests generate asciidoc fragments with `.alwaysDo(document())`.
+Register `RestDocumentationExtension.class` with `@ExtendWith`.
+Rebuild `MockMvc` in `@BeforeEach`:
+
+.Example
+[source,java,options="nowrap"]
+----
+@BeforeEach
+void setUp(final WebApplicationContext webApplicationContext,
+           final RestDocumentationContextProvider restDocumentation) {
+    mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext)
+            .apply(documentationConfiguration(restDocumentation))
+            .alwaysDo(document("{method-name}",
+                    preprocessRequest(prettyPrint()),
+                    preprocessResponse(prettyPrint())))
+            .build();
+}
+----
+
 === Test for the happy path of a GET collection operation
 
 .Example for empty collections

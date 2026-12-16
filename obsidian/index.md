@@ -10,20 +10,25 @@ related:
   - security/moc.md
   - testing/moc.md
 status: current
-updated: 2026-11-22
+updated: 2026-12-16
 ---
 
 # Obsidian knowledge graph — vault index
 
-Entry point into this vault. Each of the eight categories has its own map of contents (MOC) linking and briefly describing its notes — this page only links the eight MOCs, it does not duplicate their content. See `AGENTS.md`'s "Documentation" section for how this graph relates to `arc42`, `openspec`, and the other documentation systems, and for the truth-model precedence order.
+Entry point into this vault.
+Each of the eight categories has its own map of contents (MOC) linking and briefly describing its notes — this page only links the eight MOCs, it does not duplicate their content.
 
-- [domain/moc.md](domain/moc.md) — the clinic's core entities (Owner, Pet, Vet, Visit) and their relationships.
-- [architecture/moc.md](architecture/moc.md) — cross-cutting structural patterns; decisions and risks live in `arc42`, not here.
-- [backend/moc.md](backend/moc.md) — Spring REST/GraphQL backend patterns and conventions.
-- [security/moc.md](security/moc.md) — access-control-adjacent code as it exists today.
-- [database/moc.md](database/moc.md) — schema, migration, and test-data conventions.
-- [testing/moc.md](testing/moc.md) — which test layer a change belongs in, and each layer's conventions.
-- [building/moc.md](building/moc.md) — build tooling and CI/CD conventions.
-- [context/moc.md](context/moc.md) — curated minimum-reading-order entry points per task shape.
+This graph records **deviations from implementation guides and workarounds** only.
+Expected behaviour lives in `openspec/`, `doc/backend`, `doc/migrate`, and `arc42` — do not restate it here.
+See root `AGENTS.md` for documentation roles and truth-model precedence.
+
+- [domain/moc.md](domain/moc.md) — domain deviations and workarounds (none currently).
+- [architecture/moc.md](architecture/moc.md) — architecture deviations and workarounds (none currently); decisions and risks live in `arc42`.
+- [backend/moc.md](backend/moc.md) — backend SDR/GraphQL/runtime pitfalls and third-party workarounds.
+- [security/moc.md](security/moc.md) — security-adjacent pitfalls that guides do not already prescribe.
+- [database/moc.md](database/moc.md) — database deviations and workarounds (none currently).
+- [testing/moc.md](testing/moc.md) — test-fixture and assertion pitfalls.
+- [building/moc.md](building/moc.md) — build and docs-tooling pitfalls.
+- [context/moc.md](context/moc.md) — curated entry points (none currently under the deviations-only role).
 
 New notes are added to their category's MOC in the same change that adds the note — see the `obsidian-maintainer` skill.

@@ -1,0 +1,56 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+    <changeSet id="1" author="robert">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="sale" /></not>
+        </preConditions>
+        <createTable tableName="sale">
+            <column name="version" type="BIGINT" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id" type="UUID">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="external_id" type="VARCHAR(512)" defaultValue="">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cancelled" type="VARCHAR(1)" defaultValue="F">
+                <constraints nullable="false"/>
+            </column>
+            <column name="price_total_value" type="DECIMAL(19, 2)" defaultValueNumeric="0.00">
+                <constraints nullable="false"/>
+            </column>
+            <column name="price_total_currency" type="VARCHAR(3)" defaultValue="EUR">
+                <constraints nullable="false"/>
+            </column>
+            <column name="customer_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="point_of_sale_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint
+                constraintName="uk_sale"
+                tableName="sale"
+                columnNames="external_id"
+        />
+        <addForeignKeyConstraint
+                constraintName="fk_sale_customer_id"
+                baseTableName="sale"
+                baseColumnNames="customer_id"
+                referencedTableName="contact"
+                referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+                constraintName="fk_sale_point_of_sale_id"
+                baseTableName="sale"
+                baseColumnNames="point_of_sale_id"
+                referencedTableName="location"
+                referencedColumnNames="id"
+        />
+    </changeSet>
+</databaseChangeLog>
