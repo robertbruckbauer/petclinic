@@ -95,9 +95,14 @@ Do not add new queries in `Query.gqls`.
 
 Include the collection in selection sets; assert size/membership without fixed order.
 
+### Update backend test set BackendTestset.java
+
+If collection is mandatory update existing test data with a default value.
+
 ## Validation checklist
 
-- [ ] Run the tests created or updated by this skill and confirm they pass
+- [ ] `./gradlew format` succeeds
+- [ ] `./gradlew check` succeeds
 
 ## Task output
 

@@ -113,9 +113,14 @@ Use `doc/backend/json-jpa-entity.adoc` and `doc/backend/json-jpa-graphql-control
 
 Use `doc/backend/json-jpa-entity.adoc` and `doc/backend/json-jpa-graphql-controller.adoc` as the implementation baselines.
 
+### Update backend test set BackendTestset.java
+
+Add seed data for `{Entity}`.
+
 ## Validation checklist
 
-- [ ] Run the tests created or updated by this skill and confirm they pass
+- [ ] `./gradlew format` succeeds
+- [ ] `./gradlew check` succeeds
 
 ## Task output
 

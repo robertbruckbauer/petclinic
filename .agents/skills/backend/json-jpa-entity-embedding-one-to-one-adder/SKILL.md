@@ -141,9 +141,14 @@ Use `doc/backend/json-jpa-entity.adoc` and `doc/backend/json-jpa-graphql-control
 Update selection sets and asserts when the embedding is present.
 Do not create a new test solely for the embedding.
 
+### Update backend test set BackendTestset.java
+
+If embedding is mandatory update existing test data with a default value.
+
 ## Validation checklist
 
-- [ ] Run the tests created or updated by this skill and confirm they pass
+- [ ] `./gradlew format` succeeds
+- [ ] `./gradlew check` succeeds
 
 ## Task output
 

@@ -59,9 +59,14 @@ Use `doc/backend/json-jpa-entity.adoc` and `doc/backend/json-jpa-change-handler.
 Add new or enhance an existing test that causes `{Entity}` to `registerEvent` and `saveAndFlush`.
 Assert the sibling side effect of `{method}` in the same persistence outcome.
 
+### Update backend test set BackendTestset.java
+
+No changes.
+
 ## Validation checklist
 
-- [ ] Run the tests created or updated by this skill and confirm they pass
+- [ ] `./gradlew format` succeeds
+- [ ] `./gradlew check` succeeds
 
 ## Task output
 

@@ -40,6 +40,10 @@ Use `doc/backend/endpoint.adoc` as the implementation baseline.
 Check schema files against entity definitions.
 Check coverage with tests.
 
+### Update backend test set BackendTestset.java
+
+No changes.
+
 ## Validation checklist
 
 - [ ] `./gradlew format` succeeds

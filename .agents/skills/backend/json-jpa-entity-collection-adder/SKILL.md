@@ -110,7 +110,7 @@ If collection is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new collection.
 Do not create a new test for the collection.
 
-### Update Server test set ServerTestset.java
+### Update backend test set BackendTestset.java
 
 If collection is mandatory update existing test data with a default value.
 

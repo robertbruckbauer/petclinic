@@ -110,9 +110,14 @@ Use `doc/backend/json-jpa-entity.adoc` and `doc/backend/json-jpa-graphql-control
 Update existing tests with asserts for the new property.
 Do not create a new test solely for the property.
 
+### Update backend test set BackendTestset.java
+
+If property is mandatory update existing test data with a default value.
+
 ## Validation checklist
 
-- [ ] Run the tests created or updated by this skill and confirm they pass
+- [ ] `./gradlew format` succeeds
+- [ ] `./gradlew check` succeeds
 
 ## Task output
 

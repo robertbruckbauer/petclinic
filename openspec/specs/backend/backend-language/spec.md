@@ -44,3 +44,23 @@ The backend modules place their Java types under the `esy` package path.
 - **GIVEN** the module's Java sources are inspected
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path esy
+
+### Requirement: The backend runnable entrypoint SHALL be BackendRunner in package esy.backend
+
+The `app/backend` module exposes a Spring Boot application entrypoint named `BackendRunner` under package `esy.backend`, with a companion `BackendTestset` seed runner in the same package.
+This matches the artifact naming in root `AGENTS.md` for `app/backend`.
+
+#### Scenario: backend main class is BackendRunner
+- **GIVEN** the `app/backend` main sources are inspected
+- **WHEN** the Spring Boot application entrypoint is identified
+- **THEN** it is `esy.backend.BackendRunner`
+
+#### Scenario: backend demo seed runner is BackendTestset
+- **GIVEN** the `app/backend` main sources are inspected
+- **WHEN** the CommandLineRunner used to seed demo data is identified
+- **THEN** it is `esy.backend.BackendTestset`
+
+#### Scenario: backend entrypoint scans the esy base package
+- **GIVEN** `BackendRunner` is annotated as a Spring Boot application
+- **WHEN** component scanning is configured
+- **THEN** it includes the base package path `esy` so types under `esy.app` and sibling packages are loaded

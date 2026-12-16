@@ -192,4 +192,4 @@ For Liquibase script files (*.xml):
 
 | Artifact | Pattern | Location |
 |---|---|---|
-| Runner | `MigrateRunner.java` | `src/main/java/esy/migrate` |
+| Runner | `MigrateRunner.java` | `src/main/java/esy/migrate/` |

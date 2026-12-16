@@ -110,7 +110,7 @@ If relation is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new relation.
 Do not create a new test for the relation.
 
-### Update Server test set ServerTestset.java
+### Update backend test set BackendTestset.java
 
 If relation is mandatory update existing test data with a default value.
 

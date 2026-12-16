@@ -41,6 +41,10 @@ Implement a test which verifies the text.
 
 Add a GraphQL type for the enum.
 
+### Update backend test set BackendTestset.java
+
+No changes.
+
 ## Validation checklist
 
 - [ ] `./gradlew format` succeeds

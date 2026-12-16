@@ -175,6 +175,9 @@ Current clinic RestApiTests use `@TestMethodOrder(MethodOrderer.OrderAnnotation.
 Target design (`doc/backend/json-jpa-rest-controller.adoc`):
 
 - Annotate with `@RestApiTest` (not a hand-rolled `@SpringBootTest` stack).
+  Keep `@RestApiTest` free of side effects (no RestDocs, no MockMvc rebuild).
+- **Keep** Spring REST Docs on each `{Entity}RestApiTest` explicitly: `@ExtendWith(RestDocumentationExtension.class)` plus `@BeforeEach` MockMvc setup with `documentationConfiguration` and `alwaysDo(document("{method-name}", …))` so `doc/service/` Asciidoctor includes keep working.
+  Do not introduce an `AbstractRestApiTest` base class for that.
 - **Do not** use `@Order` / `TestMethodOrder` — tests must not depend on execution sequence.
 - Each test builds its own state; changes must not persist between tests (`@Transactional` / `@Rollback` via the meta-annotation).
 - Seed with `@Sql` on the test method (and only the fixtures that method needs).
@@ -268,6 +271,11 @@ flowchart LR
 
 - Skills: entity-creator; embedding-one-to-one for optional `Address` (shared); property adders.
 - Unique `name`; REST `/api/contact`; GraphQL `countContact`, `allContactByTitle`, `contactById`, `contactByName`.
+- After Contact (and its SQL fixtures) exist, port crystal feature RestApi tests into `lib/backend-data/src/test/java/esy/rest` (adapt packages to `esy`, use `API_CONTACT` / `ContactRepository` / `contact.sql`):
+  - `FilteringRestApiTest` from crystal `com.skidata.rest.FilteringRestApiTest`
+  - `PagingRestApiTest` from crystal `com.skidata.rest.PagingRestApiTest`
+  - `SortingRestApiTest` from crystal `com.skidata.rest.SortingRestApiTest`
+  - `CachingRestApiTest` from crystal `com.skidata.rest.VersionRestApiTest` (rename so it is not confused with the `/version` REST API)
 
 ### 4c Sale + Product + within-TX totals
 
@@ -357,7 +365,7 @@ Each numbered item ends with a summary and waits for the user’s commitment to 
 2. Phase 1 tech pins
 3. Phase 2 align Owner → Pet → Vet → Visit (then Enum/Ping); RestApi/Graphql/Repository test reshape
 4. Phase 3 DomainObjectReader
-5. Location + Contact
+5. Location + Contact; then port Filtering/Paging/Sorting/Caching RestApi tests under `esy.rest`
 6. Sale + Product + events + Query API
 7. Invoice + attachInvoice
 8. Service docs

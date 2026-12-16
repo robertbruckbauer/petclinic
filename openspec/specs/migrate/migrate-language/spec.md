@@ -19,3 +19,13 @@ The migrate module places its Java types under the `esy` package path.
 - **GIVEN** the module's Java sources are inspected
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path esy
+
+### Requirement: The migrate runnable entrypoint SHALL be MigrateRunner in package esy.migrate
+
+The `app/migrate` module exposes an application entrypoint named `MigrateRunner` under package `esy.migrate`.
+This matches the artifact naming in root `AGENTS.md` for `app/migrate`.
+
+#### Scenario: migrate main class is MigrateRunner
+- **GIVEN** the `app/migrate` main sources are inspected
+- **WHEN** the application entrypoint is identified
+- **THEN** it is `esy.migrate.MigrateRunner`

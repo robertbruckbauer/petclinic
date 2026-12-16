@@ -58,9 +58,14 @@ Do not change other `@Handle*` behavior or logging.
 Add a test that triggers the REST operation matching `{afterCallback}` with the new service delegation.
 Assert the effect of `{method}` after the request succeeds.
 
+### Update backend test set BackendTestset.java
+
+No changes.
+
 ## Validation checklist
 
-- [ ] Run the tests created or updated by this skill and confirm they pass
+- [ ] `./gradlew format` succeeds
+- [ ] `./gradlew check` succeeds
 
 ## Task output
 

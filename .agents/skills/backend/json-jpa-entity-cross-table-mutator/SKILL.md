@@ -123,9 +123,14 @@ No changes.
 
 No changes.
 
+### Update backend test set BackendTestset.java
+
+No changes.
+
 ## Validation checklist
 
-- [ ] Run the tests created or updated by this skill and confirm they pass
+- [ ] `./gradlew format` succeeds
+- [ ] `./gradlew check` succeeds
 
 ## Task output
 
