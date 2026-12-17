@@ -2,17 +2,17 @@
 
 The Vet domain type and its REST and GraphQL APIs.
 
-### Requirement: Vet types SHALL use the clinic package path
+### Requirement: Vet types SHALL use the vet package path
 
-#### Scenario: lib/backend-api Vet sources use package path esy.api.clinic
+#### Scenario: lib/backend-api Vet sources use package path esy.api.vet
 - **GIVEN** the Vet-related Java sources in `lib/backend-api` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.api.clinic`
+- **THEN** they use the package path `esy.api.vet`
 
-#### Scenario: lib/backend-data Vet sources use package path esy.app.clinic
+#### Scenario: lib/backend-data Vet sources use package path esy.app.vet
 - **GIVEN** the Vet-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.clinic`
+- **THEN** they use the package path `esy.app.vet`
 
 ### Requirement: Vet entity
 

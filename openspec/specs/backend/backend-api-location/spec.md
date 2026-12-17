@@ -2,17 +2,17 @@
 
 The Location domain type and its REST and GraphQL APIs.
 
-### Requirement: Location types SHALL use the retail package path
+### Requirement: Location types SHALL use the location package path
 
-#### Scenario: lib/backend-api Location sources use package path esy.api.retail
+#### Scenario: lib/backend-api Location sources use package path esy.api.location
 - **GIVEN** the Location-related Java sources in `lib/backend-api` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.api.retail`
+- **THEN** they use the package path `esy.api.location`
 
-#### Scenario: lib/backend-data Location sources use package path esy.app.retail
+#### Scenario: lib/backend-data Location sources use package path esy.app.location
 - **GIVEN** the Location-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.retail`
+- **THEN** they use the package path `esy.app.location`
 
 ### Requirement: Location entity
 

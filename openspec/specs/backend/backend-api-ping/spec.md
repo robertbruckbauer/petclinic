@@ -4,17 +4,17 @@ The Ping domain type and its REST API for lightweight reachability/heartbeat rec
 No GraphQL API exists for this capability.
 Ping endpoints do not use `ETag` / `If-Match` concurrency control and disable several standard collection/item verbs.
 
-### Requirement: Ping types SHALL use the basis package path
+### Requirement: Ping types SHALL use the ping package path
 
-#### Scenario: lib/backend-api Ping sources use package path esy.api.basis
+#### Scenario: lib/backend-api Ping sources use package path esy.api.ping
 - **GIVEN** the Ping-related Java sources in `lib/backend-api` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.api.basis`
+- **THEN** they use the package path `esy.api.ping`
 
-#### Scenario: lib/backend-data Ping sources use package path esy.app.basis
+#### Scenario: lib/backend-data Ping sources use package path esy.app.ping
 - **GIVEN** the Ping-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.basis`
+- **THEN** they use the package path `esy.app.ping`
 
 ### Requirement: Ping entity
 

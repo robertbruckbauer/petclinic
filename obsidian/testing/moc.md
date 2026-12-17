@@ -13,3 +13,4 @@ updated: 2026-12-16
 - [not-blank-constraint-violation.md](not-blank-constraint-violation.md) — `@NotBlank` → `ConstraintViolationException`, not DB integrity.
 - [json-escape-vs-path-builder-whitespace.md](json-escape-vs-path-builder-whitespace.md) — whitespace fixtures differ for JSON text vs `JsonJpaBuilder`.
 - [rest-conflict-needs-explicit-check.md](rest-conflict-needs-explicit-check.md) — unique-constraint 409 never fires in transactional `@RestApiTest`; `InvoiceRestController` checks explicitly.
+- [test-helpers-across-entity-packages.md](test-helpers-across-entity-packages.md) — package-private test helpers cannot be reused across entity test packages.

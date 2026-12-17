@@ -2,17 +2,17 @@
 
 The Product domain type and its REST and GraphQL APIs.
 
-### Requirement: Product types SHALL use the retail package path
+### Requirement: Product types SHALL use the product package path
 
-#### Scenario: lib/backend-api Product sources use package path esy.api.retail
+#### Scenario: lib/backend-api Product sources use package path esy.api.product
 - **GIVEN** the Product-related Java sources in `lib/backend-api` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.api.retail`
+- **THEN** they use the package path `esy.api.product`
 
-#### Scenario: lib/backend-data Product sources use package path esy.app.retail
+#### Scenario: lib/backend-data Product sources use package path esy.app.product
 - **GIVEN** the Product-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.retail`
+- **THEN** they use the package path `esy.app.product`
 
 ### Requirement: Product entity
 

@@ -1,6 +1,6 @@
 package esy.rest;
 
-import esy.app.office.ContactRepository;
+import esy.app.contact.ContactRepository;
 import esy.spring.RestApiTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

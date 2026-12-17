@@ -9,7 +9,7 @@ The total price of a sale is derived from its products and cannot be written by 
 
 === Sale
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Sale.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.adoc[]
 
 The liquibase scripts define the database tables.
 
@@ -30,12 +30,12 @@ The entity class `Sale` is the aggregate root.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Sale.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.java[indent=0,tags=properties]
 ----
 
 === Contact
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/office/Contact.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/contact/Contact.adoc[]
 
 The entity class `Contact` is referenced.
 The contact is the customer of the sale.
@@ -43,12 +43,12 @@ The contact is the customer of the sale.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/office/Contact.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/contact/Contact.java[indent=0,tags=properties]
 ----
 
 === Location
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/office/Location.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/location/Location.adoc[]
 
 The entity class `Location` is referenced.
 The location is the point of sale of the sale.
@@ -56,12 +56,12 @@ The location is the point of sale of the sale.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/office/Location.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/location/Location.java[indent=0,tags=properties]
 ----
 
 === Product
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Product.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/product/Product.adoc[]
 
 The entity class `Product` is referenced.
 The products are the elements of the sale and determine its total price.
@@ -69,12 +69,12 @@ The products are the elements of the sale and determine its total price.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Product.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/product/Product.java[indent=0,tags=properties]
 ----
 
 === Invoice
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Invoice.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/invoice/Invoice.adoc[]
 
 The entity class `Invoice` is referenced.
 The invoice is the optional payment for the sale.
@@ -82,7 +82,7 @@ The invoice is the optional payment for the sale.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Invoice.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/invoice/Invoice.java[indent=0,tags=properties]
 ----
 
 == Operations
@@ -456,13 +456,13 @@ The response is a JSON object with the collection `allRow`.
 .Input
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/app/retail/QuerySaleByPointOfSaleInput.java[indent=0]
+include::{projectdir}/lib/backend-data/src/main/java/esy/app/sale/QuerySaleByPointOfSaleInput.java[indent=0]
 ----
 
 .Row
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/app/retail/QuerySaleByPointOfSaleRow.java[indent=0]
+include::{projectdir}/lib/backend-data/src/main/java/esy/app/sale/QuerySaleByPointOfSaleRow.java[indent=0]
 ----
 
 The optional property `pointOfSaleExternalId` narrows the summary to the point of sale with that external identifier.

@@ -2,17 +2,17 @@
 
 The Invoice domain type and its REST and GraphQL APIs.
 
-### Requirement: Invoice types SHALL use the retail package path
+### Requirement: Invoice types SHALL use the invoice package path
 
-#### Scenario: lib/backend-api Invoice sources use package path esy.api.retail
+#### Scenario: lib/backend-api Invoice sources use package path esy.api.invoice
 - **GIVEN** the Invoice-related Java sources in `lib/backend-api` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.api.retail`
+- **THEN** they use the package path `esy.api.invoice`
 
-#### Scenario: lib/backend-data Invoice sources use package path esy.app.retail
+#### Scenario: lib/backend-data Invoice sources use package path esy.app.invoice
 - **GIVEN** the Invoice-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.retail`
+- **THEN** they use the package path `esy.app.invoice`
 
 ### Requirement: Invoice entity
 

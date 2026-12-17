@@ -7,7 +7,7 @@ It provides standard CRUD operations and a search endpoint that returns items.
 
 === Pet
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/Pet.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/pet/Pet.adoc[]
 
 The liquibase script defines the database table.
 
@@ -22,7 +22,7 @@ The entity class `Pet` is the aggregate root.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/Pet.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/pet/Pet.java[indent=0,tags=properties]
 ----
 
 The item class `PetItem` is a simplified representation of the entity `Pet` for item selection purposes.
@@ -30,7 +30,7 @@ The item class `PetItem` is a simplified representation of the entity `Pet` for 
 .Item
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/PetItem.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/pet/PetItem.java[indent=0,tags=properties]
 ----
 
 === Sex
@@ -45,7 +45,7 @@ include::{projectdir}/lib/backend-api/src/main/java/esy/api/shared/Sex.java[inde
 
 === Owner
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/Owner.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/owner/Owner.adoc[]
 
 The entity class `Owner` is referenced.
 A pet has exactly one owner.
@@ -53,7 +53,7 @@ A pet has exactly one owner.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/Owner.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/owner/Owner.java[indent=0,tags=properties]
 ----
 
 The item class `OwnerItem` is a simplified representation of the entity `Owner` for item selection purposes.
@@ -61,7 +61,7 @@ The item class `OwnerItem` is a simplified representation of the entity `Owner` 
 .Item
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/OwnerItem.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/owner/OwnerItem.java[indent=0,tags=properties]
 ----
 
 == Operations

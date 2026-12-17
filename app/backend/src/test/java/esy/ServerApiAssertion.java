@@ -5,11 +5,11 @@ import com.microsoft.playwright.APIRequestContext;
 import com.microsoft.playwright.APIResponse;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.RequestOptions;
-import esy.api.client.Owner;
-import esy.api.client.Pet;
-import esy.api.clinic.Vet;
-import esy.api.clinic.Visit;
-import esy.api.basis.Enum;
+import esy.api.owner.Owner;
+import esy.api.pet.Pet;
+import esy.api.vet.Vet;
+import esy.api.visit.Visit;
+import esy.api.pick.Pick;
 import esy.rest.JsonJpaMapper;
 import lombok.NonNull;
 import org.springframework.http.HttpHeaders;
@@ -61,33 +61,33 @@ public class ServerApiAssertion {
     }
 
     public void assertEnumSkill() {
-        final var allEnum = doWithApi(
-                (api) -> api.get("/api/enum/skill"),
+        final var allPick = doWithApi(
+                (api) -> api.get("/api/pick/skill"),
                 (res) -> {
                     assertThat(res.status(), equalTo(HttpStatus.OK.value()));
-                    return jsonMapper.parseJsonContent(res.text(), Enum.class);
+                    return jsonMapper.parseJsonContent(res.text(), Pick.class);
                 });
-        assertFalse(allEnum.isEmpty());
-        final var allEnumName = allEnum.stream().map(Enum::getName).toList();
-        assertTrue(allEnumName.contains("Radiology"));
-        assertTrue(allEnumName.contains("Dentistry"));
-        assertTrue(allEnumName.contains("Surgery"));
+        assertFalse(allPick.isEmpty());
+        final var allPickName = allPick.stream().map(Pick::getName).toList();
+        assertTrue(allPickName.contains("Radiology"));
+        assertTrue(allPickName.contains("Dentistry"));
+        assertTrue(allPickName.contains("Surgery"));
     }
 
     public void assertEnumSpecies() {
-        final var allEnum = doWithApi(
-                (api) -> api.get("/api/enum/species"),
+        final var allPick = doWithApi(
+                (api) -> api.get("/api/pick/species"),
                 (res) -> {
                     assertThat(res.status(), equalTo(HttpStatus.OK.value()));
-                    return jsonMapper.parseJsonContent(res.text(), Enum.class);
+                    return jsonMapper.parseJsonContent(res.text(), Pick.class);
                 });
-        assertFalse(allEnum.isEmpty());
-        final var allEnumName = allEnum.stream().map(Enum::getName).toList();
-        assertTrue(allEnumName.contains("Cat"));
-        assertTrue(allEnumName.contains("Dog"));
-        assertTrue(allEnumName.contains("Rat"));
-        assertTrue(allEnumName.contains("Pig"));
-        assertTrue(allEnumName.contains("Bird"));
+        assertFalse(allPick.isEmpty());
+        final var allPickName = allPick.stream().map(Pick::getName).toList();
+        assertTrue(allPickName.contains("Cat"));
+        assertTrue(allPickName.contains("Dog"));
+        assertTrue(allPickName.contains("Rat"));
+        assertTrue(allPickName.contains("Pig"));
+        assertTrue(allPickName.contains("Bird"));
     }
 
     private Owner createOwner() {

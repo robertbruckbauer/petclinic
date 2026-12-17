@@ -26,7 +26,7 @@ public interface EndpointAware {
     /**
      * Path of the enum collection resource; append the discriminator.
      */
-    String API_ENUM = API_PATH + "/enum";
+    String API_PICK = API_PATH + "/pick";
 
     /**
      * Path of the invoice collection resource.

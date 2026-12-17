@@ -1,7 +1,7 @@
 package esy.rest;
 
-import esy.api.client.Owner;
-import esy.api.client.QOwner;
+import esy.api.owner.Owner;
+import esy.api.owner.QOwner;
 import esy.api.shared.Address;
 import esy.api.shared.Option;
 import esy.api.shared.QOption;

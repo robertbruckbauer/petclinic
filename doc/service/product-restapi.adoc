@@ -9,7 +9,7 @@ Changing the amount, the price, the sale, or deleting a product recalculates the
 
 === Product
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Product.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/product/Product.adoc[]
 
 The liquibase script defines the database table.
 
@@ -24,12 +24,12 @@ The entity class `Product` is the aggregate root.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Product.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/product/Product.java[indent=0,tags=properties]
 ----
 
 === Sale
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Sale.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.adoc[]
 
 The entity class `Sale` is referenced.
 The sale owns the product and keeps the derived total price of all its products.
@@ -37,7 +37,7 @@ The sale owns the product and keeps the derived total price of all its products.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Sale.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.java[indent=0,tags=properties]
 ----
 
 == Operations

@@ -1,25 +1,25 @@
 package esy.backend;
 
-import esy.api.client.Owner;
-import esy.api.client.Pet;
-import esy.api.clinic.Vet;
-import esy.api.clinic.Visit;
-import esy.api.basis.Enum;
-import esy.api.office.Contact;
-import esy.api.retail.Invoice;
-import esy.api.office.Location;
-import esy.api.retail.Product;
-import esy.api.retail.Sale;
-import esy.app.client.OwnerRepository;
-import esy.app.client.PetRepository;
-import esy.app.clinic.VetRepository;
-import esy.app.clinic.VisitRepository;
-import esy.app.basis.EnumRepository;
-import esy.app.office.ContactRepository;
-import esy.app.retail.InvoiceRepository;
-import esy.app.office.LocationRepository;
-import esy.app.retail.ProductRepository;
-import esy.app.retail.SaleRepository;
+import esy.api.owner.Owner;
+import esy.api.pet.Pet;
+import esy.api.vet.Vet;
+import esy.api.visit.Visit;
+import esy.api.pick.Pick;
+import esy.api.contact.Contact;
+import esy.api.invoice.Invoice;
+import esy.api.location.Location;
+import esy.api.product.Product;
+import esy.api.sale.Sale;
+import esy.app.owner.OwnerRepository;
+import esy.app.pet.PetRepository;
+import esy.app.vet.VetRepository;
+import esy.app.visit.VisitRepository;
+import esy.app.pick.PickRepository;
+import esy.app.contact.ContactRepository;
+import esy.app.invoice.InvoiceRepository;
+import esy.app.location.LocationRepository;
+import esy.app.product.ProductRepository;
+import esy.app.sale.SaleRepository;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +52,7 @@ public class BackendTestset implements CommandLineRunner {
     private ContactRepository contactRepository;
 
     @Autowired
-    private EnumRepository enumRepository;
+    private PickRepository pickRepository;
 
     @Autowired
     private InvoiceRepository invoiceRepository;
@@ -85,11 +85,11 @@ public class BackendTestset implements CommandLineRunner {
             return;
         }
 
-        final var allEnumSkill = createAllEnumSkill();
-        allEnumSkill.values().forEach(BackendTestset::logCreated);
+        final var allPickSkill = createAllEnumSkill();
+        allPickSkill.values().forEach(BackendTestset::logCreated);
 
-        final var allEnumSpecies = createAllEnumSpecies();
-        allEnumSpecies.values().forEach(BackendTestset::logCreated);
+        final var allPickSpecies = createAllEnumSpecies();
+        allPickSpecies.values().forEach(BackendTestset::logCreated);
 
         final var allOwner = createAllOwner();
         allOwner.values().forEach(BackendTestset::logCreated);
@@ -123,23 +123,23 @@ public class BackendTestset implements CommandLineRunner {
         log.info("CREATED [{}]", value);
     }
 
-    private Map<String, Enum> createAllEnumSkill() {
+    private Map<String, Pick> createAllEnumSkill() {
         return Stream.of(
-                        Enum.fromJson("""
+                        Pick.fromJson("""
                                 {
                                     "code": 0,
                                     "name":"Radiology",
                                     "text":"Radiology is the medical discipline that uses medical imaging to diagnose and treat diseases within the bodies of animals and humans"
                                 }
                                 """),
-                        Enum.fromJson("""
+                        Pick.fromJson("""
                                 {
                                     "code": 1,
                                     "name":"Dentistry",
                                     "text":"Dentistry is a branch of medicine that consists of the study, diagnosis, prevention, and treatment of diseases, disorders, and conditions of the oral cavity (the mouth)."
                                 }
                                 """),
-                        Enum.fromJson("""
+                        Pick.fromJson("""
                                 {
                                     "code": 2,
                                     "name":"Surgery",
@@ -147,41 +147,41 @@ public class BackendTestset implements CommandLineRunner {
                                 }
                                 """))
                 .map(e -> e.setArt("skill"))
-                .map(enumRepository::save)
-                .collect(Collectors.toMap(Enum::getName, identity()));
+                .map(pickRepository::save)
+                .collect(Collectors.toMap(Pick::getName, identity()));
     }
 
-    private Map<String, Enum> createAllEnumSpecies() {
+    private Map<String, Pick> createAllEnumSpecies() {
         return Stream.of(
-                        Enum.fromJson("""
+                        Pick.fromJson("""
                                 {
                                     "code": 0,
                                     "name":"Cat",
                                     "text":"A cat (tax. felis catus) is a domestic species of a small carnivorous mammal."
                                 }
                                 """),
-                        Enum.fromJson("""
+                        Pick.fromJson("""
                                 {
                                     "code": 1,
                                     "name":"Dog",
                                     "text":"A dog (tax. canis familiaris) is a domesticated descendant of the wolf."
                                 }
                                 """),
-                        Enum.fromJson("""
+                        Pick.fromJson("""
                                 {
                                     "code": 2,
                                     "name":"Rat",
                                     "text":"A rat (tax. rattus) is a family of various medium-sized, long-tailed rodents."
                                 }
                                 """),
-                        Enum.fromJson("""
+                        Pick.fromJson("""
                                 {
                                     "code": 3,
                                     "name":"Pig",
                                     "text":"A pig (tax. sus domesticus) is an omnivorous, domesticated even-toed hoofed mammal."
                                 }
                                 """),
-                        Enum.fromJson("""
+                        Pick.fromJson("""
                                 {
                                     "code": 4,
                                     "name":"Bird",
@@ -189,8 +189,8 @@ public class BackendTestset implements CommandLineRunner {
                                 }
                                 """))
                 .map(e -> e.setArt("species"))
-                .map(enumRepository::save)
-                .collect(Collectors.toMap(Enum::getName, identity()));
+                .map(pickRepository::save)
+                .collect(Collectors.toMap(Pick::getName, identity()));
     }
 
     private Map<String, Location> createAllLocation() {

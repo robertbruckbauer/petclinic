@@ -2,17 +2,17 @@
 
 The Owner domain type and its REST and GraphQL APIs.
 
-### Requirement: Owner types SHALL use the client package path
+### Requirement: Owner types SHALL use the owner package path
 
-#### Scenario: lib/backend-api Owner sources use package path esy.api.client
+#### Scenario: lib/backend-api Owner sources use package path esy.api.owner
 - **GIVEN** the Owner-related Java sources in `lib/backend-api` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.api.client`
+- **THEN** they use the package path `esy.api.owner`
 
-#### Scenario: lib/backend-data Owner sources use package path esy.app.client
+#### Scenario: lib/backend-data Owner sources use package path esy.app.owner
 - **GIVEN** the Owner-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.client`
+- **THEN** they use the package path `esy.app.owner`
 
 ### Requirement: Owner entity
 

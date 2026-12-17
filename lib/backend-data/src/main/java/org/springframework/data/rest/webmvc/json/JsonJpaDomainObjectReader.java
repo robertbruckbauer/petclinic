@@ -397,7 +397,7 @@ public class JsonJpaDomainObjectReader extends DomainObjectReader {
         Assert.notNull(collection, "Source collection must not be null");
         Assert.notNull(mapper, "ObjectMapper must not be null");
 
-        // Empty collection? Primitive? Enum? No need to merge.
+        // Empty collection? Primitive? Pick? No need to merge.
         if (array.isEmpty() || collection.isEmpty() || ClassUtils.isPrimitiveOrWrapper(componentType.getType())
                 || componentType.getType().isEnum() || entities.getPersistentEntity(componentType.getType()).isEmpty()) {
             return false;

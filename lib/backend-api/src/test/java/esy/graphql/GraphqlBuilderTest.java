@@ -1,6 +1,6 @@
 package esy.graphql;
 
-import esy.api.client.QOwner;
+import esy.api.owner.QOwner;
 import esy.api.shared.QAddress;
 import esy.api.shared.QOption;
 import org.junit.jupiter.api.Tag;

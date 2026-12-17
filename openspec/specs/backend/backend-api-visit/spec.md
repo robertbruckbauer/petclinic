@@ -2,17 +2,17 @@
 
 The Visit domain type and its REST and GraphQL APIs.
 
-### Requirement: Visit types SHALL use the clinic package path
+### Requirement: Visit types SHALL use the visit package path
 
-#### Scenario: lib/backend-api Visit sources use package path esy.api.clinic
+#### Scenario: lib/backend-api Visit sources use package path esy.api.visit
 - **GIVEN** the Visit-related Java sources in `lib/backend-api` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.api.clinic`
+- **THEN** they use the package path `esy.api.visit`
 
-#### Scenario: lib/backend-data Visit sources use package path esy.app.clinic
+#### Scenario: lib/backend-data Visit sources use package path esy.app.visit
 - **GIVEN** the Visit-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.clinic`
+- **THEN** they use the package path `esy.app.visit`
 
 ### Requirement: Visit entity
 

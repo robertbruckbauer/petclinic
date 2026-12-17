@@ -1,6 +1,6 @@
 package esy.rest;
 
-import esy.api.basis.Ping;
+import esy.api.ping.Ping;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.OptimisticLockException;

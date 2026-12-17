@@ -8,7 +8,7 @@ It provides standard CRUD operations, partial updates via PATCH, and query capab
 
 === Invoice
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Invoice.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/invoice/Invoice.adoc[]
 
 The liquibase script defines the database table.
 
@@ -23,12 +23,12 @@ The entity class `Invoice` is the aggregate root.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Invoice.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/invoice/Invoice.java[indent=0,tags=properties]
 ----
 
 === Sale
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Sale.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.adoc[]
 
 The entity class `Sale` is referenced.
 The sale is invoiced by the invoice.
@@ -36,12 +36,12 @@ The sale is invoiced by the invoice.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/retail/Sale.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.java[indent=0,tags=properties]
 ----
 
 === Contact
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/office/Contact.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/contact/Contact.adoc[]
 
 The entity class `Contact` is referenced.
 The contact is the recipient of the invoice.
@@ -49,7 +49,7 @@ The contact is the recipient of the invoice.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/office/Contact.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/contact/Contact.java[indent=0,tags=properties]
 ----
 
 == Operations

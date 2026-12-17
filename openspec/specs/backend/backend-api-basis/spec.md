@@ -4,12 +4,12 @@ Report the running application's identity and health over plain HTTP.
 Unlike every other capability, none of these paths are under `/api`.
 No GraphQL API exists for this capability.
 
-### Requirement: Version types SHALL use the basis package path
+### Requirement: Version types SHALL use the version package path
 
-#### Scenario: lib/backend-api Version sources use package path esy.api.basis
+#### Scenario: lib/backend-api Version sources use package path esy.api.version
 - **GIVEN** the Version-related Java sources in `lib/backend-api` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.api.basis`
+- **THEN** they use the package path `esy.api.version`
 
 ### Requirement: Version embeddable
 

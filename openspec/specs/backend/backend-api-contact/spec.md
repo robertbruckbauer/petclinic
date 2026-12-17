@@ -2,17 +2,17 @@
 
 The Contact domain type and its REST and GraphQL APIs.
 
-### Requirement: Contact types SHALL use the retail package path
+### Requirement: Contact types SHALL use the contact package path
 
-#### Scenario: lib/backend-api Contact sources use package path esy.api.retail
+#### Scenario: lib/backend-api Contact sources use package path esy.api.contact
 - **GIVEN** the Contact-related Java sources in `lib/backend-api` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.api.retail`
+- **THEN** they use the package path `esy.api.contact`
 
-#### Scenario: lib/backend-data Contact sources use package path esy.app.retail
+#### Scenario: lib/backend-data Contact sources use package path esy.app.contact
 - **GIVEN** the Contact-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.retail`
+- **THEN** they use the package path `esy.app.contact`
 
 ### Requirement: Contact entity
 

@@ -2,17 +2,17 @@
 
 The Sale domain type and its REST and GraphQL APIs.
 
-### Requirement: Sale types SHALL use the retail package path
+### Requirement: Sale types SHALL use the sale package path
 
-#### Scenario: lib/backend-api Sale sources use package path esy.api.retail
+#### Scenario: lib/backend-api Sale sources use package path esy.api.sale
 - **GIVEN** the Sale-related Java sources in `lib/backend-api` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.api.retail`
+- **THEN** they use the package path `esy.api.sale`
 
-#### Scenario: lib/backend-data Sale sources use package path esy.app.retail
+#### Scenario: lib/backend-data Sale sources use package path esy.app.sale
 - **GIVEN** the Sale-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.retail`
+- **THEN** they use the package path `esy.app.sale`
 
 ### Requirement: Sale entity
 
