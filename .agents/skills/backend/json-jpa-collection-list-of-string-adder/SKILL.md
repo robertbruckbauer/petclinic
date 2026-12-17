@@ -56,7 +56,6 @@ Create join table `{table}_{column}` with:
 
 Add a `preCondition` only on the initial `createTable` changeSet (table does not already exist).
 Include the new script in `changelog.xml` directly after `{table}.xml`.
-Refresh `LiquibaseSchemaHash` per the jOOQ/Liquibase workflow.
 
 ### Update entity class `{Entity}.java`
 

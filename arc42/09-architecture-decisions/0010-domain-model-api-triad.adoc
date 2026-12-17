@@ -24,7 +24,7 @@ The backend server's domain API uses three complementary surfaces on the same do
 
 * REST-based CRUD via Spring Data JPA / Spring Data REST — create, read, update, and delete one aggregate, including association linking when related entities already exist.
 * GraphQL cross-table API via Spring GraphQL — selective nested reads and mutations that span related aggregates in one intentional use case and transactional unit of work.
-* REST-based complex queries implemented with jOOQ, QueryDSL, or native SQL — plan-sensitive or reporting-style reads that must not rely on catch-all ORM graphs.
+* REST-based complex queries implemented with QueryDSL — plan-sensitive or reporting-style reads that must not rely on catch-all ORM graphs.
 
 All three are the internal domain API.
 External and customer systems reach them only through gateway servers (ADR 0007).
@@ -44,7 +44,7 @@ Rejected because cross-table writes need the same use-case-shaped GraphQL surfac
 
 == Decision
 
-Use the domain-model API triad: Spring Data JPA/REST for CRUD, Spring GraphQL for cross-table operations, and REST complex queries with jOOQ, QueryDSL, or native SQL where the execution plan matters.
+Use the domain-model API triad: Spring Data JPA/REST for CRUD, Spring GraphQL for cross-table operations, and REST complex queries with QueryDSL where the execution plan matters.
 
 === Consequences
 

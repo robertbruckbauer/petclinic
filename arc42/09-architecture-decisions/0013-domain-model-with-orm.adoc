@@ -31,7 +31,6 @@ Rejected as the default: a capable JPA provider, but it would diverge from the S
 === No ORM mapper
 
 Rejected as the default: mapping every aggregate with hand-written SQL or a non-ORM API would abandon Spring Data JPA repositories as the database abstraction, force a parallel persistence style beside the domain-model-as-API contract, and multiply custom mapping code for CRUD that Hibernate already covers.
-Plan-sensitive SQL remains available via jOOQ where the execution plan matters (xref:0010-domain-model-api-triad.adoc[ADR 0010]); that does not replace ORM for the default domain path.
 
 == Decision
 
@@ -42,7 +41,7 @@ Use Hibernate as the database object-relational mapper for the backend server.
 * Spring Data JPA on the backend server runs on Hibernate as the JPA provider.
 * Skills and implementation guides for entities and repositories assume Hibernate behaviour (session, lazy load, dialect).
 * Switching to EclipseLink or dropping the ORM later is a large persistence and documentation rewrite.
-* Complex or plan-tuned reads stay on intentional query paths (QueryDSL / jOOQ), not catch-all ORM graphs.
+* Complex or plan-tuned reads use intentional QueryDSL queries, not catch-all ORM graphs.
 
 === Cross-cutting concepts
 

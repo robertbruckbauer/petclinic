@@ -2,24 +2,13 @@
 
 A subclass of `JsonJpaQueryControllerBase` implements the logic for cross-table query endpoints.
 Use a query controller when the operation needs controlled SQL for an optimal execution plan: multi-table joins, aggregation and grouping, conditional expressions such as `CASE`, or dialect-specific constructs that JPA does not express cleanly.
-The query may be implemented with jOOQ, native SQL, or QueryDSL.
-
-TIP: See the https://www.jooq.org/doc/latest/manual/[jOOQ manual] and the https://docs.spring.io/spring-boot/reference/data/sql.html#data.sql.jooq[Spring Boot jOOQ reference] for more information on the jOOQ-backed path.
+Implement query operations with QueryDSL through the domain service.
 
 A query controller is a `@BasePathAwareController` with `@ResponseBody` so its mappings sit under the Spring Data REST base path (`/api`).
 Request paths are relative to that base path.
 It accepts a JSON request body and returns a JSON response.
 It typically delegates to an existing domain service and runs a read-only Transaction.
-jOOQ shares the application `DataSource` and Spring transactions with JPA.
 Supporting value objects and SQL construction helpers for that controller are implementation details of the controller, not a separate public layer.
-
-When using jOOQ, generated tables live under package `com.skidata.jooq.generated` in `lib/backend-data`.
-
-TIP: Do not edit that package by hand — regenerate with Maven profile `jooq-codegen`.
-
-Regeneration with profile `jooq-codegen` also writes `LiquibaseSchemaHash` (SHA-256 of all files under `src/main/resources/liquibase`).
-The `test` phase fails when that fingerprint no longer matches the Liquibase changelogs.
-The check is skipped when tests are skipped (`-DskipTests`).
 
 == Annotations
 
