@@ -3,7 +3,6 @@ package esy.api.pick;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import esy.rest.JsonJpaEntity;
-import esy.rest.JsonJpaItem;
 import esy.rest.JsonJpaMapper;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
@@ -23,7 +22,7 @@ import java.util.UUID;
         @UniqueConstraint(columnNames = {"art", "code"}),
         @UniqueConstraint(columnNames = {"art", "name"})
 })
-public final class Pick extends JsonJpaEntity<Pick> implements JsonJpaItem<String> {
+public final class Pick extends JsonJpaEntity<Pick> {
 
     // tag::properties[]
     @NotBlank
@@ -104,7 +103,6 @@ public final class Pick extends JsonJpaEntity<Pick> implements JsonJpaItem<Strin
         return this;
     }
 
-    @Override
     @JsonProperty
     public String getValue() {
         return name;

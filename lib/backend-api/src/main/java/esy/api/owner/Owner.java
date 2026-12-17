@@ -2,7 +2,6 @@ package esy.api.owner;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import esy.api.pet.Pet;
-import esy.api.pet.PetItem;
 import esy.rest.JsonJpaEntity;
 import esy.rest.JsonJpaMapper;
 import esy.rest.NullOrNotBlank;
@@ -14,7 +13,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "owner", uniqueConstraints = {
@@ -114,13 +112,6 @@ public final class Owner extends JsonJpaEntity<Owner> {
         this.contact = that.contact;
         this.allPet = new LinkedHashSet<>(that.allPet);
         return this;
-    }
-
-    @Override
-    protected void extraJson(final Map<String, Object> allExtra) {
-        allExtra.put("allPetItem", allPet.stream()
-                .map(PetItem::fromValue)
-                .collect(Collectors.toSet()));
     }
 
     @Override

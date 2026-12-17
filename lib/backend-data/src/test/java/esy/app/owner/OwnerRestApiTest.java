@@ -13,8 +13,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.restdocs.RestDocumentationExtension;
 import org.springframework.restdocs.RestDocumentationContextProvider;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.jdbc.Sql;
 
@@ -104,54 +102,6 @@ class OwnerRestApiTest {
 
     @Test
     @Sql("/sql/owner.sql")
-    void getApiOwnerItem() throws Exception {
-        assertEquals(3, ownerRepository.count());
-        mockMvc.perform(get(API_OWNER + "/search/findAllItem")
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.content")
-                        .isArray())
-                .andExpect(jsonPath("$.content[0].text")
-                        .value("Dave Milner"))
-                .andExpect(jsonPath("$.content[1].text")
-                        .value("Emma Milner"))
-                .andExpect(jsonPath("$.content[2].text")
-                        .value("Toby Elsden"))
-                .andExpect(jsonPath("$.content[3]")
-                        .doesNotExist());
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "Toby",
-            "Toby Elsden",
-            "Elsden"
-    })
-    @Sql("/sql/owner.sql")
-    void getApiOwnerItemFiltered(final String name) throws Exception {
-        assertEquals(3, ownerRepository.count());
-        mockMvc.perform(get(API_OWNER + "/search/findAllItem")
-                        .queryParam("name", name)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.content")
-                        .isArray())
-                .andExpect(jsonPath("$.content[0].text")
-                        .value("Toby Elsden"))
-                .andExpect(jsonPath("$.content[1]")
-                        .doesNotExist());
-    }
-
-    @Test
-    @Sql("/sql/owner.sql")
     void getApiOwnerById() throws Exception {
         assertEquals(3, ownerRepository.count());
         final var entityId = UUID.fromString(OWNER_ID);
@@ -174,7 +124,9 @@ class OwnerRestApiTest {
                 .andExpect(jsonPath("$.address")
                         .value("345 Maple St."))
                 .andExpect(jsonPath("$.contact")
-                        .value("+43 660 5557683"));
+                        .value("+43 660 5557683"))
+                .andExpect(jsonPath("$.allPetItem")
+                        .doesNotExist());
     }
 
     @Test

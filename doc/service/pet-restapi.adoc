@@ -1,7 +1,7 @@
 = Pet REST API
 
 REST-API for managing pets in the pet clinic application.
-It provides standard CRUD operations and a search endpoint that returns items.
+It provides standard CRUD operations with filtering, sorting, and pagination.
 
 == Model
 
@@ -25,14 +25,6 @@ The entity class `Pet` is the aggregate root.
 include::{projectdir}/lib/backend-api/src/main/java/esy/api/pet/Pet.java[indent=0,tags=properties]
 ----
 
-The item class `PetItem` is a simplified representation of the entity `Pet` for item selection purposes.
-
-.Item
-[source,java,options="nowrap"]
-----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/pet/PetItem.java[indent=0,tags=properties]
-----
-
 === Sex
 
 include::{projectdir}/lib/backend-api/src/main/java/esy/api/shared/Sex.adoc[]
@@ -54,14 +46,6 @@ A pet has exactly one owner.
 [source,java,options="nowrap"]
 ----
 include::{projectdir}/lib/backend-api/src/main/java/esy/api/owner/Owner.java[indent=0,tags=properties]
-----
-
-The item class `OwnerItem` is a simplified representation of the entity `Owner` for item selection purposes.
-
-.Item
-[source,java,options="nowrap"]
-----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/owner/OwnerItem.java[indent=0,tags=properties]
 ----
 
 == Operations
@@ -218,52 +202,6 @@ include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-pet/http
 
 .Response
 include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-pet/response-body.adoc[]
-
-****
-
-This operation reports `Ok` or code 200 if the data was successfully loaded.
-
-=== `GET /api/pet/search/findAllItem`
-
-This operation returns persisted entities as simplified items for selection purposes.
-The response is a collection of type `PetItem`.
-
-The items are sorted by name in ascending order.
-
-This operation supports advanced query parameters for filtering.
-See `GET /api/pet` for details.
-
-This operation does not support sorting.
-The result is always sorted by name in ascending order.
-
-This operation does not support pagination.
-It always returns the full filtered result set.
-
-****
-
-.Command
-include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-pet-item/curl-request.adoc[]
-
-.Request
-include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-pet-item/http-request.adoc[]
-
-.Response
-include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-pet-item/response-body.adoc[]
-
-****
-
-The following example shows a filtered request:
-
-****
-
-.Command
-include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-pet-item-filtered/curl-request.adoc[]
-
-.Request
-include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-pet-item-filtered/http-request.adoc[]
-
-.Response
-include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-pet-item-filtered/response-body.adoc[]
 
 ****
 

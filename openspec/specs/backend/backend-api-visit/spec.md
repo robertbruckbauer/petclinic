@@ -86,7 +86,6 @@ A visit may be created as a placeholder before `pet` or `vet` is known.
   - it is optional
   - it is write-only on the Visit REST JSON (set by pet URI)
   - a subsequent `GET` never returns `pet` itself
-  - responses expose derived `petItem` and `ownerItem` with related ids and display text
 
 #### Scenario: relation `vet`
 - **GIVEN** a `Visit` entity
@@ -97,7 +96,6 @@ A visit may be created as a placeholder before `pet` or `vet` is known.
   - it is optional
   - it is write-only on the Visit REST JSON (set by vet URI)
   - a subsequent `GET` never returns `vet` itself
-  - responses expose derived `vetItem` with that vet's id and display text
 
 ### Requirement: Visit REST API
 
@@ -132,7 +130,7 @@ Request and response bodies are `application/json` (or `application/hal+json` fo
 - **GIVEN** a visit id
 - **WHEN** `GET /api/visit/{id}` is called
 - **THEN**
-  - `200 OK` with that `Visit` if it exists, including an `ETag` derived from `version` and `petItem`/`ownerItem`/`vetItem` (not raw relations)
+  - `200 OK` with that `Visit` if it exists, including an `ETag` derived from `version`
   - `404 Not Found` otherwise
 
 #### Scenario: conditional `GET /api/visit/{id}` returns 304

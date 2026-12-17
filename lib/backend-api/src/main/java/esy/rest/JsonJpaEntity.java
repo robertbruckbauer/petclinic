@@ -53,7 +53,7 @@ public abstract class JsonJpaEntity<T extends JsonJpaEntity<T>> implements JsonJ
     @Version
     @Column(name = "version", nullable = false)
     @Getter
-    @JsonIgnore // -> extraJson
+    @JsonIgnore // -> applyExtraJson
     private final Long version;
 
     @Id
@@ -205,23 +205,6 @@ public abstract class JsonJpaEntity<T extends JsonJpaEntity<T>> implements JsonJ
     protected void unset() {
     }
 
-    /**
-     * Returns a human-readable string representation of this
-     * object as a JSON structure of all its properties.
-     *
-     * @return JSON structure
-     */
-    public abstract String writeJson();
-
-    /**
-     * Flattens the map entries with additional properties into
-     * the JSON structure.
-     * <br/>
-     * Important: do not use property names that conflict with
-     * existing properties.
-     *
-     * @return JSON properties
-     */
     @JsonAnyGetter
     private Map<String, Object> applyExtraJson() {
         final var allExtra = new LinkedHashMap<String, Object>();
@@ -230,5 +213,20 @@ public abstract class JsonJpaEntity<T extends JsonJpaEntity<T>> implements JsonJ
         return allExtra;
     }
 
-    protected void extraJson(final Map<String, Object> allExtra) {}
+    /**
+     * Hook for entity-specific properties in the JSON payload.
+     *
+     * @param allExtra additional JSON properties
+     */
+    protected void extraJson(final Map<String, Object> allExtra) {
+    }
+
+    /**
+     * Returns a human-readable string representation of this
+     * object as a JSON structure of all its properties.
+     *
+     * @return JSON structure
+     */
+    public abstract String writeJson();
+
 }

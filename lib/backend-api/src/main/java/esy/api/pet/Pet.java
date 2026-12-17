@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import esy.api.owner.Owner;
-import esy.api.owner.OwnerItem;
 import esy.api.shared.Sex;
 import esy.rest.JsonJpaEntity;
 import esy.rest.JsonJpaMapper;
@@ -16,7 +15,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -122,11 +120,6 @@ public final class Pet extends JsonJpaEntity<Pet> {
         this.sex = that.sex;
         this.owner = that.owner;
         return this;
-    }
-
-    @Override
-    protected void extraJson(final Map<String, Object> allExtra) {
-        allExtra.put("ownerItem", OwnerItem.fromValue(owner));
     }
 
     @JsonIgnore

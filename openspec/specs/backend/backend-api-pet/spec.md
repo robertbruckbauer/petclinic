@@ -76,23 +76,6 @@ A `Pet` belongs to exactly one `Owner`.
   - it is mandatory
   - it is write-only on the Pet REST JSON (set by owner URI)
   - a subsequent `GET` never returns `owner` itself
-  - responses expose derived `ownerItem` with that owner's id and display text
-
-### Requirement: PetItem projection
-
-#### Scenario: property `value`
-- **GIVEN** a `PetItem`
-- **WHEN** property `value` is defined
-- **THEN**
-  - its type is `UUID`
-  - it is the pet's id when present, otherwise `null`
-
-#### Scenario: property `text`
-- **GIVEN** a `PetItem`
-- **WHEN** property `text` is defined
-- **THEN**
-  - its type is `String`
-  - it is `"<species> '<name>'"` when present, otherwise empty
 
 ### Requirement: Pet REST API
 
@@ -125,20 +108,13 @@ Request and response bodies are `application/json` (or `application/hal+json` fo
 - **GIVEN** a pet id
 - **WHEN** `GET /api/pet/{id}` is called
 - **THEN**
-  - `200 OK` with that `Pet` if it exists, including an `ETag` derived from `version` and `ownerItem` (not `owner`)
+  - `200 OK` with that `Pet` if it exists, including an `ETag` derived from `version`
   - `404 Not Found` otherwise
 
 #### Scenario: conditional `GET /api/pet/{id}` returns 304
 - **GIVEN** a client holds a pet's current `ETag`
 - **WHEN** it sends `GET /api/pet/{id}` with matching `If-None-Match`
 - **THEN** the server responds `304 Not Modified`
-
-#### Scenario: `GET /api/pet/search/findAllItem` lists pets as items
-- **GIVEN** zero or more persisted pets
-- **WHEN** `GET /api/pet/search/findAllItem` is called with the same filters as `GET /api/pet`
-- **THEN**
-  - `200 OK` with `PetItem` elements
-  - results are sorted by name and unpaginated
 
 #### Scenario: `GET /api/pet/{id}/owner` gets a pet's owner
 - **GIVEN** a pet id

@@ -15,6 +15,7 @@ updated: 2026-12-17
 - [asciidoctor-plantuml-diagrams.md](asciidoctor-plantuml-diagrams.md) — missing diagram module → silent text fallback for PlantUML.
 - [asciidoctor-path-attributes.md](asciidoctor-path-attributes.md) — IDE vs Pages `relfilesuffix` / absolute xref pitfalls.
 - [jackson3-annotations-remain-fasterxml.md](jackson3-annotations-remain-fasterxml.md) — Jackson 3 databind with FasterXML annotations is expected.
+- [spring-data-rest-version-json.md](spring-data-rest-version-json.md) — retain the JSON extension hook while exposing the JPA version.
 - [json-patch-element-collections-need-list.md](json-patch-element-collections-need-list.md) — JSON Patch collection-index behavior and Hibernate session pitfalls.
 - [log-level-configuration.md](log-level-configuration.md) — runtime log verbosity is configured statically.
 - [one-to-one-inverse-needs-cascade.md](one-to-one-inverse-needs-cascade.md) — inverse one-to-one cascade and orphan-removal behavior.

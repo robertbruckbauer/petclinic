@@ -77,23 +77,6 @@ An `Owner` is a pet owner acting as a client of the clinic.
   - it may be empty
   - it is write-only on the Owner REST JSON (set by pet URI references)
   - a subsequent `GET` never returns `allPet` itself
-  - responses expose derived `allPetItem` with each related pet's id and display text
-
-### Requirement: OwnerItem projection
-
-#### Scenario: property `value`
-- **GIVEN** an `OwnerItem`
-- **WHEN** property `value` is defined
-- **THEN**
-  - its type is `UUID`
-  - it is the owner's id when present, otherwise `null`
-
-#### Scenario: property `text`
-- **GIVEN** an `OwnerItem`
-- **WHEN** property `text` is defined
-- **THEN**
-  - its type is `String`
-  - it is the owner's `name` when present, otherwise empty
 
 ### Requirement: Owner REST API
 
@@ -137,13 +120,6 @@ Request and response bodies are `application/json` (or `application/hal+json` fo
 - **GIVEN** a client holds an owner's current `ETag`
 - **WHEN** it sends `GET /api/owner/{id}` with matching `If-None-Match`
 - **THEN** the server responds `304 Not Modified`
-
-#### Scenario: `GET /api/owner/search/findAllItem` lists owners as items
-- **GIVEN** zero or more persisted owners
-- **WHEN** `GET /api/owner/search/findAllItem` is called with the same filters as `GET /api/owner`
-- **THEN**
-  - `200 OK` with `OwnerItem` elements (`value` = id, `text` = `name`)
-  - results are sorted by name and unpaginated
 
 #### Scenario: `PUT /api/owner/{id}` replaces an owner
 - **GIVEN** a JSON body and an owner id

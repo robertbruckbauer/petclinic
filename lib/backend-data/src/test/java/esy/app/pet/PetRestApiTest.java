@@ -99,49 +99,6 @@ class PetRestApiTest {
 
     @Test
     @Sql({"/sql/owner.sql", "/sql/pet.sql"})
-    void getApiPetItem() throws Exception {
-        assertEquals(3, petRepository.count());
-        mockMvc.perform(get(API_PET + "/search/findAllItem")
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.content")
-                        .isArray())
-                .andExpect(jsonPath("$.content[0].text")
-                        .value("Cat 'Garfield'"))
-                .andExpect(jsonPath("$.content[1].text")
-                        .value("Dog 'Odi'"))
-                .andExpect(jsonPath("$.content[2].text")
-                        .value("Cat 'Tom'"))
-                .andExpect(jsonPath("$.content[3]")
-                        .doesNotExist());
-    }
-
-    @Test
-    @Sql({"/sql/owner.sql", "/sql/pet.sql"})
-    void getApiPetItemFiltered() throws Exception {
-        assertEquals(3, petRepository.count());
-        mockMvc.perform(get(API_PET + "/search/findAllItem")
-                        .queryParam("name", "Odi")
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.content")
-                        .isArray())
-                .andExpect(jsonPath("$.content[0].text")
-                        .value("Dog 'Odi'"))
-                .andExpect(jsonPath("$.content[1]")
-                        .doesNotExist());
-    }
-
-    @Test
-    @Sql({"/sql/owner.sql", "/sql/pet.sql"})
     void getApiPetById() throws Exception {
         assertEquals(3, petRepository.count());
         final var entityId = UUID.fromString(PET_ID);
@@ -165,10 +122,8 @@ class PetRestApiTest {
                         .value("Dog"))
                 .andExpect(jsonPath("$.sex")
                         .value("M"))
-                .andExpect(jsonPath("$.ownerItem.value")
-                        .value(OWNER_WITH_PET_ID))
-                .andExpect(jsonPath("$.ownerItem.text")
-                        .value("Emma Milner"));
+                .andExpect(jsonPath("$.ownerItem")
+                        .doesNotExist());
     }
 
     @Test
@@ -268,8 +223,6 @@ class PetRestApiTest {
                         .string("ETag", "\"0\""))
                 .andExpect(jsonPath("$.id")
                         .isNotEmpty())
-                .andExpect(jsonPath("$.ownerItem.value")
-                        .value(OWNER_ID))
                 .andExpect(jsonPath("$.name")
                         .value(name))
                 .andExpect(jsonPath("$.born")
@@ -305,8 +258,6 @@ class PetRestApiTest {
                         .string("ETag", "\"0\""))
                 .andExpect(jsonPath("$.id")
                         .value(entityId.toString()))
-                .andExpect(jsonPath("$.ownerItem.value")
-                        .value(OWNER_ID))
                 .andExpect(jsonPath("$.name")
                         .value(name))
                 .andExpect(jsonPath("$.sex")
@@ -433,8 +384,8 @@ class PetRestApiTest {
                         .string("ETag", "\"0\""))
                 .andExpect(jsonPath("$.id")
                         .value(entityId.toString()))
-                .andExpect(jsonPath("$.ownerItem.value")
-                        .value(OWNER_ID));
+                .andExpect(jsonPath("$.ownerItem")
+                        .doesNotExist());
     }
 
     @Test

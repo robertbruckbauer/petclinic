@@ -3,11 +3,8 @@ package esy.api.visit;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import esy.api.owner.OwnerItem;
 import esy.api.pet.Pet;
-import esy.api.pet.PetItem;
 import esy.api.vet.Vet;
-import esy.api.vet.VetItem;
 import esy.jpa.DurationConverter;
 import esy.rest.JsonJpaEntity;
 import esy.rest.JsonJpaMapper;
@@ -20,7 +17,6 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -148,13 +144,6 @@ public final class Visit extends JsonJpaEntity<Visit> {
         this.billable = that.billable;
         this.duration = that.duration;
         return this;
-    }
-
-    @Override
-    protected void extraJson(final Map<String, Object> allExtra) {
-        allExtra.put("ownerItem", OwnerItem.fromValue(pet));
-        allExtra.put("petItem", PetItem.fromValue(pet));
-        allExtra.put("vetItem", VetItem.fromValue(vet));
     }
 
     @JsonIgnore

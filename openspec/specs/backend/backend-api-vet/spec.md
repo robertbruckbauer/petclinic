@@ -63,22 +63,6 @@ A `Vet` is a veterinarian with skills and species they handle.
   - duplicate species are not retained
   - uniqueness within the set is enforced at the application layer
 
-### Requirement: VetItem projection
-
-#### Scenario: property `value`
-- **GIVEN** a `VetItem`
-- **WHEN** property `value` is defined
-- **THEN**
-  - its type is `UUID`
-  - it is the vet's id when present, otherwise `null`
-
-#### Scenario: property `text`
-- **GIVEN** a `VetItem`
-- **WHEN** property `text` is defined
-- **THEN**
-  - its type is `String`
-  - it is the vet's `name` when present, otherwise empty
-
 ### Requirement: Vet REST API
 
 Vets are exposed under `/api/vet`.
@@ -117,13 +101,6 @@ Request and response bodies are `application/json` (or `application/hal+json` fo
 - **GIVEN** a client holds a vet's current `ETag`
 - **WHEN** it sends `GET /api/vet/{id}` with matching `If-None-Match`
 - **THEN** the server responds `304 Not Modified`
-
-#### Scenario: `GET /api/vet/search/findAllItem` lists vets as items
-- **GIVEN** zero or more persisted vets
-- **WHEN** `GET /api/vet/search/findAllItem` is called with the same filters as `GET /api/vet`
-- **THEN**
-  - `200 OK` with `VetItem` elements (`value` = id, `text` = `name`)
-  - results are sorted by name and unpaginated
 
 #### Scenario: `PUT /api/vet/{id}` replaces a vet
 - **GIVEN** a JSON body and a vet id

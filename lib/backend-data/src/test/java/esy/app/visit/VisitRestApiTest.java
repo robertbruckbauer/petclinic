@@ -130,14 +130,12 @@ class VisitRestApiTest {
                         .value(true))
                 .andExpect(jsonPath("$.duration")
                         .value("PT30M"))
-                .andExpect(jsonPath("$.petItem.value")
-                        .value(PET_ID))
-                .andExpect(jsonPath("$.petItem.text")
-                        .value("Dog 'Odi'"))
-                .andExpect(jsonPath("$.vetItem.value")
-                        .value(VET_ID))
-                .andExpect(jsonPath("$.vetItem.text")
-                        .value("Alex Fleming"));
+                .andExpect(jsonPath("$.petItem")
+                        .doesNotExist())
+                .andExpect(jsonPath("$.vetItem")
+                        .doesNotExist())
+                .andExpect(jsonPath("$.ownerItem")
+                        .doesNotExist());
     }
 
     @Test
@@ -315,10 +313,6 @@ class VisitRestApiTest {
                         .string("ETag", "\"0\""))
                 .andExpect(jsonPath("$.id")
                         .isNotEmpty())
-                .andExpect(jsonPath("$.petItem.value")
-                        .value(PET_ID))
-                .andExpect(jsonPath("$.vetItem.value")
-                        .value(VET_ID))
                 .andExpect(jsonPath("$.date")
                         .value(date))
                 .andExpect(jsonPath("$.text")
@@ -351,14 +345,6 @@ class VisitRestApiTest {
                         .string("ETag", "\"0\""))
                 .andExpect(jsonPath("$.id")
                         .value(entityId.toString()))
-                .andExpect(jsonPath("$.petItem.value")
-                        .value(PET_ID))
-                .andExpect(jsonPath("$.petItem.text")
-                        .value("Dog 'Odi'"))
-                .andExpect(jsonPath("$.vetItem.value")
-                        .value(VET_ID))
-                .andExpect(jsonPath("$.vetItem.text")
-                        .value("Alex Fleming"))
                 .andExpect(jsonPath("$.date")
                         .value(date))
                 .andExpect(jsonPath("$.text")
@@ -460,13 +446,7 @@ class VisitRestApiTest {
                 .andExpect(header()
                         .string("ETag", "\"0\""))
                 .andExpect(jsonPath("$.id")
-                        .value(entityId.toString()))
-                .andExpect(jsonPath("$.petItem.value")
-                        .value(OTHER_PET_ID))
-                .andExpect(jsonPath("$.petItem.text")
-                        .value("Cat 'Tom'"))
-                .andExpect(jsonPath("$.vetItem.value")
-                        .value(VET_ID));
+                        .value(entityId.toString()));
     }
 
     @Test
@@ -488,13 +468,7 @@ class VisitRestApiTest {
                 .andExpect(header()
                         .string("ETag", "\"0\""))
                 .andExpect(jsonPath("$.id")
-                        .value(entityId.toString()))
-                .andExpect(jsonPath("$.petItem.value")
-                        .value(PET_ID))
-                .andExpect(jsonPath("$.vetItem.value")
-                        .value(OTHER_VET_ID))
-                .andExpect(jsonPath("$.vetItem.text")
-                        .value("Phillip Dick"));
+                        .value(entityId.toString()));
     }
 
     @Test

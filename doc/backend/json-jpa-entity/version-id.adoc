@@ -26,12 +26,11 @@ The field name in the database is always specified as an important note for revi
 <3> The field is marked with `@Getter`.
 This allows the current value to be queried.
 <4> The field is marked with `@JsonIgnore`.
-The value is not included in the JSON structure of the REST API.
-However, the value is transferred to an `ETAG` header.
 <5> The field has the data type `Long`.
 
 The property `version` is part of the base class.
 This ensures that all objects have the same procedure for maintaining integrity.
+The value is included in the JSON structure and is transferred to an `ETag` header.
 
 .Primary Key
 [source,java,options="nowrap"]

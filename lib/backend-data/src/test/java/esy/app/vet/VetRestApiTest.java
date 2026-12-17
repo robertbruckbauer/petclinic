@@ -13,8 +13,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.restdocs.RestDocumentationExtension;
 import org.springframework.restdocs.RestDocumentationContextProvider;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.jdbc.Sql;
 
@@ -91,54 +89,6 @@ class VetRestApiTest {
                 .andExpect(jsonPath("$.content[2].name")
                         .value("Phillip Dick"))
                 .andExpect(jsonPath("$.content[3]")
-                        .doesNotExist());
-    }
-
-    @Test
-    @Sql("/sql/vet.sql")
-    void getApiVetItem() throws Exception {
-        assertEquals(3, vetRepository.count());
-        mockMvc.perform(get(API_VET + "/search/findAllItem")
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.content")
-                        .isArray())
-                .andExpect(jsonPath("$.content[0].text")
-                        .value("Alex Fleming"))
-                .andExpect(jsonPath("$.content[1].text")
-                        .value("Mark Allen"))
-                .andExpect(jsonPath("$.content[2].text")
-                        .value("Phillip Dick"))
-                .andExpect(jsonPath("$.content[3]")
-                        .doesNotExist());
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "Alex",
-            "Alex Fleming",
-            "Fleming"
-    })
-    @Sql("/sql/vet.sql")
-    void getApiVetItemFiltered(final String name) throws Exception {
-        assertEquals(3, vetRepository.count());
-        mockMvc.perform(get(API_VET + "/search/findAllItem")
-                        .queryParam("name", name)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.content")
-                        .isArray())
-                .andExpect(jsonPath("$.content[0].text")
-                        .value("Alex Fleming"))
-                .andExpect(jsonPath("$.content[1]")
                         .doesNotExist());
     }
 
