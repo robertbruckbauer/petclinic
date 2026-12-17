@@ -129,8 +129,8 @@ No changes.
 
 ## Validation checklist
 
-- [ ] `./gradlew format` succeeds
-- [ ] `./gradlew check` succeeds
+- [ ] Format all files touched by this skill
+- [ ] Run the tests created or updated by this skill and confirm they pass
 
 ## Task output
 
