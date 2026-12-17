@@ -33,8 +33,8 @@ Replace placeholder '{type}' with camel case of the given type.
 ### Identify embeddable package
 
 Ask whether the embeddable is reusable across entities or owned by this entity only.
-Reusable embeddables use package `com.skidata.api.shared`.
-Entity-specific embeddables use the owning entity's package `com.skidata.api.{entity}`.
+Reusable embeddables use package `esy.api.shared`.
+Entity-specific embeddables use the owning entity's package `esy.api.{entity}`.
 Replace placeholder '{package}' with the chosen package path leaf (`shared` or the entity package leaf).
 
 ## Task steps
@@ -45,13 +45,11 @@ Start a relentless interview to sharpen the design with the `grilling` skill, e.
 
 ### Create or update embeddable fact sheet {Type}.adoc
 
-Place under `lib/backend-api/src/main/java/com/skidata/api/{package}/`.
-Add a short description for the embeddable type with its fields, constraints, and a one-line description.
+Add a short description of the main purpose of the embeddable.
 
 ### Create or update embeddable class {Type}.java
 
 Use `doc/backend/json-jpa-entity.adoc` and `doc/backend/json-jpa-entity/embedding-one-to-one.adoc` as the implementation baselines.
-Place under `lib/backend-api/src/main/java/com/skidata/api/{package}/`.
 Create an `@Embeddable` type with field annotations and unprefixed `@Column` names.
 Initialize fields in the package-private constructor.
 Annotate with `@EqualsAndHashCode`.
@@ -60,7 +58,6 @@ Add static operation `of(String, char)` only when requested.
 ### Create or update embeddable test class {Type}Test.java
 
 Use `doc/backend/json-jpa-entity/embedding-one-to-one.adoc` as the implementation baseline.
-Place under `lib/backend-api/src/test/java/com/skidata/api/{package}/`.
 Add `of` test, i.e. the happy path.
 Add `ofConstraints` test if type has constraints.
 
