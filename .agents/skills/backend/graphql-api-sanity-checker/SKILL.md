@@ -1,6 +1,6 @@
 ---
 name: graphql-api-sanity-checker
-description: Sanity-check GraphQL API documentation against implementation changes; use for prompts like "Check GraphQL API".
+description: Check GraphQL service documentation in `/doc/service` against implementation changes; use for prompts like "Check GraphQL service documentation".
 ---
 
 ## Task preconditions

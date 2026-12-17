@@ -1,6 +1,6 @@
 ---
 name: rest-api-sanity-checker
-description: Sanity-check REST API documentation against implementation changes; use for prompts like "Check REST API documentation".
+description: Check REST service documentation in `doc/service` against implementation changes; use for prompts like "Check REST service documentation".
 ---
 
 ## Task preconditions

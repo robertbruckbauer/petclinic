@@ -1,6 +1,6 @@
 ---
 name: rest-api-service-documentation-creator
-description: Create or update REST API service documentation from implementation files; use for prompts like "Update REST API documentation" or "Create REST API documentation for ...".
+description: Create or update REST service documentation in `doc/service` from implementation changes; use for prompts like "Update REST service documentation" or "Create REST service documentation for ...".
 ---
 
 ## Task preconditions
