@@ -1,10 +1,10 @@
 ---
-category: backend
+category: building
 related:
   - querydsl-exclude-inverse-one-to-one.md
   - moc.md
 status: current
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Inverse OneToOne of an exclusive child needs cascade

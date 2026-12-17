@@ -1,10 +1,10 @@
 ---
-category: backend
+category: building
 related:
   - rest-merge-patch-skips-embeddable-setters.md
   - moc.md
 status: current
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # JSON Patch index ops need a List element collection

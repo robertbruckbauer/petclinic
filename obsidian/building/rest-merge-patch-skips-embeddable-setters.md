@@ -1,10 +1,10 @@
 ---
-category: backend
+category: building
 related:
   - json-patch-element-collections-need-list.md
   - moc.md
 status: current
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # REST merge-patch skips embeddable setters

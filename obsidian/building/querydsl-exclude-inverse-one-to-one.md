@@ -1,10 +1,10 @@
 ---
-category: backend
+category: building
 related:
   - one-to-one-inverse-needs-cascade.md
   - moc.md
 status: current
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Exclude the inverse OneToOne from the QueryDSL Q-class
