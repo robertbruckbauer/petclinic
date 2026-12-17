@@ -169,10 +169,10 @@ Endpoints under `/api/pet` SHALL NOT require authentication.
 Pet reads are GraphQL queries only; writes happen through REST.
 There is no Pet mutation type.
 
-#### Scenario: `allPet` lists pets
+#### Scenario: `countPet` counts pets
 - **GIVEN** zero or more persisted pets
-- **WHEN** the GraphQL query `allPet` is executed
-- **THEN** the response data is a list of `Pet`, or `[]` if none exist (not `null`, not an error)
+- **WHEN** the GraphQL query `countPet` is executed
+- **THEN** the response data is the number of persisted pets
 
 #### Scenario: `petById` gets one pet
 - **GIVEN** a pet id

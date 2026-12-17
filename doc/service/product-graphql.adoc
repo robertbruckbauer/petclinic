@@ -10,7 +10,7 @@ It provides the schema type `Product` but no root queries.
 
 include::{projectdir}/lib/backend-api/src/main/java/esy/api/product/Product.adoc[]
 
-The schema type `Product` defines properties, collections and relations.
+The schema type `Product` defines properties and collections.
 
 .Schema
 [source,graphql,options="nowrap"]
@@ -21,8 +21,6 @@ include::{projectdir}/lib/backend-data/src/main/resources/graphql/Product.gqls[]
 The properties `price` and `priceLocal` use the schema type `Price`.
 Its property `value` uses the custom scalar type `BigDecimal` which maps to Java's `java.math.BigDecimal` type for representing arbitrary-precision decimal numbers.
 Its property `currency` uses the custom scalar type `Currency` which maps to Java's `java.util.Currency` type for representing ISO 4217 currency codes (e.g. `EUR`).
-
-The relation `sale` uses batch loading via `@BatchMapping` to efficiently load sales for multiple products.
 
 === Price
 

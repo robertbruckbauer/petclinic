@@ -168,10 +168,10 @@ Endpoints under `/api/owner` SHALL NOT require authentication.
 Owner reads are GraphQL queries only; writes happen through REST.
 There is no Owner mutation type.
 
-#### Scenario: `allOwner` lists owners
+#### Scenario: `countOwner` counts owners
 - **GIVEN** zero or more persisted owners
-- **WHEN** the GraphQL query `allOwner` is executed
-- **THEN** the response data is a list of `Owner`, or `[]` if none exist (not `null`, not an error)
+- **WHEN** the GraphQL query `countOwner` is executed
+- **THEN** the response data is the number of persisted owners
 
 #### Scenario: `ownerById` gets one owner
 - **GIVEN** an owner id

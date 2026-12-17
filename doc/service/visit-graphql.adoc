@@ -1,7 +1,7 @@
 = Visit GraphQL API
 
 GraphQL API for querying veterinary treatments during a visit in the pet clinic application.
-It provides query operations to retrieve all visits, filter visits by date, and find visits associated with specific pets or veterinarians.
+It provides query operations to filter visits by date and find visits associated with specific pets or veterinarians.
 
 == Model
 
@@ -9,7 +9,7 @@ It provides query operations to retrieve all visits, filter visits by date, and 
 
 include::{projectdir}/lib/backend-api/src/main/java/esy/api/visit/Visit.adoc[]
 
-The schema type `Visit` defines properties, collections and relations.
+The schema type `Visit` defines properties and collections.
 
 .Schema
 [source,graphql,options="nowrap"]
@@ -24,30 +24,23 @@ The property `time` uses the custom scalar type `LocalTime` which maps to Java's
 The property `duration` is exposed as `String!` in GraphQL and maps to Java's `java.time.Duration`.
 The value uses ISO-8601 duration notation (e.g. `PT45M`, `PT1H30M`).
 
-The relation `pet` uses batch loading via `@BatchMapping` to efficiently load pets for multiple visits.
-Visits without a pet assigned resolve `pet` relation as `null`.
-
-The relation `vet` uses batch loading via `@BatchMapping` to efficiently load vets for multiple visits.
-Visits without a vet assigned resolve the `vet` relation as `null`.
-
 == Queries
 
-=== Collection queries
+=== Count queries
 
-==== `allVisit`
+==== `countVisit`
 
-This query returns all veterinary visits in the system.
+This query returns the number of persisted visits.
 
 .Query Definition
 [source,graphql,options="nowrap"]
 ----
-allVisit: [Visit]
+countVisit: Int!
 ----
 
-*Returns:*
+*Returns:* The number of persisted visits.
 
-A list of all `Visit` objects.
-Returns an empty list if no visits exist.
+=== Collection queries
 
 ==== `allVisitAt`
 

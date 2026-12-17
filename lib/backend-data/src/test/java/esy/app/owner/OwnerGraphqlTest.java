@@ -1,7 +1,6 @@
 package esy.app.owner;
 
 import esy.api.owner.QOwner;
-import esy.api.pet.QPet;
 import esy.graphql.GraphqlBuilder;
 import esy.spring.GraphqlTest;
 import org.junit.jupiter.api.Test;
@@ -22,29 +21,18 @@ class OwnerGraphqlTest {
     private OwnerRepository ownerRepository;
 
     @Test
-    @Sql({"/sql/owner.sql", "/sql/pet.sql"})
-    void queryAllOwner() {
-        assertEquals(3, ownerRepository.count());
+    @Sql("/sql/owner.sql")
+    void queryCountOwner() {
         final var data = graphQlTester.document(GraphqlBuilder
-                        .query("allOwner")
-                        .addField(QOwner.owner.name)
-                        .addField(QOwner.owner.title)
-                        .addField(QOwner.owner.allPet, s -> s
-                                .addField(QPet.pet.name))
+                        .query("countOwner")
                         .writeJson())
                 .execute();
         assertNotNull(data);
-        data.path("allOwner")
-                .entityList(Object.class)
-                .hasSize(3);
-        data.path("allOwner[?(@.name == 'Emma Milner')].title")
+        data.path("countOwner")
                 .hasValue()
-                .entityList(String.class)
-                .containsExactly("Ms.");
-        data.path("allOwner[?(@.name == 'Emma Milner')].allPet[*].name")
-                .hasValue()
-                .entityList(String.class)
-                .hasSize(3);
+                .entity(Integer.class)
+                .isEqualTo(3);
+        assertEquals(3, ownerRepository.count());
     }
 
     @Test

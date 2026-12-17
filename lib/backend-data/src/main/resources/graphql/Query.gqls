@@ -11,17 +11,17 @@ type Query {
     contactByName(name: String!): Contact
     countLocation: Int!
     locationById(id: ID!): Location
-    allOwner: [Owner]
+    countOwner: Int!
     ownerById(id: ID!): Owner
     ownerByName(name: String!): Owner
-    allPet: [Pet]
+    countPet: Int!
     petById(id: ID!): Pet
     countSale: Int!
     saleById(id: ID!): Sale
-    allVet: [Vet]
+    countVet: Int!
     vetById(id: ID!): Vet
     vetByName(name: String!): Vet
-    allVisit: [Visit]
+    countVisit: Int!
     allVisitByPetId(id: ID!): [Visit]
     allVisitByVetId(id: ID!): [Visit]
     allVisitAt(date: LocalDate!): [Visit]

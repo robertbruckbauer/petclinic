@@ -22,27 +22,17 @@ class VetGraphqlTest {
 
     @Test
     @Sql("/sql/vet.sql")
-    void queryAllVet() {
-        assertEquals(3, vetRepository.count());
+    void queryCountVet() {
         final var data = graphQlTester.document(GraphqlBuilder
-                        .query("allVet")
-                        .addField(QVet.vet.name)
-                        .addField(QVet.vet.allSkill)
-                        .addField(QVet.vet.allSpecies)
+                        .query("countVet")
                         .writeJson())
                 .execute();
         assertNotNull(data);
-        data.path("allVet")
-                .entityList(Object.class)
-                .hasSize(3);
-        data.path("allVet[?(@.name == 'Alex Fleming')].allSkill[*]")
+        data.path("countVet")
                 .hasValue()
-                .entityList(String.class)
-                .containsExactly("Dentistry", "Surgery");
-        data.path("allVet[?(@.name == 'Alex Fleming')].allSpecies[*]")
-                .hasValue()
-                .entityList(String.class)
-                .containsExactly("Cat", "Dog");
+                .entity(Integer.class)
+                .isEqualTo(3);
+        assertEquals(3, vetRepository.count());
     }
 
     @Test

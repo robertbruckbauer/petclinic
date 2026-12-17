@@ -8,7 +8,6 @@ import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,8 +19,8 @@ public class VetGraphqlController {
 
     @QueryMapping
     @Transactional(readOnly = true)
-    public List<Vet> allVet() {
-        return vetRepository.findAll();
+    public long countVet() {
+        return vetRepository.count();
     }
 
     @QueryMapping

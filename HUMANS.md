@@ -160,41 +160,28 @@ POST /api/pet
 
 ## Explore the GraphQL API
 
-Query all aggregate roots.
+Count entities.
 
-```
-query all {
-  allOwner { id name }
-  allPet { id name }
-  allVet { id name }
-  allVisit { id date }
+```graphql
+query ownerCount {
+  countOwner
 }
 ```
 
-Query for all pets with their species and owner.
-
-```
-query allPet {
-  allPet {
-    id
-    name
-    species
-    sex
-    owner { id name }
-  }
+```graphql
+query visitCount {
+  countVisit
 }
 ```
 
-Query an owner by name and navigate to pets.
+Find contacts by title.
 
-```
-query ownerWithPets {
-  ownerByName(name: "Tom Bombadil") {
+```graphql
+query contactsByTitle {
+  allContactByTitle(title: "Dr.") {
     id
     name
-    address
-    contact
-    allPet { id name species }
+    title
   }
 }
 ```

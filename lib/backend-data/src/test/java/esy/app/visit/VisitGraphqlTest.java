@@ -1,7 +1,5 @@
 package esy.app.visit;
 
-import esy.api.pet.QPet;
-import esy.api.vet.QVet;
 import esy.api.visit.QVisit;
 import esy.graphql.GraphqlBuilder;
 import esy.spring.GraphqlTest;
@@ -27,54 +25,17 @@ class VisitGraphqlTest {
 
     @Test
     @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
-    void queryAllVisit() {
-        assertEquals(3, visitRepository.count());
+    void queryCountVisit() {
         final var data = graphQlTester.document(GraphqlBuilder
-                        .query("allVisit")
-                        .addField(QVisit.visit.text)
-                        .addField(QVisit.visit.billable)
-                        .addField(QVisit.visit.duration)
+                        .query("countVisit")
                         .writeJson())
                 .execute();
         assertNotNull(data);
-        data.path("allVisit")
-                .entityList(Object.class)
-                .hasSize(3);
-        data.path("allVisit[?(@.text == 'Vaccination')].billable")
+        data.path("countVisit")
                 .hasValue()
-                .entityList(Boolean.class)
-                .containsExactly(true);
-        data.path("allVisit[?(@.text == 'Vaccination')].duration")
-                .hasValue()
-                .entityList(String.class)
-                .containsExactly("PT30M");
-    }
-
-    @Test
-    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
-    void queryAllVisitWithPetAndVet() {
+                .entity(Integer.class)
+                .isEqualTo(3);
         assertEquals(3, visitRepository.count());
-        final var data = graphQlTester.document(GraphqlBuilder
-                        .query("allVisit")
-                        .addField(QVisit.visit.text)
-                        .addField(QVisit.visit.pet, s -> s
-                                .addField(QPet.pet.name))
-                        .addField(QVisit.visit.vet, s -> s
-                                .addField(QVet.vet.name))
-                        .writeJson())
-                .execute();
-        assertNotNull(data);
-        data.path("allVisit[?(@.text == 'Vaccination')].pet.name")
-                .hasValue()
-                .entityList(String.class)
-                .containsExactly("Odi");
-        data.path("allVisit[?(@.text == 'Vaccination')].vet.name")
-                .hasValue()
-                .entityList(String.class)
-                .containsExactly("Alex Fleming");
-        data.path("allVisit[?(@.text == 'Walk-in')].vet")
-                .entityList(Object.class)
-                .containsExactly((Object) null);
     }
 
     @Test

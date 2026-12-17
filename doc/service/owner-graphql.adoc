@@ -1,7 +1,7 @@
 = Owner GraphQL API
 
 GraphQL API for querying pet owners in the pet clinic application.
-It provides query operations to retrieve all owners, find owners by identifier or name, and navigate the owner-pet relationship.
+It provides query operations to find owners by identifier or name.
 
 == Model
 
@@ -14,7 +14,7 @@ The Java entity initializes `contact` to an empty string and `verify()` does not
 As a result, the API never returns `null` for `contact` — at a minimum it returns an empty string.
 If strict optionality semantics are needed, consider changing the schema to `contact: String!`.
 
-The schema type `Owner` defines properties, collections and relations.
+The schema type `Owner` defines properties and collections.
 
 .Schema
 [source,graphql,options="nowrap"]
@@ -22,27 +22,23 @@ The schema type `Owner` defines properties, collections and relations.
 include::{projectdir}/lib/backend-data/src/main/resources/graphql/Owner.gqls[]
 ----
 
-The relation `allPet` uses batch loading via `@BatchMapping` to efficiently load pets for multiple owners.
-
 == Queries
 
-=== Collection queries
+=== Count queries
 
-==== `allOwner`
+==== `countOwner`
 
-This query returns all pet owners in the system.
+This query returns the number of persisted owners.
 
 .Query Definition
 [source,graphql,options="nowrap"]
 ----
-allOwner: [Owner]
+countOwner: Int!
 ----
 
-*Returns:*
+*Returns:* The number of persisted owners.
 
-A list of all `Owner` objects.
-Returns an empty list if no owners exist.
-
+=== Object queries
 === Object queries
 
 ==== `ownerById`

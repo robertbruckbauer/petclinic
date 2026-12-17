@@ -10,17 +10,13 @@ It provides the schema type `Invoice` and a mutation that attaches an invoice to
 
 include::{projectdir}/lib/backend-api/src/main/java/esy/api/invoice/Invoice.adoc[]
 
-The schema type `Invoice` defines properties, collections and relations.
+The schema type `Invoice` defines properties and collections.
 
 .Schema
 [source,graphql,options="nowrap"]
 ----
 include::{projectdir}/lib/backend-data/src/main/resources/graphql/Invoice.gqls[]
 ----
-
-The relation `sale` uses batch loading via `@BatchMapping` to efficiently load sales for multiple invoices.
-
-The relation `recipient` uses batch loading via `@BatchMapping` to efficiently load contacts for multiple invoices.
 
 == Queries
 

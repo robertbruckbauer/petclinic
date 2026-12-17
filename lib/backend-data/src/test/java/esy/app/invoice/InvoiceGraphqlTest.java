@@ -45,14 +45,6 @@ class InvoiceGraphqlTest {
                 .hasValue()
                 .entity(String.class)
                 .isEqualTo("2026-0003");
-        data.path("attachInvoice.invoice.sale.id")
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo(SALE_EMPTY_ID);
-        data.path("attachInvoice.invoice.recipient.name")
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo("Anna Neu");
         data.path("attachInvoice.recipient.name")
                 .hasValue()
                 .entity(String.class)
@@ -161,11 +153,7 @@ class InvoiceGraphqlTest {
                         .setObject("recipient", recipient))
                 .addField("invoice", invoice -> invoice
                         .addField("id")
-                        .addField("title")
-                        .addField("sale", sale -> sale
-                                .addField("id"))
-                        .addField("recipient", contact -> contact
-                                .addField("name")))
+                        .addField("title"))
                 .addField("recipient", contact -> contact
                         .addField("id")
                         .addField("name"))

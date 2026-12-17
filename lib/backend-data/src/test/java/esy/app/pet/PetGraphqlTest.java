@@ -1,6 +1,5 @@
 package esy.app.pet;
 
-import esy.api.owner.QOwner;
 import esy.api.pet.QPet;
 import esy.graphql.GraphqlBuilder;
 import esy.spring.GraphqlTest;
@@ -23,28 +22,17 @@ class PetGraphqlTest {
 
     @Test
     @Sql({"/sql/owner.sql", "/sql/pet.sql"})
-    void queryAllPet() {
-        assertEquals(3, petRepository.count());
+    void queryCountPet() {
         final var data = graphQlTester.document(GraphqlBuilder
-                        .query("allPet")
-                        .addField(QPet.pet.name)
-                        .addField(QPet.pet.sex)
-                        .addField(QPet.pet.owner, s -> s
-                                .addField(QOwner.owner.name))
+                        .query("countPet")
                         .writeJson())
                 .execute();
         assertNotNull(data);
-        data.path("allPet")
-                .entityList(Object.class)
-                .hasSize(3);
-        data.path("allPet[?(@.name == 'Odi')].sex")
+        data.path("countPet")
                 .hasValue()
-                .entityList(String.class)
-                .containsExactly("M");
-        data.path("allPet[*].owner.name")
-                .hasValue()
-                .entityList(String.class)
-                .containsExactly("Emma Milner", "Emma Milner", "Emma Milner");
+                .entity(Integer.class)
+                .isEqualTo(3);
+        assertEquals(3, petRepository.count());
     }
 
     @Test
@@ -61,9 +49,6 @@ class PetGraphqlTest {
                         .addField(QPet.pet.born)
                         .addField(QPet.pet.species)
                         .addField(QPet.pet.sex)
-                        .addField(QPet.pet.owner, s -> s
-                                .addField(QOwner.owner.id)
-                                .addField(QOwner.owner.name))
                         .writeJson())
                 .execute();
         assertNotNull(data);
@@ -87,14 +72,6 @@ class PetGraphqlTest {
                 .hasValue()
                 .entity(String.class)
                 .isEqualTo("M");
-        data.path("petById.owner.id")
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo(entity.getOwner().getId().toString());
-        data.path("petById.owner.name")
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo("Emma Milner");
     }
 
     @Test

@@ -149,10 +149,10 @@ Endpoints under `/api/vet` SHALL NOT require authentication.
 Vet reads are GraphQL queries only; writes happen through REST.
 There is no Vet mutation type.
 
-#### Scenario: `allVet` lists vets
+#### Scenario: `countVet` counts vets
 - **GIVEN** zero or more persisted vets
-- **WHEN** the GraphQL query `allVet` is executed
-- **THEN** the response data is a list of `Vet`, or `[]` if none exist (not `null`, not an error)
+- **WHEN** the GraphQL query `countVet` is executed
+- **THEN** the response data is the number of persisted vets
 
 #### Scenario: `vetById` gets one vet
 - **GIVEN** a vet id

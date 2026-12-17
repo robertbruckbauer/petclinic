@@ -198,10 +198,10 @@ Endpoints under `/api/visit` SHALL NOT require authentication.
 Visit reads are GraphQL queries only; writes happen through REST.
 There is no Visit mutation type and no `visitById` root query.
 
-#### Scenario: `allVisit` lists visits
+#### Scenario: `countVisit` counts visits
 - **GIVEN** zero or more persisted visits
-- **WHEN** the GraphQL query `allVisit` is executed
-- **THEN** the response data is a list of `Visit`, or `[]` if none exist (not `null`, not an error)
+- **WHEN** the GraphQL query `countVisit` is executed
+- **THEN** the response data is the number of persisted visits
 
 #### Scenario: `allVisitAt` lists visits on a date
 - **GIVEN** a date
