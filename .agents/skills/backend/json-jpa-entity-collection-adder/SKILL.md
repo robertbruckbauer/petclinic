@@ -88,7 +88,6 @@ No changes.
 ### Update REST API test {Entity}RestApiTest.java
 
 Use `doc/backend/endpoint.adoc` as the implementation baseline.
-Add `DELETE` statement for database table `{table}_{name}` in DatabaseCleaner class.
 If collection is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new collection.
 Add `patchApi{Entity}{Name}` test.
