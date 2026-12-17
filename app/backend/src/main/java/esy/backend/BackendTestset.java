@@ -5,9 +5,9 @@ import esy.api.client.Pet;
 import esy.api.clinic.Vet;
 import esy.api.clinic.Visit;
 import esy.api.basis.Enum;
-import esy.api.retail.Contact;
+import esy.api.office.Contact;
 import esy.api.retail.Invoice;
-import esy.api.retail.Location;
+import esy.api.office.Location;
 import esy.api.retail.Product;
 import esy.api.retail.Sale;
 import esy.app.client.OwnerRepository;
@@ -15,9 +15,9 @@ import esy.app.client.PetRepository;
 import esy.app.clinic.VetRepository;
 import esy.app.clinic.VisitRepository;
 import esy.app.basis.EnumRepository;
-import esy.app.retail.ContactRepository;
+import esy.app.office.ContactRepository;
 import esy.app.retail.InvoiceRepository;
-import esy.app.retail.LocationRepository;
+import esy.app.office.LocationRepository;
 import esy.app.retail.ProductRepository;
 import esy.app.retail.SaleRepository;
 import lombok.NonNull;
@@ -499,4 +499,3 @@ public class BackendTestset implements CommandLineRunner {
                 .collect(Collectors.toList());
     }
 }
-

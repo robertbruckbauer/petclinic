@@ -1,8 +1,8 @@
 package esy.rest;
 
-import esy.api.retail.Contact;
-import esy.api.retail.QContact;
-import esy.app.retail.ContactRepository;
+import esy.api.office.Contact;
+import esy.api.office.QContact;
+import esy.app.office.ContactRepository;
 import esy.spring.RestApiTest;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Tag;

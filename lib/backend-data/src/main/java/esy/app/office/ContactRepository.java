@@ -1,7 +1,7 @@
-package esy.app.retail;
+package esy.app.office;
 
-import esy.api.retail.Contact;
-import esy.api.retail.QContact;
+import esy.api.office.Contact;
+import esy.api.office.QContact;
 import esy.rest.JsonJpaQueryRepository;
 import esy.rest.JsonJpaRestRepository;
 import org.springframework.data.querydsl.binding.QuerydslBindings;

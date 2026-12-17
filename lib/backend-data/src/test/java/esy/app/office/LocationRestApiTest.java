@@ -1,7 +1,7 @@
-package esy.app.retail;
+package esy.app.office;
 
-import esy.api.retail.Location;
-import esy.api.retail.QLocation;
+import esy.api.office.Location;
+import esy.api.office.QLocation;
 import esy.rest.JsonJpaBuilder;
 import esy.spring.RestApiTest;
 import org.junit.jupiter.api.BeforeEach;

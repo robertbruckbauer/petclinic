@@ -1,4 +1,4 @@
-package esy.api.retail;
+package esy.api.office;
 
 import esy.api.shared.Address;
 import esy.api.shared.QAddress;

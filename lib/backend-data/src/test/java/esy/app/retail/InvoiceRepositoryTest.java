@@ -1,5 +1,6 @@
 package esy.app.retail;
 
+import esy.app.office.ContactRepository;
 import esy.api.retail.Invoice;
 import esy.api.retail.QInvoice;
 import esy.rest.JsonJpaBuilder;

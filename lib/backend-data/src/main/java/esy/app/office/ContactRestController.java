@@ -1,6 +1,6 @@
-package esy.app.retail;
+package esy.app.office;
 
-import esy.api.retail.Contact;
+import esy.api.office.Contact;
 import esy.rest.JsonJpaRestControllerBase;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;

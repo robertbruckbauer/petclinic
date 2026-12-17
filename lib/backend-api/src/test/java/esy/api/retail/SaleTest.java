@@ -1,5 +1,9 @@
 package esy.api.retail;
 
+import esy.api.office.Contact;
+import esy.api.office.Location;
+import esy.api.office.QContact;
+import esy.api.office.QLocation;
 import esy.api.shared.Option;
 import esy.api.shared.OptionTest;
 import esy.api.shared.QOption;

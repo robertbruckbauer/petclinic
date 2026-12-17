@@ -1,6 +1,6 @@
-package esy.app.retail;
+package esy.app.office;
 
-import esy.api.retail.QLocation;
+import esy.api.office.QLocation;
 import esy.graphql.GraphqlBuilder;
 import esy.spring.GraphqlTest;
 import org.junit.jupiter.api.Test;

@@ -1,5 +1,7 @@
 package esy.api.retail;
 
+import esy.api.office.Contact;
+import esy.api.office.QContact;
 import esy.rest.JsonJpaBuilder;
 import esy.rest.JsonJpaMapper;
 import org.jspecify.annotations.Nullable;

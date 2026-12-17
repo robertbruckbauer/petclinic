@@ -1,7 +1,7 @@
-package esy.app.retail;
+package esy.app.office;
 
-import esy.api.retail.Contact;
-import esy.api.retail.QContact;
+import esy.api.office.Contact;
+import esy.api.office.QContact;
 import esy.api.shared.Address;
 import esy.rest.JsonJpaBuilder;
 import esy.spring.RestApiTest;

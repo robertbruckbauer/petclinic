@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.querydsl.core.annotations.PropertyType;
 import com.querydsl.core.annotations.QueryType;
+import esy.api.office.Contact;
+import esy.api.office.Location;
 import esy.api.shared.CurrencyUnit;
 import esy.api.shared.Option;
 import esy.api.shared.Price;

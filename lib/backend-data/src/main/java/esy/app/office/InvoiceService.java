@@ -1,10 +1,15 @@
-package esy.app.retail;
+package esy.app.office;
 
-import esy.api.retail.Contact;
+import esy.api.office.Contact;
 import esy.api.retail.Invoice;
-import esy.api.retail.QContact;
+import esy.api.office.QContact;
 import esy.api.retail.QInvoice;
 import esy.api.shared.Address;
+import esy.app.retail.AttachInvoiceInput;
+import esy.app.retail.AttachInvoicePayload;
+import esy.app.retail.AttachInvoiceRecipientInput;
+import esy.app.retail.InvoiceRepository;
+import esy.app.retail.SaleRepository;
 import esy.rest.JsonJpaBuilder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;

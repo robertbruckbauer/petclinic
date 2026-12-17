@@ -1,6 +1,7 @@
 package esy.app.retail;
 
 import esy.api.retail.Sale;
+import esy.app.office.SaleService;
 import esy.graphql.JsonJpaGraphqlControllerBase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;

@@ -1,5 +1,7 @@
 package esy.app.retail;
 
+import esy.app.office.ContactRepository;
+import esy.app.office.LocationRepository;
 import esy.api.retail.QSale;
 import esy.api.retail.Sale;
 import esy.api.shared.Option;

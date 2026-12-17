@@ -1,6 +1,6 @@
-package esy.app.retail;
+package esy.app.office;
 
-import esy.api.retail.Location;
+import esy.api.office.Location;
 import esy.graphql.JsonJpaGraphqlControllerBase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;

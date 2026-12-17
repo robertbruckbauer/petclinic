@@ -1,8 +1,10 @@
 package esy.app.retail;
 
-import esy.api.retail.Contact;
+import esy.api.office.Contact;
 import esy.api.retail.Invoice;
 import esy.api.retail.Sale;
+import esy.app.office.ContactRepository;
+import esy.app.office.InvoiceService;
 import esy.graphql.JsonJpaGraphqlControllerBase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;

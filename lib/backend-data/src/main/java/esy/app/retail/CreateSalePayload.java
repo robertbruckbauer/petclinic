@@ -1,7 +1,7 @@
 package esy.app.retail;
 
-import esy.api.retail.Contact;
-import esy.api.retail.Location;
+import esy.api.office.Contact;
+import esy.api.office.Location;
 import esy.api.retail.Sale;
 
 public record CreateSalePayload(

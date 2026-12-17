@@ -1,14 +1,18 @@
-package esy.app.retail;
+package esy.app.office;
 
 import com.querydsl.core.types.Predicate;
-import esy.api.retail.Contact;
+import esy.api.office.Contact;
 import esy.api.retail.Invoice;
-import esy.api.retail.Location;
-import esy.api.retail.QContact;
+import esy.api.office.Location;
+import esy.api.office.QContact;
 import esy.api.retail.QInvoice;
-import esy.api.retail.QLocation;
+import esy.api.office.QLocation;
 import esy.api.retail.QSale;
 import esy.api.retail.Sale;
+import esy.app.retail.AttachInvoiceInput;
+import esy.app.retail.AttachInvoiceRecipientInput;
+import esy.app.retail.InvoiceRepository;
+import esy.app.retail.SaleRepository;
 import esy.rest.JsonJpaBuilder;
 import esy.spring.MockitoTest;
 import org.junit.jupiter.api.Test;

@@ -1,5 +1,6 @@
 package esy.app.retail;
 
+import esy.app.office.SaleService;
 import esy.rest.JsonJpaQueryControllerBase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.rest.webmvc.BasePathAwareController;

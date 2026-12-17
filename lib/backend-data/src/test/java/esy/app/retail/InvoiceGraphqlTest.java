@@ -1,5 +1,6 @@
 package esy.app.retail;
 
+import esy.app.office.ContactRepository;
 import esy.graphql.GraphqlBuilder;
 import esy.spring.GraphqlTest;
 import org.junit.jupiter.api.Test;

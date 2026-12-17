@@ -3,7 +3,7 @@ package esy.app.retail;
 import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import esy.api.retail.QInvoice;
-import esy.api.retail.QLocation;
+import esy.api.office.QLocation;
 import esy.api.retail.QProduct;
 import esy.api.retail.QSale;
 import jakarta.persistence.EntityManager;

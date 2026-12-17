@@ -1,6 +1,6 @@
-package esy.app.retail;
+package esy.app.office;
 
-import esy.api.retail.QContact;
+import esy.api.office.QContact;
 import esy.api.shared.QAddress;
 import esy.graphql.GraphqlBuilder;
 import esy.spring.GraphqlTest;

@@ -1,6 +1,7 @@
 package esy.app.retail;
 
 import esy.api.retail.Invoice;
+import esy.app.office.InvoiceService;
 import esy.rest.JsonJpaRestControllerBase;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;

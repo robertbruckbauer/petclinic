@@ -1,4 +1,4 @@
-package esy.api.retail;
+package esy.api.office;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;

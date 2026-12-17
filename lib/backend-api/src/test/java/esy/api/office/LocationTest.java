@@ -1,4 +1,4 @@
-package esy.api.retail;
+package esy.api.office;
 
 import esy.rest.JsonJpaBuilder;
 import esy.rest.JsonJpaMapper;
