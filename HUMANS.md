@@ -26,16 +26,21 @@ If unsure: **use AI**.
 
 ## Prompts
 
-### Documentation consistency checker
+### Housekeeping
 
 ```
 Check documentation consistency.
 ```
 
+```
+Run the build and grep all warnings.
+Each warning is a section with the cause, a root cause analysis and an resolution plan.
+```
+
 ### Knowledge base maintainer
 
 ```
-Update knowledge graph with all changes in this branch.
+Update knowledge graph with pitfalls and workarounds in this branch.
 ```
 
 ### Domain entities sanity checker
