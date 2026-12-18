@@ -1,5 +1,7 @@
 # CRT-1 — Fix REST API filtering for nested properties
 
+**Issued:** 2026-12-16
+
 Work around a Spring Data REST regression that silently drops nested QueryDSL filter query parameters (e.g. `?address.street=Haupt`), so Spring Data REST + QueryDSL collection filtering works for embedded paths the same way it already works for top-level string properties.
 
 **Status:** Keep this plan as a **ready solution** if product needs nested property filters **before** Spring Data REST ships an upstream fix. The codebase currently stays lean (stock SDR only) and pins the gap with failure-path tests in `FilteringRestApiTest` — implement this plan only when nested queries become necessary earlier than upstream support.

@@ -1,5 +1,7 @@
 # Fix REST API JSON Patch on List element collections
 
+**Issued:** 2026-12-16
+
 Enable RFC 6902 JSON Patch index add/remove on bag `List` `@ElementCollection` properties under `spring.jpa.open-in-view=false`, without turning OSIV on globally.
 
 ## Goal

@@ -1,5 +1,7 @@
 # Refactor petclinic v2
 
+**Issued:** 2026-12-16
+
 Align existing clinic/basis entities and tests to current guides, close OpenSpec retail and platform gaps, consolidate Liquibase into `v2` as a migration restart, harden migrate, and purge/refresh Obsidian for deviations and workarounds only.
 
 This plan is self-contained in the petclinic repository: skills under `.agents/skills/`, guides under `doc/`, normative behaviour under `openspec/`, and deviations under `obsidian/`.

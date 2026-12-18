@@ -1,5 +1,7 @@
 # Refactor owning relations with id
 
+**Issued:** 2026-12-17
+
 ## Problem
 
 Expose writable UUID foreign-key properties named `{relation}Id` for owning `@ManyToOne` and `@OneToOne` relations. Keep each entity reference as a read-only JPA convenience for backend logic.
