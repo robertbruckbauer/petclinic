@@ -43,8 +43,9 @@ This repository has five artifacts that can describe the same current-state fact
 ## Instructions
 
 At the end of each successful request you MUST:
-1. Run `./gradlew format`, and report the result.
-2. Run `./gradlew check`, and report the result.
+
+1. Format all files touched by any skill invoked.
+2. Run the tests created or updated by any skill invoked and confirm they pass.
 3. Invoke the `obsidian-maintainer` skill and update the knowledge graph.
 4. Invoke the `consistency-checker` skill and report the result.
 

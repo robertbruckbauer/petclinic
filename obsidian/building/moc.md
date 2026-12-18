@@ -4,7 +4,7 @@ type: moc
 related:
   - ../index.md
 status: current
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Building — map of contents
@@ -25,4 +25,3 @@ updated: 2026-12-17
 - [querydsl-rest-nested-filter-params.md](querydsl-rest-nested-filter-params.md) — nested QueryDSL filters for Contact address work.
 - [rest-merge-patch-skips-embeddable-setters.md](rest-merge-patch-skips-embeddable-setters.md) — custom reader preserves owner setter behavior for embedded merge-patch.
 - [rest-put-skips-linked-associations.md](rest-put-skips-linked-associations.md) — REST PUT does not replace linkable associations.
-- [gradle-compose-image-lifecycle.md](gradle-compose-image-lifecycle.md) — `deployUp` expects prebuilt images; `deployDown` ignores the selected Compose file.
