@@ -1,5 +1,7 @@
 # CRT-29: Fix merge-patch for embeddables
 
+**Issued:** 2026-12-16
+
 ## Overview
 
 Add `esy.rest.JsonJpaDomainObjectReader` (fork of SDR `DomainObjectReader`) and wire it into Spring Data REST so merge-patch treats `@Embeddable` value objects (for example `Price`) as replaceable wholes: nested JSON stays on the root `ObjectNode`, `readerForUpdating` calls the owner setter (for example `Product.setPrice`), and domain side effects registered in that setter run.
