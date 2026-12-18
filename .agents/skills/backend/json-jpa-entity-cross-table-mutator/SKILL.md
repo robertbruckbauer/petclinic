@@ -13,7 +13,6 @@ Extract the primary entity name from the request (the entity the mutation create
 Check that the entity class already exists.
 Replace placeholder `{Entity}` with the given name.
 Replace placeholder `{entity}` with camelCase of the given name.
-Replace placeholder `{package}` with the app package that already owns that entity's GraphQL controller (e.g. `sale`).
 
 ### Identify related entity roles
 

@@ -7,6 +7,22 @@ It shapes code and tests and makes the solution reproducible for AI agents.
 
 ## How a document is produced or updated
 
+Implementation guides are product-agnostic.
+Requirements and scenarios from `openspec/` provide all information needed to resolve the full package and directory names.
+
+They MUST NOT hard-code product-specific names, packages, modules or other classifier.
+Use relative package and directory names.
+Use placeholder for domain-specific names, e.g. 
+
+- `{Entity}` with the pascal-case name of an entity
+- `{name}` with the camel-case name of a property, embedding, collection or relation
+- `{table}` with the snake-case name of a table
+
+They MAY hard-code product-specific names, packages, modules or other classifier, when
+
+- `include` directives pull code fragments (path prefixed with `{projectdir}`)
+- `listing` and `source` blocks show example code including callouts and prose related to the code.
+
 ### backend
 
 Implementation guides for the backend resource server — proven patterns down to code, class, and annotation level, applied primarily through a skill.

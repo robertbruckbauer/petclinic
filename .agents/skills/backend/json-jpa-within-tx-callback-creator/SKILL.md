@@ -14,7 +14,6 @@ Check that the app package for that entity exists.
 Replace placeholder `{Entity}` with the entity name.
 Replace placeholder `{Handler}` with `{Entity}ChangeHandler`.
 Replace placeholder `{handler}` with the camelCase handler bean name.
-Replace placeholder `{package}` with the app package that owns the handler (e.g. `sale`).
 
 ### Identify the method name
 

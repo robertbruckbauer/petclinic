@@ -14,7 +14,6 @@ Check that the owning package and `{Entity}RestController` can be derived from i
 Replace placeholder `{Service}` with the service class name.
 Replace placeholder `{Entity}` with the entity name.
 Replace placeholder `{service}` with the camelCase bean name.
-Replace placeholder `{package}` with the app package that owns the controller.
 
 ### Identify the method name
 

@@ -19,7 +19,6 @@ Replace placeholder `{Enum}` with the given name.
 Extract the domain package name from the request.
 Check if name is a valid identifier for the programming languages Java and SQL.
 Check that a package directory with this name exists.
-Replace placeholder `{package}` with the given name.
 
 ## Task steps
 

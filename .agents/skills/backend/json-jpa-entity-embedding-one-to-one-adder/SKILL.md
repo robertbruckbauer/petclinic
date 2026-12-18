@@ -33,9 +33,6 @@ Replace placeholder '{type}' with camel case of the given type.
 ### Identify embeddable package
 
 Ask whether the embeddable is reusable across entities or owned by this entity only.
-Reusable embeddables use package `esy.api.shared`.
-Entity-specific embeddables use the owning entity's package `esy.api.{entity}`.
-Replace placeholder '{package}' with the chosen package path leaf (`shared` or the entity package leaf).
 
 ## Task steps
 

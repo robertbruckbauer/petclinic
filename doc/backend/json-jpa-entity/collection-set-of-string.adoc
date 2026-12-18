@@ -5,8 +5,7 @@
 This implementation guide applies whenever an entity owns a variable-length set of string values that must be persisted, exposed via the REST and GraphQL APIs, and kept free of duplicates.
 
 Use `Set` when uniqueness is required and order is irrelevant.
-Use `SortedSet` when natural (alphabetical) ordering is part of the contract.
-`Sale.allLabel` follows this guide (`SortedSet<String>` / `TreeSet`).
+Use `SortedSet` when ordering is part of the contract.
 
 == Default implementation
 
