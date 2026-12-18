@@ -2,7 +2,7 @@
 category: backend
 related:
   - rest-merge-patch-skips-embeddable-setters.md
-  - moc.md
+  - MOC.md
 status: current
 updated: 2026-12-18
 ---

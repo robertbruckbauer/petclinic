@@ -2,7 +2,7 @@
 category: backend
 related:
   - one-to-one-inverse-needs-cascade.md
-  - moc.md
+  - MOC.md
 status: current
 updated: 2026-12-18
 ---

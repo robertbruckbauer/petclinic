@@ -2,7 +2,7 @@
 category: building
 related:
   - asciidoctor-path-attributes.md
-  - moc.md
+  - MOC.md
 status: current
 updated: 2026-12-16
 ---

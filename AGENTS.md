@@ -23,7 +23,7 @@ This repository has seven documentation approaches with a clear separation of co
 - **`doc/project/`** — development and maintenance guides.
 - **`doc/service/`** — API reference documentation.
 - **`openspec/`** — normative requirements and scenarios as the problem space; solution open except where ADRs already decided (for example Gradle).
-- **`obsidian/`** — AI-agent knowledge graph of deviations from implementation guides and workarounds — never by direct human edit.
+- **`obsidian/`** — explanatory knowledge graph with focus on deviations from guides and workarounds maintained only by AI agents through its maintenance skills — never by direct human edit.
 
 No `doc/`, `openspec/`, or `obsidian/` artifact references a file under `plans/` directly — a plan is a transient working document for a single change, not part of the durable documentation graph. A fact from a plan that needs to persist is written directly into the artifact instead.
 
@@ -38,7 +38,7 @@ This repository has five artifacts that can describe the same current-state fact
 2. `arc42/` — the bird's-eye view.
 3. `doc/` — the target design that shapes code and tests.
 4. `openspec/` — the normative problem-space contract.
-5. `obsidian/` — deviations and workarounds written only by AI agents through its maintenance skills — never by direct human edit.
+5. `obsidian/` — explanatory knowledge graph.
 
 ## Instructions
 
@@ -135,7 +135,7 @@ For Liquibase script files (*.xml):
 | Artifact | Pattern | Location |
 |---|---|---|
 | Knowledge note | `{topic}.md` | `obsidian/{category}/` |
-| Category map of contents | `moc.md` | `obsidian/{category}/` |
+| Category map of contents | `MOC.md` | `obsidian/{category}/` |
 | Vault index | `index.md` | `obsidian/` |
 
 ### `arc42`

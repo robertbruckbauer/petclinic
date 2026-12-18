@@ -2,7 +2,7 @@
 category: backend
 related:
   - asciidoctor-plantuml-diagrams.md
-  - moc.md
+  - MOC.md
 status: current
 updated: 2026-12-18
 ---

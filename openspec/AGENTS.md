@@ -10,6 +10,7 @@ A significant behavior change must not land in code before its `specs/` update.
 
 - A capability with the `-build` suffix is technology-specific by design, its whole purpose being to pin that module's current build management and tooling as a requirement.
 - A capability with the `-container` suffix is technology-specific by design, its whole purpose being to pin that module's current container management and tooling as a requirement.
+- A capability with the `-generator` suffix is technology-specific by design, its whole purpose being to pin that module's current code-generation tooling as a requirement.
 - A capability with the `-language` suffix is technology-specific by design, its whole purpose being to pin that module's current programming language tooling as a requirement.
 - A capability with the `-platform` suffix is technology-specific by design, its whole purpose being to pin that module's current technology stack as a requirement rather than abstract away from it.
 

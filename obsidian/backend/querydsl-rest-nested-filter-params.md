@@ -2,7 +2,7 @@
 category: backend
 related:
   - querydsl-rest-empty-filter-params.md
-  - moc.md
+  - MOC.md
 status: current
 updated: 2026-12-18
 ---

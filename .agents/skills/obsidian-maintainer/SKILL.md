@@ -48,7 +48,7 @@ Before writing or editing the note's content, locate the code (or `openspec`/`ar
 
 ### Add the note to its category's MOC in the same change
 
-Every category has a map of contents at `obsidian/{category}/moc.md`, linked from the vault index `obsidian/index.md`. In the same change that creates a note (or substantially changes what it's about), add or update a one-line entry for it in that `moc.md`: a concise link plus a short description — never a copy of the note's content. Do not create a new `moc.md`; the nine current MOCs already exist (one per category in `obsidian/index.md`). A note is not done until it is reachable from its category's MOC.
+Every category has a map of contents at `obsidian/{category}/MOC.md`, linked from the vault index `obsidian/index.md`. In the same change that creates a note (or substantially changes what it's about), add or update a one-line entry for it in that `MOC.md`: a concise link plus a short description — never a copy of the note's content. Do not create a new `MOC.md`; the nine current MOCs already exist (one per category in `obsidian/index.md`). A note is not done until it is reachable from its category's MOC.
 
 ### Write or update the note body
 
@@ -77,11 +77,11 @@ If this task encounters a note already marked `status: stale` or `status: supers
 
 ## Validation checklist
 
-- [ ] The note is linked from its category's `moc.md`, added in this same change
+- [ ] The note is linked from its category's `MOC.md`, added in this same change
 - [ ] Every link is standard Markdown, no `[[wikilinks]]`
 - [ ] No file under `plans/` is referenced from the note
 - [ ] A note that couldn't be verified is `status: stale` with a one-line reason, not a guess presented as fact
 
 ## Task output
 
-If no trigger applied: report "no note warranted" and nothing else. Otherwise report the note's path, its `status`, which trigger(s) prompted it, the `moc.md` entry added/updated for it, and — if a contradiction with existing code was found and resolved — a one-line summary of what changed and why.
+If no trigger applied: report "no note warranted" and nothing else. Otherwise report the note's path, its `status`, which trigger(s) prompted it, the `MOC.md` entry added/updated for it, and — if a contradiction with existing code was found and resolved — a one-line summary of what changed and why.
