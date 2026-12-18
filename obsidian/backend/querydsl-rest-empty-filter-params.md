@@ -1,10 +1,10 @@
 ---
-category: building
+category: backend
 related:
   - querydsl-rest-nested-filter-params.md
   - moc.md
 status: current
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Empty QueryDSL REST filter params are skipped (not IS NULL)

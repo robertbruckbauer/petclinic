@@ -1,11 +1,11 @@
 ---
-category: building
+category: backend
 related:
   - jackson3-annotations-remain-fasterxml.md
   - ../testing/unique-constraint-save-and-flush.md
   - moc.md
 status: current
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Exposing the JPA version with a Jackson any-getter

@@ -1,10 +1,10 @@
 ---
-category: building
+category: backend
 related:
   - querydsl-rest-empty-filter-params.md
   - moc.md
 status: current
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Nested QueryDSL REST filter params work for Contact address

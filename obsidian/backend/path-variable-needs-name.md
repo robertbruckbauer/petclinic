@@ -1,9 +1,9 @@
 ---
-category: building
+category: backend
 related:
   - moc.md
 status: current
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Binding annotations must name the argument explicitly

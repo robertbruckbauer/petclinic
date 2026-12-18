@@ -1,9 +1,9 @@
 ---
-category: building
+category: backend
 related:
   - moc.md
 status: current
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Log level is static, not runtime-adjustable

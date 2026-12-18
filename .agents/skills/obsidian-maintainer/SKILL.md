@@ -36,7 +36,7 @@ Only the following kinds of content belong in `obsidian/` — if what triggered 
 
 `obsidian/AGENTS.md` is exempt from the frontmatter, category, and MOC-linkage rules below.
 
-Extract the note's topic and one of the five current categories (`building`, `database`, `domain`, `security`, or `testing`) from the request.
+Extract the note's topic and one of the nine current categories from `obsidian/index.md` (`domain`, `architecture`, `backend`, `database`, `gateway`, `security`, `testing`, `building`, or `kubernetes`) from the request.
 Do not create a new category.
 Replace placeholder `{category}` and `{topic}` accordingly; the file is `obsidian/{category}/{topic}.md`. Architecture decisions and risks are **not** created here — decisions live under `arc42/09-architecture-decisions/` (see `arc42-adr-maintainer`) and risks live as rows in `arc42/11-risks-and-debts/risks.adoc`'s table (see `arc42-risk-maintainer`); this skill only links to them.
 
@@ -48,7 +48,7 @@ Before writing or editing the note's content, locate the code (or `openspec`/`ar
 
 ### Add the note to its category's MOC in the same change
 
-Every category has a map of contents at `obsidian/{category}/moc.md`, linked from the vault index `obsidian/index.md`. In the same change that creates a note (or substantially changes what it's about), add or update a one-line entry for it in that `moc.md`: a concise link plus a short description — never a copy of the note's content. Do not create a new `moc.md`; the five current MOCs already exist. A note is not done until it is reachable from its category's MOC.
+Every category has a map of contents at `obsidian/{category}/moc.md`, linked from the vault index `obsidian/index.md`. In the same change that creates a note (or substantially changes what it's about), add or update a one-line entry for it in that `moc.md`: a concise link plus a short description — never a copy of the note's content. Do not create a new `moc.md`; the nine current MOCs already exist (one per category in `obsidian/index.md`). A note is not done until it is reachable from its category's MOC.
 
 ### Write or update the note body
 

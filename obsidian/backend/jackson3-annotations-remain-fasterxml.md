@@ -1,10 +1,10 @@
 ---
-category: building
+category: backend
 related:
   - asciidoctor-plantuml-diagrams.md
   - moc.md
 status: current
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 
 # Jackson 3 still pulls `jackson-annotations` under the Jackson 2 group id

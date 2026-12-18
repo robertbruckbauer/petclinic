@@ -4,10 +4,12 @@ type: moc
 related:
   - ../index.md
 status: current
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 
 # Testing — map of contents
+
+- Definition of a test pyramide and test tooling patterns and conventions.
 
 - [unique-constraint-save-and-flush.md](unique-constraint-save-and-flush.md) — unique violations need `saveAndFlush` on a business key.
 - [not-blank-constraint-violation.md](not-blank-constraint-violation.md) — `@NotBlank` → `ConstraintViolationException`, not DB integrity.

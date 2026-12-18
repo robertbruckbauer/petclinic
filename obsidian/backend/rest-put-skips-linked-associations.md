@@ -1,9 +1,9 @@
 ---
-category: building
+category: backend
 related:
   - rest-merge-patch-skips-embeddable-setters.md
 status: current
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # REST PUT does not replace linked associations
