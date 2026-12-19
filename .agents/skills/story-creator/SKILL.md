@@ -33,16 +33,26 @@ Refuse to encode design choices, APIs, schemas, class names, or guide/skill chan
 
 ### Draft the issue
 
+Write the draft in English.
+
 Write the draft with these sections only:
 
-- **Problem:** Why is this needed, who is affected, and what domain problem must be resolved? Include a brief summary where helpful. Stay in the problem space.
-- **Outcome:** Requirements expressed as observable, testable conditions for the domain problem (acceptance of the problem being solved), not steps or designs for how to build it. Include non-functional requirements and dependencies only when known.
-- **Out of scope:** Explicit boundaries, if known.
-- **Unresolved:** Include this section only when unresolved questions remain that require answers before planning. Omit the section entirely when there are none — absence means the story is ready for `story-planner`.
+#### Problem
 
-When the story is the **first of a kind** for a feature that will likely need a new implementation guide (and matching skill updates), add a short plain-text note plus a checklist that planning should consider capturing that feature in guides and skills. Put the checklist after the Outcome bullets and keep it separate. Do not add a section header for it. Do not prescribe the solution in that note.
+Why is this needed, who is affected, and what domain problem must be resolved? Include a brief summary where helpful. Stay in the problem space.
 
-Write the draft in English.
+#### Outcome
+
+Requirements expressed as observable, testable conditions for the domain problem (acceptance of the problem being solved), not steps or designs for how to build it. Include non-functional requirements and dependencies only when known.
+
+#### Out of scope
+
+Explicit boundaries, if known.
+Blank note "None" otherwise.
+
+#### Unresolved
+
+Include this section only when unresolved questions remain that require answers before planning. Omit the section entirely when there are none — absence means the story is ready for `story-planner`.
 
 ### Confirm before creating
 
@@ -52,7 +62,7 @@ Obtain explicit approval before creating the issue.
 
 ### Create the issue
 
-Create a GitHub issue with `gh issue create`:
+Use the GitHub MCP `issue_write` tool:
 
 - Title from the working title
 - Body from the approved draft

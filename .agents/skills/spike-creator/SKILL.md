@@ -49,14 +49,26 @@ Make assumptions explicit; do not invent requirements.
 
 ### Draft the issue
 
+Write the draft in English.
+
 Write the draft with these sections only:
 
-- **Problem:** What domain or delivery problem motivates the spike? Who is affected?
-- **Outcome:** The concrete approach this spike will try and verify with observable, testable conditions that mean the preferred solution is verified (or clearly falsified). Include non-functional requirements and dependencies only when known.
-- **Out of scope:** Explicit boundaries, if known.
-- **Unresolved:** Include this section only when unresolved questions remain that require answers before the experiment. Omit the section entirely when there are none — absence means the spike is ready for the experiment.
+#### Problem
 
-Write the draft in English.
+What domain or delivery problem motivates the spike? Who is affected?
+
+#### Outcome
+
+The concrete approach this spike will try and verify with observable, testable conditions that mean the preferred solution is verified (or clearly falsified). Include non-functional requirements and dependencies only when known.
+
+#### Out of scope
+
+Explicit boundaries, if known.
+Blank note "None" otherwise.
+
+#### Unresolved
+
+Include this section only when unresolved questions remain that require answers before the experiment. Omit the section entirely when there are none — absence means the spike is ready for the experiment.
 
 ### Confirm before creating
 
@@ -66,7 +78,7 @@ Obtain explicit approval before creating the issue.
 
 ### Create the issue
 
-Create a GitHub issue with `gh issue create`:
+Use the GitHub MCP `issue_write` tool:
 
 - Title from the working title
 - Body from the approved draft

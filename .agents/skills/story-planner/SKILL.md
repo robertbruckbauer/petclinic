@@ -19,7 +19,7 @@ For a **spike* (created by `spike-creator` skill) or **story** (created by `stor
 - **Out of scope** (when present)
 - **Unresolved** (must be absent — if present, refuse and stop)
 
-Extract the issue number, title, URL, labels, and description body with `gh issue view`.
+Extract the issue number, title, URL, labels, and description body with the GitHub MCP `issue_read` tool.
 Replace placeholder `{number}` with the issue number.
 Replace placeholder `{title}` with the kebab-case issue slug.
 Replace placeholder `{issue}` with the issue description body.
