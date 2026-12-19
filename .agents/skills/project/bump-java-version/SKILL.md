@@ -44,7 +44,7 @@ Use this skill to bump Java {version} based on `doc/project/setup-java.adoc`.
 
 ## Validation checklist
 
-- [ ] gradle build --parallel succeeds after the bump
+- [ ] Run `gradle build --parallel` and report any failures.
 
 ## Task output
 
