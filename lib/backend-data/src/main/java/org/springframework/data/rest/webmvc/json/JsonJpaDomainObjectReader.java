@@ -55,7 +55,7 @@ import org.springframework.util.ClassUtils;
 import org.springframework.util.ObjectUtils;
 
 /**
- * Fork of Spring Data REST 5.2.0 {@code org.springframework.data.rest.webmvc.json.DomainObjectReader}.
+ * Fork of Spring Data REST 5.2.1 {@code org.springframework.data.rest.webmvc.json.DomainObjectReader}.
  * <p>
  * Component to apply an {@link ObjectNode} to an existing domain object. This is effectively a best-effort workaround
  * for Jackson's inability to apply a (partial) JSON document to an existing object in a deeply nested way. We manually
