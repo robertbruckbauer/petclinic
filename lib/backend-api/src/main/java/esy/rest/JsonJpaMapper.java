@@ -9,7 +9,6 @@ import tools.jackson.databind.json.JsonMapper;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 
 public class JsonJpaMapper {
 
@@ -81,16 +80,18 @@ public class JsonJpaMapper {
      *
      * @param json JSON structure
      * @param type value type
-     * @param patcher {@link Consumer} for patches
+     * @param allPatcher {@link Consumer} for patches
      * @return value object
      */
     @SafeVarargs
-    public final <T> T parseJson(final String json, final Class<T> type, final Consumer<T>... patcher) {
+    public final <T> T parseJson(final String json, final Class<T> type, final Consumer<T>... allPatcher) {
         try {
             final var builder = JsonMapper.builder();
             final var mapper = configure(builder).build();
             final var value = mapper.readValue(json, type);
-            Stream.of(patcher).forEach(p -> p.accept(value));
+            for (final var patcher : allPatcher) {
+                patcher.accept(value);
+            }
             return value;
         } catch (final JacksonException e) {
             throw new IllegalArgumentException(e.toString(), e);
@@ -102,17 +103,22 @@ public class JsonJpaMapper {
      *
      * @param json JSON structure
      * @param type value type
+     * @param allPatcher {@link Consumer} for patches
      * @return list of value objects
      */
     @SafeVarargs
     @SuppressWarnings("unchecked") // no other solution
-    public final <T> List<T> parseJsonContent(final String json, final Class<T> type, final Consumer<T>... patcher) {
+    public final <T> List<T> parseJsonContent(final String json, final Class<T> type, final Consumer<T>... allPatcher) {
         try {
             final var builder = JsonMapper.builder();
             final var mapper = configure(builder).build();
             final var mappedType = mapper.getTypeFactory().constructParametricType(JsonJpaCollectionModel.class, type);
             final var allValue = ((JsonJpaCollectionModel<T>) mapper.readValue(json, mappedType)).getContent();
-            Stream.of(patcher).forEach(p -> allValue.forEach(value -> p.accept(value)));
+            for (final var value : allValue) {
+                for (final var patcher : allPatcher) {
+                    patcher.accept(value);
+                }
+            }
             return allValue;
         } catch (final JacksonException e) {
             throw new IllegalArgumentException(e.toString(), e);
