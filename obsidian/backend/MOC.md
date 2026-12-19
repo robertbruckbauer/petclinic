@@ -4,7 +4,7 @@ type: moc
 related:
   - ../index.md
 status: current
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 # Backend — map of contents
@@ -19,6 +19,6 @@ updated: 2026-12-18
 - [path-variable-needs-name.md](path-variable-needs-name.md) — explicit Spring MVC and GraphQL parameter names are required.
 - [querydsl-exclude-inverse-one-to-one.md](querydsl-exclude-inverse-one-to-one.md) — excluding an inverse relation avoids a QueryDSL Q-class cycle.
 - [querydsl-rest-empty-filter-params.md](querydsl-rest-empty-filter-params.md) — empty QueryDSL REST filters are skipped, not treated as null.
-- [querydsl-rest-nested-filter-params.md](querydsl-rest-nested-filter-params.md) — nested QueryDSL filters for Contact address work.
+- [querydsl-rest-nested-filter-params.md](querydsl-rest-nested-filter-params.md) — nested QueryDSL REST filters are ignored.
 - [rest-merge-patch-skips-embeddable-setters.md](rest-merge-patch-skips-embeddable-setters.md) — custom reader preserves owner setter behavior for embedded merge-patch.
 - [rest-put-skips-linked-associations.md](rest-put-skips-linked-associations.md) — REST PUT does not replace linkable associations.

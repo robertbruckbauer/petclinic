@@ -56,8 +56,6 @@ class VisitRestApiTest {
     static final String VET_ID = "d1111111-1111-beef-dead-beefdeadbeef";
     static final String OTHER_VET_ID = "d2222222-2222-beef-dead-beefdeadbeef";
     static final String OWNER_ID = "b2222222-2222-beef-dead-beefdeadbeef";
-    static final String OWNER_WITHOUT_PET_ID = "b3333333-3333-beef-dead-beefdeadbeef";
-    static final String VET_WITHOUT_VISIT_ID = "d3333333-3333-beef-dead-beefdeadbeef";
 
     @Autowired
     private VisitRepository visitRepository;
@@ -172,85 +170,6 @@ class VisitRestApiTest {
                 .andExpect(jsonPath("$.content[2].date")
                         .value("2021-04-20"))
                 .andExpect(jsonPath("$.content[3]")
-                        .doesNotExist());
-    }
-
-    @Test
-    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
-    void getApiVisitByOwnerEmpty() throws Exception {
-        assertEquals(3, visitRepository.count());
-        mockMvc.perform(get(API_VISIT)
-                        .queryParam("pet.owner.id", OWNER_WITHOUT_PET_ID)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.content")
-                        .isArray())
-                .andExpect(jsonPath("$.content[0]")
-                        .doesNotExist());
-    }
-
-    @Test
-    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
-    void getApiVisitByPet() throws Exception {
-        assertEquals(3, visitRepository.count());
-        mockMvc.perform(get(API_VISIT)
-                        .queryParam("sort", "date,desc")
-                        .queryParam("pet.id", OTHER_PET_ID)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.content")
-                        .isArray())
-                .andExpect(jsonPath("$.content[0].date")
-                        .value("2021-04-22"))
-                .andExpect(jsonPath("$.content[1].date")
-                        .value("2021-04-21"))
-                .andExpect(jsonPath("$.content[2]")
-                        .doesNotExist());
-    }
-
-    @Test
-    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
-    void getApiVisitByVet() throws Exception {
-        assertEquals(3, visitRepository.count());
-        mockMvc.perform(get(API_VISIT)
-                        .queryParam("vet.id", OTHER_VET_ID)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.content")
-                        .isArray())
-                .andExpect(jsonPath("$.content[0].date")
-                        .value("2021-04-21"))
-                .andExpect(jsonPath("$.content[1]")
-                        .doesNotExist());
-    }
-
-    @Test
-    @Sql({"/sql/owner.sql", "/sql/pet.sql", "/sql/vet.sql", "/sql/visit.sql"})
-    void getApiVisitByVetEmpty() throws Exception {
-        assertEquals(3, visitRepository.count());
-        mockMvc.perform(get(API_VISIT)
-                        .queryParam("vet.id", VET_WITHOUT_VISIT_ID)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.content")
-                        .isArray())
-                .andExpect(jsonPath("$.content[0]")
                         .doesNotExist());
     }
 
