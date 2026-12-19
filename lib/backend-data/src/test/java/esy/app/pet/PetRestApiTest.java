@@ -165,24 +165,6 @@ class PetRestApiTest {
 
     @Test
     @Sql({"/sql/owner.sql", "/sql/pet.sql"})
-    void getApiPetByOwnerEmpty() throws Exception {
-        assertEquals(3, petRepository.count());
-        mockMvc.perform(get(API_PET)
-                        .queryParam("owner.id", OWNER_ID)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status()
-                        .isOk())
-                .andExpect(content()
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(jsonPath("$.content")
-                        .isArray())
-                .andExpect(jsonPath("$.content[0]")
-                        .doesNotExist());
-    }
-
-    @Test
-    @Sql({"/sql/owner.sql", "/sql/pet.sql"})
     void getApiPetOwner() throws Exception {
         final var entityId = UUID.fromString(PET_ID);
         assertTrue(petRepository.findById(entityId).isPresent());

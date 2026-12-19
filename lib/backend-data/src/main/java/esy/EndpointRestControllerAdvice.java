@@ -15,9 +15,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.net.URI;
 
 @Slf4j
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -73,6 +76,9 @@ public class EndpointRestControllerAdvice extends ResponseEntityExceptionHandler
     @Override
     protected ResponseEntity<Object> createResponseEntity(final @Nullable Object body, final HttpHeaders headers, final HttpStatusCode statusCode, final WebRequest request) {
         log.error(request.getDescription(false));
+        if (body instanceof ProblemDetail problem && problem.getInstance() == null && request instanceof ServletWebRequest servletRequest) {
+            problem.setInstance(URI.create(servletRequest.getRequest().getRequestURI()));
+        }
         return ResponseEntity
                 .status(statusCode)
                 .headers(headers)
