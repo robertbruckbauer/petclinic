@@ -61,7 +61,7 @@ gradle wrapper --gradle-version {version}
 
 ## Validation checklist
 
-- [ ] gradle build --parallel succeeds after the bump
+- [ ] Run `gradle build --parallel` and report any failures.
 
 ## Task output
 
