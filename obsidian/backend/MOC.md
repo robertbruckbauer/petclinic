@@ -22,3 +22,4 @@ updated: 2026-12-19
 - [querydsl-rest-nested-filter-params.md](querydsl-rest-nested-filter-params.md) — nested QueryDSL REST filters are ignored.
 - [rest-merge-patch-skips-embeddable-setters.md](rest-merge-patch-skips-embeddable-setters.md) — custom reader preserves owner setter behavior for embedded merge-patch.
 - [rest-put-skips-linked-associations.md](rest-put-skips-linked-associations.md) — REST PUT does not replace linkable associations.
+- [spring-mvc-problem-detail-instance.md](spring-mvc-problem-detail-instance.md) — preserve the request URI in problem details.
