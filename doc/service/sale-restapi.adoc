@@ -1,0 +1,482 @@
+= Sale REST API
+
+REST-API for managing sales in the retail application.
+A sale is one paid basket with a customer, a point of sale, labels, options, products, and an optional invoice.
+It provides standard CRUD operations, partial updates via PATCH, query capabilities for filtering sales, and a query operation that summarizes sales by point of sale.
+The total price of a sale is derived from its products and cannot be written by clients.
+
+== Model
+
+=== Sale
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.adoc[]
+
+The liquibase scripts define the database tables.
+
+.Liquibase
+[source,xml,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v2/sale.xml[]
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v2/sale_label.xml[]
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v2/sale_option.xml[]
+----
+
+NOTE: The `sale_label` and `sale_option` tables do not have a unique constraint on the `(id, label)` or `(id, key)` column pairs.
+Uniqueness is enforced at the application layer via `SortedSet` in the Java entity.
+Consider adding a database-level unique constraint to prevent duplicate entries if data is ever inserted directly via SQL.
+
+The entity class `Sale` is the aggregate root.
+
+.Entity
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.java[indent=0,tags=properties]
+----
+
+=== Contact
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/contact/Contact.adoc[]
+
+The entity class `Contact` is referenced.
+The contact is the customer of the sale.
+
+.Entity
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/contact/Contact.java[indent=0,tags=properties]
+----
+
+=== Location
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/location/Location.adoc[]
+
+The entity class `Location` is referenced.
+The location is the point of sale of the sale.
+
+.Entity
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/location/Location.java[indent=0,tags=properties]
+----
+
+=== Product
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/product/Product.adoc[]
+
+The entity class `Product` is referenced.
+The products are the elements of the sale and determine its total price.
+
+.Entity
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/product/Product.java[indent=0,tags=properties]
+----
+
+=== Invoice
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/invoice/Invoice.adoc[]
+
+The entity class `Invoice` is referenced.
+The invoice is the optional payment for the sale.
+
+.Entity
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/invoice/Invoice.java[indent=0,tags=properties]
+----
+
+== Operations
+
+=== `POST /api/sale`
+
+This operation creates a new entity.
+Response is of type `Sale`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-sale/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-sale/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-sale/response-body.adoc[]
+
+****
+
+This operation reports `Created` or code 201 if the entity was successfully created.
+
+This operation reports `Bad Request` or code 400 if the data was not processed, e.g. the external identifier is blank.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+TIP: The property `priceTotal` is read-only.
+A value supplied by the client is ignored.
+
+=== `PUT /api/sale/{id}`
+
+This operation updates an existing entity or creates a new one.
+Response is of type `Sale`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-sale/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-sale/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-sale/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Created` or code 201 if the entity was successfully created.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+TIP: Updating an existing sale keeps its products and its invoice.
+Use `PATCH` to change the products of a sale.
+
+=== `PATCH /api/sale/{id}`
+
+This operation partially updates an existing entity without affecting other properties.
+Response is of type `Sale`.
+
+==== `externalId` attribute
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-external-id/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-external-id/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-external-id/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+TIP: The descriptions of attributes other than `externalId` are omitted for simplicity because they are following the same pattern (e.g. `cancelled`).
+
+==== `allLabel` collection
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-all-label/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-all-label/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-all-label/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+TIP: The descriptions of collections other than `allLabel` are omitted for simplicity because they are following the same pattern (e.g. `allOption`).
+
+==== `customer` relation
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-customer/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-customer/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-customer/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+==== `pointOfSale` relation
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-point-of-sale/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-point-of-sale/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-point-of-sale/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+==== `allProduct` relation
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-all-product-recalculates-price-total/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-all-product-recalculates-price-total/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-sale-all-product-recalculates-price-total/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+TIP: Changing `allProduct` recalculates the property `priceTotal`.
+An empty list resets `priceTotal` to zero.
+
+==== `invoice` relation
+
+TIP: The relation `invoice` is the inverse side of `Invoice.sale` and is not changed with `PATCH` on a sale.
+Attach or change an invoice with the Invoice REST API.
+
+=== `GET /api/sale`
+
+This operation returns persisted entities.
+The response is a collection of type `Sale`.
+
+This operation supports advanced query parameters for filtering, e.g.
+
+`?externalId=A1`::
+Find sales with the exact external identifier (case-insensitive)
+`?externalId=A%`::
+Find sales with an external identifier starting with "A" (case-insensitive)
+
+This operation supports sorting, e.g.
+
+`?sort=externalId,asc`::
+Sort sales by external identifier in ascending order
+
+This operation supports pagination, e.g.
+
+`?size=10&page=1`::
+Find 10 sales on page 1
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+=== `GET /api/sale/{id}`
+
+This operation returns a single persisted entity.
+The response is of type `Sale`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale-by-id/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale-by-id/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale-by-id/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+=== `GET /api/sale/{id}/customer`
+
+This operation returns the associated customer for a sale.
+The response is of type `Contact`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale-customer/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale-customer/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale-customer/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+This operation reports `Not Found` or code 404 if the sale does not exist or has no customer.
+
+=== `GET /api/sale/{id}/pointOfSale`
+
+This operation returns the associated point of sale for a sale.
+The response is of type `Location`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale-point-of-sale/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale-point-of-sale/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale-point-of-sale/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+This operation reports `Not Found` or code 404 if the sale does not exist or has no point of sale.
+
+=== `GET /api/sale/{id}/invoice`
+
+This operation returns the associated invoice for a sale.
+The response is of type `Invoice`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale-invoice/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale-invoice/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-sale-invoice/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+This operation reports `Not Found` or code 404 if the sale does not exist or has no invoice.
+
+=== `GET /api/sale/{id}/allProduct`
+
+This operation returns the products of a sale.
+The response is a collection of type `Product`.
+
+TIP: The implementation of a test with a REST documentation snippet for this operation is requested.
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+This operation reports `Not Found` or code 404 if the sale does not exist.
+
+=== `DELETE /api/sale/{id}`
+
+This operation deletes a single persisted entity together with its products and its invoice.
+The response is of type `Sale`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-sale/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-sale/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-sale/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully deleted.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+=== `POST /api/sale/by-point-of-sale`
+
+This operation is the Sale Query API.
+It summarizes sales grouped by point of sale and invoice presence.
+It does not change any data.
+The request body is a JSON object with optional filters.
+The response is a JSON object with the collection `allRow`.
+
+.Input
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/java/esy/app/sale/QuerySaleByPointOfSaleInput.java[indent=0]
+----
+
+.Row
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/java/esy/app/sale/QuerySaleByPointOfSaleRow.java[indent=0]
+----
+
+The optional property `pointOfSaleExternalId` narrows the summary to the point of sale with that external identifier.
+The optional property `invoiceStatus` narrows the summary to sales with an invoice (`0`) or without an invoice (`1`).
+Omitting both properties returns all groups.
+Each element of `allRow` represents one group of sales with the same point of sale and invoice status.
+The property `saleCount` counts the distinct sales of the group.
+The property `totalAmount` is the sum of the product amounts of the group.
+Rows are sorted by point of sale and invoice status.
+
+TIP: The implementation of a test with a REST documentation snippet for this operation is requested.
+The tests in `SaleQueryApiTest` cover the operation but do not generate snippets.
+
+This operation reports `Ok` or code 200 if the summary was successfully loaded.
+An empty `allRow` collection is returned if no sale matches the filters or if `invoiceStatus` is neither `0` nor `1`.
+
+This operation reports `Bad Request` or code 400 if the request body was not processed.

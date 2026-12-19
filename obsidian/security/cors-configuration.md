@@ -1,13 +1,15 @@
 ---
 category: security
 related:
-  - ../../arc42/11-risks-and-debts/risks.adoc
+  - MOC.md
 status: current
-updated: 2026-12-08
+updated: 2026-12-16
 ---
 
-# CORS configuration
+# CORS must keep Private Network Access and `*.github.dev` origins
 
-CORS is implemented in `lib/backend-api/src/main/java/esy/auth/Cors.java`, a small static-helper class consumed by `EsySecurityConfiguration`'s `http.cors(Customizer.withDefaults())`. It fixes: allowed origins (`localhost` variants, `*.cardsplus.info`, `*.github.dev`), credentials allowed, a fixed header/method allowlist, a 3600s max age, and Private Network Access enabled (needed for local development across network boundaries, e.g. devcontainers — see the class's own Javadoc links for background).
+`Cors` (consumed by `SecurityConfiguration`) enables Private Network Access and allows `*.github.dev` (and localhost / `*.cardsplus.info`) origins.
+Dropping PNA or the github.dev pattern breaks browser calls from Codespaces / github.dev into a local or private-network backend (devcontainer-style setups).
 
-This is the *only* access-control-adjacent code in the backend today — CORS is a browser-enforced boundary, not a substitute for authentication. The backend enforces no authentication or authorization (`EsySecurityConfiguration` only enables CORS, disables CSRF and sets stateless sessions); see the authorization row in the risk table in `arc42/11-risks-and-debts/risks.adoc`, and `doc/backend/endpoint.adoc` for the implementation guide covering this same configuration.
+Target design for the full CORS helper lives in `doc/backend/endpoint.adoc`.
+Auth gaps are tracked in `arc42/11-risks-and-debts/risks.adoc` — do not duplicate them here.

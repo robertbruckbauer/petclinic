@@ -15,16 +15,17 @@ Use it.
 
 ## Documentation
 
-This repository has six documentation approaches with a clear separation of concerns:
+This repository has seven documentation approaches with a clear separation of concerns:
 
-- **`arc42`** — bird's-eye architecture facts for stakeholders, and staff new to the project.
-- **`doc/backend`** — implementation guides for the backend resource server.
-- **`doc/project`** — development and maintenance guides.
-- **`doc/service`** — API reference documentation.
-- **`openspec`** — the normative, implementable behavior contract for the backend.
-- **`obsidian`** — the knowledge graph maintained exclusively by AI agents — never by direct human edit.
+- **`arc42/`** — bird's-eye architecture facts for stakeholders, and staff new to the project.
+- **`doc/backend/`** — target design implementation guides for the backend resource server; shapes code and tests.
+- **`doc/migrate/`** — target design implementation guides for the database migration job; shapes code and tests.
+- **`doc/project/`** — development and maintenance guides.
+- **`doc/service/`** — API reference documentation.
+- **`openspec/`** — normative requirements and scenarios as the problem space; solution open except where ADRs already decided (for example Gradle).
+- **`obsidian/`** — explanatory knowledge graph with focus on deviations from guides and workarounds maintained only by AI agents through its maintenance skills — never by direct human edit.
 
-No `doc`, `openspec`, or `obsidian` artifact references a file under `plans/` directly — a plan is a transient working document for a single change, not part of the durable documentation graph. A fact from a plan that needs to persist is written directly into the artifact instead.
+No `doc/`, `openspec/`, or `obsidian/` artifact references a file under `plans/` directly — a plan is a transient working document for a single change, not part of the durable documentation graph. A fact from a plan that needs to persist is written directly into the artifact instead.
 
 This repository has a `README.md` acting as a command register for developers.
 Update the command register on changes in the tooling.
@@ -34,16 +35,17 @@ Update the command register on changes in the tooling.
 This repository has five artifacts that can describe the same current-state fact. When two of them disagree, resolve in this order:
 
 1. Code and tests — the ground truth.
-2. `arc42` — the bird's-eye view.
-3. `doc/backend` — the implementation guides for the backend resource server.
-4. `openspec` — the normative contract.
-5. `obsidian` — the explanatory knowledge graph written only by AI agents through its maintenance skills — never by direct human edit.
+2. `arc42/` — the bird's-eye view.
+3. `doc/` — the target design that shapes code and tests.
+4. `openspec/` — the normative problem-space contract.
+5. `obsidian/` — explanatory knowledge graph.
 
 ## Instructions
 
 At the end of each successful request you MUST:
-1. Run `./gradlew format`, and report the result.
-2. Run `./gradlew check`, and report the result.
+
+1. Format all files touched by any skill invoked.
+2. Run the tests created or updated by any skill invoked and confirm they pass.
 3. Invoke the `obsidian-maintainer` skill and update the knowledge graph.
 4. Invoke the `consistency-checker` skill and report the result.
 
@@ -59,7 +61,7 @@ For skill files (.agents/skills/**/SKILL.md):
 - [ ] Has non-empty unquoted `description` field
 - [ ] Has `name` field matching the skill directory name
 - [ ] Skill directory name is lower case with hyphens
-- [ ] Borrowed skill contains `CREDITS.md`
+- [ ] Borrowed skills contain a `CREDITS.md`
 
 For asciidoc files (*.adoc)
 - [ ] Has an empty line before and after a section heading
@@ -91,17 +93,18 @@ For Liquibase script files (*.xml):
 ```
 .
 ├── .agents/skills
-│   ├── backend        # Backend implementation skills
 │   ├── doc            # Documentation maintenance skills
+│   ├── backend        # Backend implementation skills
+│   ├── migrate        # Migrate implementation skills
 │   └── project        # Project maintenance skills
 ├── app                # Delivery artifacts
 │   ├── backend        # Source for backend resource server
-│   ├── deploy         # Source for deployments
 │   └── migrate        # Source for database migration job
 ├── arc42              # Bird's-eye architecture view
 ├── buildSrc           # Source for build management
 ├── doc                # Documentation
 │   ├── backend        # Implementation guides
+│   ├── migrate        # Implementation guides
 │   ├── project        # Development and maintenance guides
 │   └── service        # Reference documentation
 ├── obsidian           # Knowledge graph
@@ -125,14 +128,14 @@ For Liquibase script files (*.xml):
 
 | Artifact | Pattern | Location |
 |---|---|---|
-| OpenSpec capability spec | `spec.md` | `openspec/specs/backend/{capability}/` |
+| OpenSpec capability spec | `spec.md` | `openspec/specs/{module}/{capability}/` |
 
 ### `obsidian`
 
 | Artifact | Pattern | Location |
 |---|---|---|
 | Knowledge note | `{topic}.md` | `obsidian/{category}/` |
-| Category map of contents | `moc.md` | `obsidian/{category}/` |
+| Category map of contents | `MOC.md` | `obsidian/{category}/` |
 | Vault index | `index.md` | `obsidian/` |
 
 ### `arc42`
@@ -144,6 +147,7 @@ For Liquibase script files (*.xml):
 | ADR | `{NNNN}-{title}.adoc` | `arc42/09-architecture-decisions/` |
 | ADR index | `overview.adoc` | `arc42/09-architecture-decisions/` |
 | Risks table | `risks.adoc` | `arc42/11-risks-and-debts/` |
+| Debts table | `debts.adoc` | `arc42/11-risks-and-debts/` |
 
 ### `doc`
 
@@ -168,11 +172,10 @@ For Liquibase script files (*.xml):
 
 | Artifact | Pattern | Location |
 |---|---|---|
-| Liquibase changeset | `{table}.xml` | `src/main/resources/liquibase/v1/` |
+| Liquibase changeset | `{table}.xml` | `src/main/resources/liquibase/v2/` |
 | Repository interface | `{Entity}Repository.java` | `src/main/java/esy/app/{package}/` |
 | Repository test | `{Entity}RepositoryTest.java` | `src/test/java/esy/app/{package}/` |
 | REST API controller class | `{Entity}RestController.java` | `src/main/java/esy/app/{package}/` |
-| REST API controller advice | `{Entity}RestControllerAdvice.java` | `src/main/java/esy/app/{package}/` |
 | REST API test | `{Entity}RestApiTest.java` | `src/test/java/esy/app/{package}/` |
 | GraphQL schema | `{Entity}.gqls` | `src/main/resources/graphql/` |
 | GraphQL controller class | `{Entity}GraphqlController.java` | `src/main/java/esy/app/{package}/` |
@@ -182,6 +185,12 @@ For Liquibase script files (*.xml):
 
 | Artifact | Pattern | Location |
 |---|---|---|
-| Server runner | `ServerRunner.java` | `src/main/java/esy/` |
-| Server runner test | `ServerRunnerTest.java` | `src/test/java/esy/app/` |
-| Server test set | `ServerTestset.java` | `src/main/java/esy/` |
+| Runner | `BackendRunner.java` | `src/main/java/esy/backend/` |
+| Runner test | `BackendRunnerTest.java` | `src/test/java/esy/backend/` |
+| Runner test set | `BackendTestset.java` | `src/main/java/esy/backend/` |
+
+### `app/migrate`
+
+| Artifact | Pattern | Location |
+|---|---|---|
+| Runner | `MigrateRunner.java` | `src/main/java/esy/migrate/` |

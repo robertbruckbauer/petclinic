@@ -92,6 +92,7 @@ jib {
         tags = [VERSION]
     }
     container {
+        mainClass = 'esy.migrate.MigrateRunner'
         labels = [
             "org.springframework.boot.version": org.springframework.boot.gradle.plugin.SpringBootPlugin.package.implementationVersion,
             "org.opencontainers.image.title": project.name,

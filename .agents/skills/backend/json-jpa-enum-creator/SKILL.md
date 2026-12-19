@@ -19,7 +19,6 @@ Replace placeholder `{Enum}` with the given name.
 Extract the domain package name from the request.
 Check if name is a valid identifier for the programming languages Java and SQL.
 Check that a package directory with this name exists.
-Replace placeholder `{package}` with the given name.
 
 ## Task steps
 
@@ -41,10 +40,14 @@ Implement a test which verifies the text.
 
 Add a GraphQL type for the enum.
 
+### Update backend test set BackendTestset.java
+
+No changes.
+
 ## Validation checklist
 
-- [ ] `./gradlew format` succeeds
-- [ ] `./gradlew check` succeeds
+- [ ] Format all files touched by this skill
+- [ ] Run the tests created or updated by this skill and confirm they pass
 
 ## Task output
 

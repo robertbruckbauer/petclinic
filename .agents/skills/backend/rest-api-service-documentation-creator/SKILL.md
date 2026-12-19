@@ -1,6 +1,6 @@
 ---
 name: rest-api-service-documentation-creator
-description: Create or update REST API service documentation from implementation files; use for prompts like "Update REST API documentation" or "Create REST API documentation for ...".
+description: Create or update REST service documentation in `doc/service` from implementation changes; use for prompts like "Update REST service documentation" or "Create REST service documentation for ...".
 ---
 
 ## Task preconditions
@@ -59,6 +59,7 @@ Create or update `{entity}-restapi.adoc` in `doc/service/`.
 Strictly follow the template's formatting rules and conventions.
 Maintain consistent style with existing documentation.
 Use all instructions from the template but do not include them in the documentation.
+Do not add an `xref` to any `*-graphql.adoc`.
 
 ## Task output
 

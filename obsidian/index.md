@@ -1,29 +1,32 @@
 ---
 type: index
 related:
-  - architecture/moc.md
-  - backend/moc.md
-  - building/moc.md
-  - context/moc.md
-  - database/moc.md
-  - domain/moc.md
-  - security/moc.md
-  - testing/moc.md
+  - domain/MOC.md
+  - architecture/MOC.md
+  - backend/MOC.md
+  - database/MOC.md
+  - gateway/MOC.md
+  - security/MOC.md
+  - testing/MOC.md
+  - building/MOC.md
+  - kubernetes/MOC.md
 status: current
-updated: 2026-11-22
+updated: 2026-12-18
 ---
 
 # Obsidian knowledge graph — vault index
 
-Entry point into this vault. Each of the eight categories has its own map of contents (MOC) linking and briefly describing its notes — this page only links the eight MOCs, it does not duplicate their content. See `AGENTS.md`'s "Documentation" section for how this graph relates to `arc42`, `openspec`, and the other documentation systems, and for the truth-model precedence order.
+Entry point into this vault. Each category has its own map of contents (MOC) linking and briefly describing its notes — this page only links the category MOCs, it does not duplicate their content.
+This is an explanatory knowledge graph with focus on **deviations from implementation guides and workarounds**.
 
-- [domain/moc.md](domain/moc.md) — the clinic's core entities (Owner, Pet, Vet, Visit) and their relationships.
-- [architecture/moc.md](architecture/moc.md) — cross-cutting structural patterns; decisions and risks live in `arc42`, not here.
-- [backend/moc.md](backend/moc.md) — Spring REST/GraphQL backend patterns and conventions.
-- [security/moc.md](security/moc.md) — access-control-adjacent code as it exists today.
-- [database/moc.md](database/moc.md) — schema, migration, and test-data conventions.
-- [testing/moc.md](testing/moc.md) — which test layer a change belongs in, and each layer's conventions.
-- [building/moc.md](building/moc.md) — build tooling and CI/CD conventions.
-- [context/moc.md](context/moc.md) — curated minimum-reading-order entry points per task shape.
+- [domain/MOC.md](domain/MOC.md) — deviations and workarounds for domain entities and relationships.
+- [architecture/MOC.md](architecture/MOC.md) — deviations and workarounds for cross-cutting structure.
+- [backend/MOC.md](backend/MOC.md) — deviations and workarounds for the backend resource server.
+- [database/MOC.md](database/MOC.md) — deviations and workarounds for database and Liquibase work.
+- [gateway/MOC.md](gateway/MOC.md) — deviations and workarounds for the gateway.
+- [security/MOC.md](security/MOC.md) — deviations and workarounds for security and data protection.
+- [testing/MOC.md](testing/MOC.md) — deviations and workarounds for tests and test tooling.
+- [building/MOC.md](building/MOC.md) — deviations and workarounds for build and CI tooling.
+- [kubernetes/MOC.md](kubernetes/MOC.md) — deviations and workarounds for cluster packaging and deploy under `k8s/`.
 
 New notes are added to their category's MOC in the same change that adds the note — see the `obsidian-maintainer` skill.

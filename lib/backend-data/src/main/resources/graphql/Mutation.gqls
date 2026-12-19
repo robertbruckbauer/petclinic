@@ -1,0 +1,53 @@
+type Mutation {
+    attachInvoice(input: AttachInvoiceInput!): AttachInvoicePayload!
+    createSale(input: CreateSaleInput!): CreateSalePayload!
+}
+
+input AttachInvoiceInput {
+    saleId: ID!
+    title: String!
+    recipient: AttachInvoiceRecipientInput!
+}
+
+input AttachInvoiceRecipientInput {
+    id: ID
+    name: String
+    title: String
+    address: String
+}
+
+type AttachInvoicePayload {
+    invoice: Invoice!
+    recipient: Contact!
+}
+
+input CreateSaleInput {
+    externalId: String!
+    customer: CreateSaleCustomerInput!
+    pointOfSale: CreateSalePointOfSaleInput!
+    allProduct: [CreateSaleProductInput!]!
+}
+
+input CreateSaleCustomerInput {
+    id: ID
+    name: String
+    title: String
+    address: String
+}
+
+input CreateSalePointOfSaleInput {
+    id: ID
+    externalId: String
+}
+
+input CreateSaleProductInput {
+    externalId: String!
+    amount: Int! = 1
+    price: BigDecimal!
+}
+
+type CreateSalePayload {
+    sale: Sale!
+    customer: Contact!
+    pointOfSale: Location!
+}

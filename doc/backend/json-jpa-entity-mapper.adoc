@@ -1,0 +1,61 @@
+= JsonJpaMapper
+
+== Design story
+
+`JsonJpaMapper` configures the _Jackson Object Mapper_ and provides operations for reading and writing JSON structures used by entities and REST tests.
+
+It is registered as the Jackson builder customizer for the endpoint stack so every JSON read and write for JPA entities uses the same rules.
+
+.Configuration
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/rest/JsonJpaMapper.java[tags=configure,indent=0]
+----
+<1> With the value `false`, it is ensured that during PATCH operations the list from the JSON structure is merged with the list from the database.
+The behavior for lists is thus consistent with the behavior for values.
+<2> Disable exception for unknown properties for robust serialization following the tolerant reader pattern.
+
+== Annotations
+
+None.
+`JsonJpaMapper` is a plain utility class, not a Spring bean.
+
+== Properties
+
+None.
+
+== Operations
+
+=== `configure`
+
+Configures a `JsonMapper.Builder` with merge and unknown-property rules.
+Used by the Jackson customizer bean and by every parse/write helper on this class.
+
+=== `writeJson`
+
+Writes a value object to a JSON string.
+
+=== `parseJsonNode`
+
+Parses a JSON string into a `JsonNode`.
+Rejects a blank structure.
+
+=== `parseJsonMap`
+
+Parses a JSON string into a `Map<String, Object>`.
+Rejects a blank structure.
+
+=== `parseJson`
+
+Parses a JSON string into a typed value object.
+Optional `Consumer` patchers may adjust the value after deserialization.
+
+=== `parseJsonContent`
+
+Parses a HAL-style collection JSON string into a `List` of typed value objects.
+Optional `Consumer` patchers may adjust each element after deserialization.
+
+== Tests
+
+There is no dedicated `{Entity}` test approach for `JsonJpaMapper`.
+Its configuration is exercised indirectly by entity JSON tests and REST API tests that serialize and deserialize through the shared mapper.

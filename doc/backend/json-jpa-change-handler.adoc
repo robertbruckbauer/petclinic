@@ -1,0 +1,82 @@
+= JsonJpaChangeHandler
+
+== Design story
+
+`JsonJpaChangeHandler` is a marker interface.
+
+Each `JsonJpaChangeHandler` is the opt-in extension point for sibling database writes that must share the repository transaction of the aggregate being saved.
+
+Implement a `JsonJpaChangeHandler` as `{Entity}ChangeHandler` in `backend-data` under the app package that owns the aggregate.
+
+A `JsonJpaChangeHandler` listens to domain events published from repositories during `save` or `delete` operations of the repository.
+It may listen to events published by another entities.
+
+A `JsonJpaChangeHandler` turns a domain transition into additional mutations on related entities.
+It runs synchronously inside the transaction of the main entity - the aggregate root.
+If a handler throws an exception, the transaction rolls back.
+
+== Annotations
+
+Annotate with `@Component`.
+Annotate with `@RequiredArgsConstructor`.
+
+== Properties
+
+=== Repository
+
+Each handler depends on one or more repository instances to load and save sibling rows.
+Multiple repositories may be injected when the sibling write spans more than one entity.
+Handlers use constructor-based dependency injection.
+
+== Operations
+
+=== `on{Event}`
+
+Each handler reacts to domain events with event listeners.
+An event listener is a method annotated with `@EventListener`.
+The method accepts the event record and delegates to a private helper that performs the repository work.
+
+.Example
+[source,java,options="nowrap"]
+----
+@EventListener
+public void onSaleCancelledEvent(final SaleCancelledEvent event) {
+    applyAllPermissionCancelled(event.saleId(), event.cancelled());
+}
+----
+
+Do not use `@TransactionalEventListener` for sibling writes.
+The default `AFTER_COMMIT` phase runs after the repository transaction has already committed.
+`BEFORE_COMMIT` only binds when an event is published while a transaction is open; Spring Data REST after-callbacks publish outside that transaction and MUST NOT be the source of these sibling writes.
+
+== Tests
+
+There is no special test approach for change handlers.
+Domain event sibling side effects are verified in the existing `{Entity}RepositoryTest` classes.
+The test causes the entities to register domain events, calls `saveAndFlush`, and asserts the sibling outcome in the same persistence result.
+
+.Example
+[source,java,options="nowrap"]
+----
+@Test
+@Sql({"/sql/contact.sql", "/sql/location.sql", "/sql/sale.sql", "/sql/product.sql"})
+void saveSaleCancelsProductPermissions() {
+    final var cancelled = true;
+    final var sale = saleRepository.findById(SALE_ID).orElseThrow();
+    assertNotEquals(cancelled, sale.isCancelled());
+    final var allProductBefore = productRepository.findAllBySaleIdInOrdered(List.of(SALE_ID));
+    assertFalse(allProductBefore.isEmpty());
+    assertTrue(allProductBefore.stream()
+            .flatMap(product -> product.getAllPermission().stream())
+            .anyMatch(permission -> !permission.isCancelled()));
+    saleRepository.saveAndFlush(sale.setCancelled(cancelled));
+    assertEquals(cancelled, saleRepository.findById(SALE_ID).orElseThrow().isCancelled());
+    final var allProductAfter = productRepository.findAllBySaleIdInOrdered(List.of(SALE_ID));
+    assertFalse(allProductAfter.isEmpty());
+    assertTrue(allProductAfter.stream()
+            .flatMap(product -> product.getAllPermission().stream())
+            .allMatch(permission -> permission.isCancelled() == cancelled));
+}
+----
+
+The test expects every `Permission.cancelled` on the sale's products to match the new `Sale.cancelled` value.

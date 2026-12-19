@@ -1,37 +1,34 @@
-= Column for type `Long`
+= Column for type `long`
 
 == Domain story
 
-This implementation guide applies whenever an entity owns a non-negative `Long` property that must be persisted, exposed via the REST and GraphQL APIs.
-
-.Example
-....
-A pet can have a registration code to uniquely identify the animal for tracking, ensuring traceability, and maintaining animal health in external systems.
-The code is stored as a non-negative integer column on the `pet` table and is managed as part of the `Pet` entity.
-....
+This implementation guide applies whenever an entity owns a `long` property that must be persisted and exposed via the REST and GraphQL APIs.
+The property is mandatory.
+Use the primitive type `long`, not `Long`.
+The value cannot be null.
 
 == Default implementation
 
-.Entity
+.Mandatory property
 [source,java,options="nowrap"]
 ----
 @PositiveOrZero <1>
 @Column(name = "code") <2>
 @Getter <3>
 @JsonProperty <4>
-private Long code; <5>
+private long code; <5>
 ----
 
-<1> The field is marked with `@PositiveOrZero` validation constraint.
-This ensures the value is not negative (0 or greater).
+<1> The field is marked with `@PositiveOrZero` when the requirement forbids negative values.
 <2> The field is marked with `@Column`.
 The column name in the database is explicitly specified.
 <3> The field is marked with `@Getter`.
 This allows the current value to be queried via a getter method.
 <4> The field is marked with `@JsonProperty`.
 The value is included in the JSON structure of the REST API.
-<5> The field has the data type `Long`.
+<5> The field has the data type `long`.
 This is a mutable field due to requirements from the JPA provider.
+The primitive type cannot be null.
 
 == Liquibase changeset
 
@@ -39,71 +36,81 @@ This is a mutable field due to requirements from the JPA provider.
 [source,xml,options="nowrap"]
 ----
 <addColumn tableName="pet">
-    <column name="code" type="BIGINT" defaultValue="0"> <1>
+    <column name="code" type="BIGINT" defaultValueNumeric="0"> <1>
         <constraints nullable="false"/> <2>
     </column>
 </addColumn>
 ----
 
-<1> The column type is `BIGINT` (64-bit integer) with a default value.
+<1> The column type is `BIGINT` with a numeric default value of `0`.
 <2> The column is marked as NOT NULL.
-
-Omit the default value if the field is nullable.
 
 == Property initialization
 
-The property is typically not nullable and initialized to `0L` in the constructor.
+A mandatory property is initialized to `0L` in the constructor.
 
 The `withId` method must copy the property so that cloned instances remain semantically equal.
 
+The `merge` method must assign the property from the source entity.
+
 == Property manipulation
 
-The property is typically not nullable and therefore only changed through REST endpoints.
-
-Add a setter if a controller must be able to update a property directly.
+Add a setter when controllers or other domain logic must update the value programmatically.
 
 .Setter
 [source,java,options="nowrap"]
 ----
-@JsonIgnore <1>
-public Enum setCode(final Long code) { <2>
+@JsonSetter <1>
+public Pet setCode(final long code) { <2>
     this.code = code;
     return this; <3>
 }
 ----
 
-<1> The method is marked with `@JsonIgnore` as it is not part of the JSON API.
-<2> The method accepts a `Long` argument.
+<1> The method is marked with `@JsonSetter`.
+<2> The method accepts a `long` argument.
 <3> The method returns `this` for operation chaining.
 
 == Property verification
 
 The property participates in the `isEqual` method comparison.
-Use `Objects#equals`.
+Use the `==` operator for `long`.
+
+Do not add Bean Validation annotations by default.
+Add them only when a requirement specifies constraint.
 
 Use only the following validation annotations:
 
-* `@NotNull`: Value must not be null
-* `@Positive`: Value must be greater than 0
-* `@PositiveOrZero`: Value must be 0 or greater
-* `@Min(value)`: Value must be at least the specified minimum
-* `@Max(value)`: Value must not exceed the specified maximum
+* `@Min`: Value must be greater than or equal to the specified long value
+* `@Max`: Value must be less than or equal to the specified long value
+* `@Positive`: Value must be strictly greater than zero
+* `@PositiveOrZero`: Value must be greater than or equal to zero
+* `@Negative`: Value must be strictly less than zero
+* `@NegativeOrZero`: Value must be less than or equal to zero
 
-The `verify` operation may include custom validation logic (e.g., time ranges).
+Do not use `@NotNull`.
+
+The `verify` operation may include custom validation logic.
 
 == Property serialization
 
 The property is by default part of the JSON structure.
 
+In the GraphQL schema the field type is `Long`; add `!` for an optional property..
+Declare `scalar Long` in the schema and register `LongScalar` in the GraphQL runtime wiring.
+
 == `{Entity}Test` approach
 
-Create test data from JSON using `fromJson` method of entity classes.
+Create test fixtures for the class under test with `JsonJpaBuilder` and Querydsl Q-paths.
+Do not use JSON text blocks with hard-coded property name strings.
+Create test fixtures for relations with random keys.
+Relations stay out of the builder map and are attached with setters after `build()`.
 
 The `equalsHashcodeToString` test verifies equality operations.
 
-The `withId` test verifies cloning.
+The `withId` test verifies cloning and that the `long` property is preserved.
 
-The `writeJson` test verifies serialisation to JSON.
+The `writeJson` test verifies serialisation to JSON and that the property path is present.
 
 The `json{Name}` test verifies the happy path, e.g.
 
@@ -111,141 +118,39 @@ The `json{Name}` test verifies the happy path, e.g.
 - correct deserialization from JSON
 - assert property value
 
-Use a parameterized tests if values are distinct.
-
-.Example
-[source,java,options="nowrap"]
-----
-@Test
-void jsonCode() {
-    final var name = "JIRA";
-    final var value = createWithName(name);
-    assertDoesNotThrow(value::verify);
-    assertEquals(2L, value.getCode());
-}
-----
-
-The `json{Name}Constraints` parameterized test verifies constraints, e.g.
+The `json{Name}Constraints` parameterized test verifies constraints only when validation annotations exist, e.g.
 
 - `verify` throws an exception
 - invalid values are rejected
-- missing values are rejected
-
-Do not create a test if these properties have no constraints and are nullable.
-
-.Example
-[source,java,options="nowrap"]
-----
-@ParameterizedTest
-@ValueSource(strings = {
-        "",
-        "-1"
-})
-void jsonCodeConstraints(final String text) {
-    final var json = """
-                    {
-                        "code":"%s"
-                    }
-                    """.formatted(text);
-    assertThrows(IllegalArgumentException.class, () -> Pet.fromJson(json).verify());
-}
-----
 
 == `{Entity}RepositoryTest` approach
 
 A `save{Entity}` test verifies the happy path for a persistence operation.
 
-.Example
-[source,text,options="nowrap"]
-----
-@ParameterizedTest
-@ValueSource(strings = {
-        "Käthe",
-        "Jörg",
-        "Ümit"
-})
-void savePet(final String name) {
-    final var value0 = createWithName(name);
-    assertFalse(value0.isPersisted());
-    assertEquals(0L, value0.getVersion());
-    assertNotNull(value0.getId());
-    assertNull(value0.getOwner());
-    // other assertions
-    assertEquals(42, value0.getCode());
-
-    final var owner = saveOwner("Max Mustermann");
-    final var value1 = petRepository.save(value0.setOwner(owner));
-    assertNotNull(value1);
-    assertNotSame(value0, value1);
-    assertTrue(value1.isPersisted());
-    assertEquals(0L, value1.getVersion());
-    assertNotNull(value1.getOwner());
-    assertTrue(value1.isEqual(value0));
-}
-----
-
 == `{Entity}GraphqlTest` approach
 
-A `queryAll{Entity}` test verifies the happy path for a query operation.
-
-.Example
-[source,text,options="nowrap"]
-----
-@Test
-void queryAllPet() {
-    final var owner = Owner.fromJson("""
-            {
-                "name":"Alice Cooper"
-            }
-            """);
-    final var value = createWithName("Tom")
-            .setOwner(owner);
-    when(petRepository.findAll())
-            .thenReturn(List.of(value));
-    when(ownerRepository.findAllById(anySet()))
-            .thenReturn(List.of(owner));
-    final var data = graphQlTester
-            .document("""
-                    {allPet{code owner{name}}}
-                    """)
-            .execute();
-    assertNotNull(data);
-    data.path("allPet[0].code")
-            .hasValue()
-            .entity(String.class)
-            .isEqualTo(value.getCode());
-    data.path("allPet[0].owner.name")
-            .hasValue()
-            .entity(String.class)
-            .isEqualTo(owner.getName());
-    verify(petRepository).findAll();
-    verifyNoMoreInteractions(petRepository);
-    verify(ownerRepository).findAllById(anySet());
-    verifyNoMoreInteractions(ownerRepository);
-}
-----
+A `query{Entity}ById` test verifies the happy path for a query operation including the property in the selection set.
 
 == `{Entity}RestApiTest` approach
 
 The `postApi{Entity}` test verifies the happy path of the POST entity operation with a valid value for the new property in the payload for the request.
+Assert the `ETag` value.
 Assert the status.
-Assert a non-empty value of the property in the response.
-Create asciidoc snippets for endpoint documentation.
+Assert the value of the property in the response.
 
 The `putApi{Entity}` test verifies the happy path of the PUT entity operation with a valid value for the new property in the payload for the request.
+Assert the `ETag` value.
 Assert the status.
-Assert a non-empty value of the property in the response.
-Create asciidoc snippets for endpoint documentation.
+Assert the value of the property in the response.
 
 The `patchApi{Entity}{Name}` test verifies the happy path of the PATCH entity operation with a valid value for the new property in the payload for the request.
 Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
 Assert the status.
 Assert the value of the property in the response.
-Create asciidoc snippets for endpoint documentation.
 
 The `getApi{Entity}ById` test verifies the happy path of the GET entity operation.
 Use the entity with the primary key from the `putApi{Entity}` test.
-Compute the new `ETag` value according to the new test.
+Assert the `ETag` value.
 Assert the status.
 Assert the value of the property in the response.
-Create asciidoc snippets for endpoint documentation.

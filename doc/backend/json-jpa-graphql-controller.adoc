@@ -1,23 +1,32 @@
-= GraphqlController
+= JsonJpaGraphqlController
 
-A GraphQL controller implements query operations for the GraphQL API based on the GraphQL schema definitions.
+== Design story
+
+A GraphQL controller implements query and mutation operations for the GraphQL API based on the GraphQL schema definitions.
+
 _Schema-First Design_ means GraphQL schema files (.gqls) define the API contract.
-The GraphQL Query type declares all available query operations.
-Each field maps to a `@QueryMapping` method in a controller.
-Arguments are specified in parentheses with their types.
-Arguments marked with `!` are non-nullable.
 GraphQL types define the shape of data available through the API.
 Fields marked with `!` are non-nullable.
+Arguments are specified in parentheses with their types.
+Arguments marked with `!` are non-nullable.
 
 TIP: See the https://docs.spring.io/spring-graphql/reference[Spring GraphQL reference guide] and https://graphql.org/learn/[GraphQL specification] for more information.
 
-A GraphQL controller is annotated with `@Controller` and uses method-level annotations to map GraphQL operations to handler methods.
+A GraphQL controller extends `JsonJpaGraphqlControllerBase`, is annotated with `@Controller`, and uses method-level annotations to map GraphQL operations to handler methods.
 Methods can return single objects, lists, or reactive types like `Mono` for asynchronous processing.
 Controller methods use repositories to access data and can apply QueryDSL predicates for dynamic filtering.
 
 A _Query_ operation retrieves data from the backend.
 It is defined in the GraphQL schema and mapped to a controller method with `@QueryMapping`.
 Queries support arguments for filtering, identification by ID, or custom search criteria.
+The GraphQL Query type declares all available query operations.
+Each query field maps to a `@QueryMapping` method in a controller.
+
+A _Mutation_ operation writes data through the backend.
+It is defined in the GraphQL schema and mapped to a controller method with `@MutationMapping`.
+The controller method carries `@Transactional` when the write spans multiple tables in one unit of work and forwards the input to a service for business logic.
+The GraphQL Mutation type declares all available write operations.
+Each mutation field maps to a `@MutationMapping` method in a controller.
 
 A _Batch Mapping_ operation resolves relationships efficiently by loading associated data in batches.
 It is mapped with `@BatchMapping` and receives a list of parent objects, returning a map that associates each parent with its children.
@@ -26,8 +35,16 @@ This pattern prevents N+1 query problems by fetching related entities in a singl
 _Custom Scalars_ extend GraphQL's built-in type system to support Java types.
 They are registered in the runtime wiring configuration and handle serialization, deserialization, and validation.
 
-_Transactions_ ensure data consistency by wrapping query operations in a transactional context.
+_Transactions_ ensure data consistency by wrapping query and mutation operations in a transactional context on the GraphQL controller.
 The `@Transactional` annotation manages database sessions and ensures proper resource cleanup.
+Query and batch-mapping methods use `@Transactional(readOnly = true)` so Hibernate can skip dirty checking and mark the JDBC connection read-only.
+Mutation methods use a read-write `@Transactional`.
+The service class holds business logic only and does not define the transaction boundary.
+
+== Annotations
+
+Annotate with `@Controller`.
+Annotate with `@RequiredArgsConstructor`.
 
 == Properties
 
@@ -37,51 +54,43 @@ Each GraphQL controller depends on one or more repository instances to access en
 Multiple repositories may be injected when a controller needs to resolve relationships across entities.
 Controllers use constructor-based dependency injection with `@RequiredArgsConstructor` annotation to initialize repository dependencies.
 
+=== Service
+
+Mutation operations depend on a service class for business logic.
+The controller injects the service alongside repositories, steers the transaction with `@Transactional` on the `@MutationMapping` method, and keeps that method as a thin delegate.
+
+Services MUST create new entity instances with `JsonJpaBuilder` and Querydsl Q-paths, then attach relations with setters after `.build()`.
+Do not use `{Entity}.fromJson` with JSON text blocks in service classes.
+
 == Operations
 
-=== Query Collection Operation
+=== Mutation operation
 
-A query collection operation retrieves multiple records of an entity type.
-They trigger batch mapping operations when requested.
+A mutation operation creates or updates records through a service.
 
-The method is annotated with `@QueryMapping` and `@Transactional` to ensure consistent read operations within a database transaction.
+The method is annotated with `@MutationMapping` and `@Transactional` so the GraphQL surface steers the transaction boundary for a multi-table write.
 
-The method name follows the pattern `all{Entity}` or `all{Entity}By{Criteria}`.
+The method name matches the Mutation field in the GraphQL schema (e.g., `createSale`).
 
-The method always returns a collection type defined in the GraphQL schema as an array.
+The method accepts an input type bound with `@Argument("input")` and returns a payload type declared in the schema.
 
-Without criteria::
-Delegates to the repository's `findAll()` method to retrieve all records.
+The method delegates work to a service class.
+The service class resolves or creates related entities and persists changes; the controller transaction wraps that work as one unit.
 
-With filtering criteria::
-Constructs a QueryDSL `Predicate` using the generated Q-class to filter records based on method arguments.
-The `@Argument` annotation binds GraphQL arguments to method parameters.
+=== Query item operation
 
-With ordering::
-Constructs a QueryDSL `OrderSpecifier` to define sorting criteria.
-The repository's `findAll(Predicate, OrderSpecifier)` method returns an ordered `Iterable` which is collected into a list.
+A query item operation retrieves a single record of an entity type.
 
-With relationship navigation::
-Uses QueryDSL path expressions to navigate entity relationships and filter by foreign key.
-This pattern queries through associations without explicit joins (e.g., `pet.owner.id.eq(value)`).
+The method is annotated with `@QueryMapping` and `@Transactional(readOnly = true)` to ensure consistent read operations within a read-only database transaction.
 
-Use JSpecify's `@Nullable` only when the GraphQL schema argument is nullable.
-Custom argument names are specified with `@Argument("name")` when needed.
-
-=== Query Object Operation
-
-A query object operation retrieves a single record of an entity type.
-
-The method is annotated with `@QueryMapping` and `@Transactional` to ensure consistent read operations within a database transaction.
-
-The method name follows the pattern `<entityName>By<Criteria>` where the criteria describes the lookup field (e.g., `ownerById`, `ownerByName`).
+The method name follows the pattern `{entity}By` followed by the lookup field (e.g., `contactById`, `contactByName`).
 
 The method always returns `Optional<T>` to represent that the entity may or may not exist.
 The GraphQL schema defines the field as nullable (without `!`).
 
-The `@Argument` annotation binds the GraphQL argument to the method parameter.
-Required GraphQL arguments (`Type!`) stay unmarked under package `@NullMarked`.
-Nullable GraphQL arguments use type-use `@Nullable`.
+Arguments are non-null by default under package `@NullMarked`; annotate `@Nullable` only when null is allowed.
+The `@Argument` annotation binds the GraphQL argument to the method parameter by explicit name.
+
 The method returns an empty `Optional` if no matching record exists, which GraphQL represents as `null`.
 
 Lookup by ID::
@@ -91,9 +100,52 @@ Lookup by unique field::
 Constructs a QueryDSL `Predicate` using the generated Q-class to match a specific field value.
 The repository's `findOne(Predicate)` method executes the query and returns an `Optional`.
 
-=== Batch Mapping Operation
+=== Query count operation
+
+A query count operation returns the number of persisted records of an entity type.
+
+The method is annotated with `@QueryMapping` and `@Transactional(readOnly = true)` to ensure consistent read operations within a read-only database transaction.
+
+The method name follows the pattern `count{Entity}` (e.g., `countContact`).
+
+The method returns `long`.
+The GraphQL schema defines the field as `Int!`.
+
+=== Query collection operation
+
+A query collection operation retrieves multiple records of an entity type that match explicit criteria.
+They trigger batch mapping operations when requested.
+
+The method is annotated with `@QueryMapping` and `@Transactional(readOnly = true)` to ensure consistent read operations within a read-only database transaction.
+
+The method name follows the pattern `all{Entity}By{Criteria}` (e.g., `allContactByTitle`).
+
+TIP: Do not add an unfiltered `all{Entity}` query that calls `findAll()`.
+Loading every row of a large table can cause out-of-memory errors and long-running requests.
+
+The method always returns a collection type defined in the GraphQL schema as an array.
+
+With filtering criteria::
+Constructs a QueryDSL `Predicate` using the generated Q-class to filter records based on method arguments.
+The `@Argument` annotation binds GraphQL arguments to method parameters by explicit name.
+
+With ordering::
+Constructs a QueryDSL `OrderSpecifier` to define sorting criteria.
+The repository's `findAll(Predicate, OrderSpecifier)` method returns an ordered `Iterable` which is collected into a list.
+
+With relationship navigation::
+Uses QueryDSL path expressions to navigate entity relationships and filter by foreign key.
+This pattern queries through associations without explicit joins.
+
+Collection operation arguments are non-null by default under package `@NullMarked`; annotate `@Nullable` only when null is allowed.
+The `@Argument` annotation binds GraphQL arguments to method parameters by explicit name.
+
+=== Batch mapping operation
 
 A batch mapping operation resolves relationships efficiently by loading associated data in batches.
+
+IMPORTANT: The initial GraphQL schema of a new entity does not contain relation fields.
+Add selectable relations, and their batch mapping operations, only when explicitly requested, as they may impact performance.
 
 Problem:: The n+1 query problem occurs when fetching a collection of parent entities and then individually loading related entities for each parent.
 For N parents, this results in 1 query for parents + N queries for children = n+1 queries.
@@ -102,104 +154,145 @@ Solution:: The batch mapping pattern collects all parent entities, loads related
 
 This pattern transforms n+1 queries into 2 queries (1 for parents, 1 for all children), dramatically improving performance and reducing database load.
 
-The method is annotated with `@BatchMapping` and `@Transactional` to batch-load related entities within a database transaction.
+The method is annotated with `@BatchMapping` and `@Transactional(readOnly = true)` to batch-load related entities within a read-only database transaction.
 The method name matches the field name in the GraphQL schema that returns the related entity collection (e.g., `allPet` for a field named `allPet`).
-
 The method receives a `List<Parent>` parameter automatically populated by Spring GraphQL's `DataLoader` mechanism.
 When multiple parents are resolved in one GraphQL query, the framework batches them together and invokes this method once instead of N times.
 
-The method returns `Mono<Map<Parent, Collection<Child>>>` where:
-- `Mono` wraps the result for reactive processing
-- `Map` keys are parent entities
-- Values are collections of related child entities (`Set<T>` or `List<T>`)
+Always use the protected helpers on `JsonJpaGraphqlControllerBase` depending on the type of relation, e.g. `mapManyToOne`, `mapOneToOne`, or `mapOneToMany`.
 
 == Tests
 
-The test approach uses `@GraphQlTest` for focused controller testing with mocked dependencies.
-Tests verify GraphQL operations without a full application context or database.
+Annotate `{Entity}GraphqlTest` with `@GraphqlTest`.
+Liquibase applies all changelog scripts so tables, constraints, indexes, etc. exist.
+Docker must be available when these tests run.
 
-Tests configure `GraphQlTester` to execute GraphQL documents and assert on response data.
-Repository dependencies are mocked with `@MockitoBean` to isolate controller logic.
+Each test builds its own state.
+Changes must not persist between tests.
 
-Tests can verify QueryDSL predicate construction using argument captors.
-This ensures the controller builds correct queries with proper filtering and ordering.
-The captured predicates are validated by comparing their string representation.
+Test data is populated using `@Sql` on each test method.
 
-The test approach is based on a defined basic structure.
+GraphQL controller tests build documents with `GraphqlBuilder` and pass `.writeJson()` to `GraphQlTester.document`.
+Do not use GraphQL text blocks with hard-coded field name strings.
+Operation names, argument names, and input keys are Strings.
+Payload field and relation names use Querydsl Q-paths when a Q-type exists.
+String field names cover fields without a matching Q-path.
+Call sites nest via lambdas.
+Call `writeJson()` to materialize the document string.
+
+=== Test for a query count operation
 
 .Example
-[source,text,options="nowrap"]
+[source,java,options="nowrap"]
 ----
-include
-@Tag("fast")
-@GraphQlTest(PetGraphqlController.class)
-@Import(EsyGraphqlConfiguration.class)
-@ExtendWith({MockitoExtension.class})
-class PetGraphqlTest {
-
-    @Autowired
-    private GraphQlTester graphQlTester;
-
-    @MockitoBean
-    private PetRepository petRepository;
-
-    @MockitoBean
-    private OwnerRepository ownerRepository;
-
-    static Pet createWithName(final String name) {
-        return Pet.fromJson("""
-                {
-                    "name":"%s",
-                    "born":"2021-04-22",
-                    "species":"Cat",
-                    "sex":"M"
-                }
-                """.formatted(name));
-    }
-
-    static Owner createOwner(final String name) {
-        return Owner.fromJson("""
-                {
-                    "name":"%s"
-                }
-                """.formatted(name));
-    }
-
-    @Test
-    void queryAllPet() {
-        final var value = createWithName("Tom") <1>
-                .setOwner(createOwner("Alice Cooper"));
-        when(petRepository.findAll())
-                .thenReturn(List.of(value));
-        when(ownerRepository.findAllById(anySet()))
-                .thenReturn(List.of(value.getOwner()));
-        final var data = graphQlTester
-                .document("""
-                        {allPet{name sex owner{name}}}
-                        """)
-                .execute();
-        assertNotNull(data);
-        data.path("allPet[0].name") <2>
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo(value.getName());
-        data.path("allPet[0].sex") <3>
-                .hasValue()
-                .entity(Sex.class)
-                .isEqualTo(value.getSex());
-        data.path("allPet[0].owner.name") <4>
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo(value.getOwner().getName());
-        verify(petRepository).findAll();
-        verifyNoMoreInteractions(petRepository);
-        verify(ownerRepository).findAllById(anySet());
-        verifyNoMoreInteractions(ownerRepository);
-    }
+@Test
+@Sql("/sql/contact.sql")
+void queryCountContact() {
+    final var data = graphQlTester.document(GraphqlBuilder
+                    .query("countContact")
+                    .writeJson())
+            .execute();
+    assertNotNull(data);
+    data.path("countContact")
+            .hasValue()
+            .entity(Integer.class)
+            .isEqualTo(3);
+    assertEquals(3, contactRepository.count());
 }
 ----
 
-<1> Create test data with unique attributes, e.g. the name.
-<2> Test for the happy path of a String property query.
-<3> Test for the happy path of a Enum property query.
-<4> Test for the happy path of a relation query.
+=== Test for a query item operation
+
+.Example
+[source,java,options="nowrap"]
+----
+@Test
+@Sql("/sql/contact.sql")
+void queryContactById() {
+    final var entity = contactRepository
+            .findOne(QContact.contact.name.eq("Max Mustermann"))
+            .orElseThrow();
+    final var data = graphQlTester.document(GraphqlBuilder
+                    .query("contactById")
+                    .setArgument("id", entity.getId())
+                    .addField(QContact.contact.id)
+                    .addField(QContact.contact.name)
+                    .writeJson())
+            .execute();
+    assertNotNull(data);
+    data.path("contactById.id")
+            .hasValue()
+            .entity(String.class)
+            .isEqualTo(entity.getId().toString());
+    data.path("contactById.name")
+            .hasValue()
+            .entity(String.class)
+            .isEqualTo("Max Mustermann");
+}
+----
+
+=== Test for a query collection operation
+
+.Example
+[source,java,options="nowrap"]
+----
+@Test
+@Sql("/sql/contact.sql")
+void queryAllContactByTitle() {
+    final var title = "Dr.";
+    final var data = graphQlTester.document(GraphqlBuilder
+                    .query("allContactByTitle")
+                    .setArgument("title", title)
+                    .addField(QContact.contact.name)
+                    .addField(QContact.contact.title)
+                    .writeJson())
+            .execute();
+    assertNotNull(data);
+    data.path("allContactByTitle[0].name")
+            .hasValue()
+            .entity(String.class)
+            .isEqualTo("Max Mustermann");
+    data.path("allContactByTitle[0].title")
+            .hasValue()
+            .entity(String.class)
+            .isEqualTo(title);
+}
+----
+
+=== Test for a cross-table mutation
+
+.Example
+[source,java,options="nowrap"]
+----
+@Test
+@Sql({"/sql/contact.sql", "/sql/location.sql", "/sql/sale.sql"})
+void mutationAttachInvoice() {
+    final var sale = saleRepository
+            .findOne(QSale.sale.externalId.eq("C3"))
+            .orElseThrow();
+    final var data = graphQlTester.document(GraphqlBuilder
+                    .mutation("attachInvoice")
+                    .setArgument("input", i -> i
+                            .setValue("saleId", sale.getId())
+                            .setValue("title", "2026-0003")
+                            .setObject("recipient", r -> r.setValue("name", "Max Morlock")))
+                    .addField(QInvoice.invoice, s -> s
+                            .addField(QInvoice.invoice.id)
+                            .addField(QInvoice.invoice.title))
+                    .addField(QInvoice.invoice.recipient, s -> s
+                            .addField(QContact.contact.id)
+                            .addField(QContact.contact.name))
+                    .writeJson())
+            .execute();
+    assertNotNull(data);
+    data.path("attachInvoice.invoice.title")
+            .hasValue()
+            .entity(String.class)
+            .isEqualTo("2026-0003");
+    data.path("attachInvoice.recipient.name")
+            .hasValue()
+            .entity(String.class)
+            .isEqualTo("Max Morlock");
+    assertEquals(1, invoiceRepository.count());
+}
+----

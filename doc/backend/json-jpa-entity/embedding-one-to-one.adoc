@@ -1,0 +1,154 @@
+= Embedding of kind `OneToOne`
+
+== Domain story
+
+This implementation guide applies whenever an entity owns exactly one value object that is stored in the same database table as the entity.
+The value object has no independent identity and no foreign key.
+This is composition with `@Embeddable` for the value type and `@Embedded` on the owning entity property, mapped with `@AttributeOverride`.
+
+== Default implementation
+
+.Property - mandatory
+[source,java,options="nowrap"]
+----
+@Embedded
+@AttributeOverrides({ <1>
+        @AttributeOverride(name = "street", column = @Column(name = "address_street")),
+        @AttributeOverride(name = "zip", column = @Column(name = "address_zip")),
+        @AttributeOverride(name = "city", column = @Column(name = "address_city")),
+        @AttributeOverride(name = "country", column = @Column(name = "address_country"))
+})
+@Valid <2>
+@Getter
+@JsonProperty <3>
+private Address address; <4>
+----
+
+<1> `{column}` is the snake_case embedding role `{name}` on the owning entity.
+Database columns are `{column}_{field}`.
+<2> `@Valid` cascades Bean Validation into the embeddable when the instance is non-null.
+<3> The nested object is part of JSON read and write.
+<4> The field type is the embeddable.
+
+.Property - optional
+[source,java,options="nowrap"]
+----
+@Embedded
+@AttributeOverrides({ <1>
+        @AttributeOverride(name = "street", column = @Column(name = "address_street")),
+        @AttributeOverride(name = "zip", column = @Column(name = "address_zip")),
+        @AttributeOverride(name = "city", column = @Column(name = "address_city")),
+        @AttributeOverride(name = "country", column = @Column(name = "address_country"))
+})
+@Valid <2>
+@Getter
+@JsonProperty <3>
+private @Nullable Address address; <4>
+----
+
+<1> `{column}` is the snake_case embedding role `{name}` on the owning entity.
+Database columns are `{column}_{field}`.
+<2> `@Valid` cascades Bean Validation into the embeddable when the instance is non-null.
+<3> The nested object is part of JSON read and write.
+<4> The field type is the embeddable, annotated with `@Nullable`.
+
+The field type is annotated with `@Embeddable`.
+The type implements `isEqual`, `equals`, `hashCode` and `toString`.
+
+== Liquibase changeset
+
+.Columns - mandatory
+[source,xml,options="nowrap"]
+----
+<addColumn tableName="contact">
+    <column name="address_street" type="VARCHAR(512)" defaultValue=""> <1>
+        <constraints nullable="false"/> <2>
+    </column>
+</addColumn>
+----
+
+<1> Column name is `{column}_{field}`.
+Add one column with defaultValue per embeddable field.
+<2> The column is marked as NOT NULL.
+
+.Columns - optional
+[source,xml,options="nowrap"]
+----
+<addColumn tableName="contact">
+    <column name="address_street" type="VARCHAR(512)"> <1>
+        <constraints nullable="true"/> <2>
+    </column>
+</addColumn>
+----
+
+<1> Column name is `{column}_{field}`.
+Add one column without defaultValue per embeddable field.
+<2> The column is marked as IS NULL.
+
+== Property initialization
+
+A mandatory embedding is initialized with `new {Type}()` in the owning entity constructors.
+An optional embedding is initialized to `null`.
+
+The owning `merge` and `withId` paths must copy the embedding so cloned instances remain semantically equal.
+
+== Property manipulation
+
+Add a setter for an optional embedding.
+
+.Setter
+[source,java,options="nowrap"]
+----
+@JsonSetter <1>
+public Contact setAddress(final @Nullable Address address) { <2>
+    this.address = address;
+    return this; <3>
+}
+----
+
+<1> The method is marked with `@JsonSetter`.
+<2> Annotate the parameter with `@Nullable` for an optional embedding.
+<3> The method returns `this` for operation chaining.
+
+== Property verification
+
+The embedding participates in the owning entity `isEqual` comparison.
+Use the embeddable `isEqual` when both sides are non-null, otherwise `Objects#equals`.
+
+Nested Bean Validation runs through `@Valid` on `verify()` when the instance is present.
+
+== Property serialization
+
+The embedding is by default part of the JSON structure as a nested object.
+GraphQL exposes a nested type.
+Use `{name}: {Type}!` for mandatory and `{name}: {Type}` for optional.
+Do not add a GraphQL batch-mapping method; columns load with the owning row.
+
+== `{Entity}Test` approach
+
+Create embeddable fixtures with `JsonJpaBuilder.of({Type}.class)` and Querydsl Q-paths, or with `{Type}.of(String, char)` when that factory exists.
+Set the whole embeddable on the owning entity with `.setValue(Q{Entity}.{entity}.{name}, embeddable)` or with the optional setter after `build()`.
+Do not rely on leaf Q-paths alone for nested fields of the owning entity; `JsonJpaBuilder.setValue` stores the leaf path name only.
+
+The `json{Name}` test verifies a present embeddable.
+The `json{Name}Optional` test verifies that an optional embedding may be omitted.
+The `json{Name}Constraints` parameterized test verifies nested constraints when the embeddable is present.
+
+== `{Entity}RepositoryTest` approach
+
+A `save{Entity}` test verifies persistence of present embeddable columns.
+
+== `{Entity}GraphqlTest` approach
+
+A `query{Entity}ById` test verifies the happy path for a query operation including the embedding in the selection set.
+
+== `{Entity}RestApiTest` approach
+
+The `postApi{Entity}` and `putApi{Entity}` tests include a nested JSON object when the embedding is present.
+The `patchApi{Entity}{Name}` test verifies PATCH of the nested object.
+Assert nested field values in the response for a present embedding.
+
+== `{Entity}GraphqlTest` approach
+
+Update selection sets to include `{name} { … }` when asserting a present embedding.
+Do not add a new root query for the embeddable type.

@@ -1,0 +1,47 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+    <changeSet id="1" author="robert">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="invoice" /></not>
+        </preConditions>
+        <createTable tableName="invoice">
+            <column name="version" type="BIGINT" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id" type="UUID">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="title" type="VARCHAR(512)" defaultValue="">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sale_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="recipient_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint
+                constraintName="fk_invoice_sale_id"
+                baseTableName="invoice"
+                baseColumnNames="sale_id"
+                referencedTableName="sale"
+                referencedColumnNames="id"
+        />
+        <addForeignKeyConstraint
+                constraintName="fk_invoice_recipient_id"
+                baseTableName="invoice"
+                baseColumnNames="recipient_id"
+                referencedTableName="contact"
+                referencedColumnNames="id"
+        />
+        <addUniqueConstraint
+                constraintName="uk_invoice"
+                tableName="invoice"
+                columnNames="sale_id"
+        />
+    </changeSet>
+</databaseChangeLog>

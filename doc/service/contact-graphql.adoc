@@ -1,0 +1,111 @@
+= Contact GraphQL API
+
+GraphQL API for querying contacts in the retail application.
+A contact is a person or organization that is referenced as the customer of a sale or as the recipient of an invoice.
+It provides query operations to count contacts, to find contacts by title, and to find a contact by identifier or name.
+
+== Model
+
+=== Contact
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/contact/Contact.adoc[]
+
+The schema type `Contact` defines properties, collections and relations.
+
+.Schema
+[source,graphql,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Contact.gqls[]
+----
+
+The property `address` uses the schema type `Address`.
+It is `null` if the contact has no address.
+
+=== Address
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/shared/Address.adoc[]
+
+.Schema
+[source,graphql,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Address.gqls[]
+----
+
+== Queries
+
+=== Collection queries
+
+==== `countContact`
+
+This query returns the number of contacts in the system.
+
+.Query Definition
+[source,graphql,options="nowrap"]
+----
+countContact: Int!
+----
+
+*Returns:*
+
+The number of persisted `Contact` objects.
+Returns `0` if no contacts exist.
+
+==== `allContactByTitle`
+
+This query returns all contacts with a specific title.
+
+.Query Definition
+[source,graphql,options="nowrap"]
+----
+allContactByTitle(title: String!): [Contact]
+----
+
+*Arguments:*
+
+`title` (String, required)::
+The title to filter contacts by (exact match, case-sensitive, e.g., "Dr.").
+
+*Returns:*
+
+A list of `Contact` objects with the specified title, ordered by name ascending.
+Returns an empty list if no contacts have the given title.
+
+=== Object queries
+
+==== `contactById`
+
+This query returns a single contact by unique identifier.
+
+.Query Definition
+[source,graphql,options="nowrap"]
+----
+contactById(id: ID!): Contact
+----
+
+*Arguments:*
+
+`id` (ID, required)::
+The unique identifier of the contact (UUID format).
+
+*Returns:*
+
+A `Contact` object if found, or null if no contact exists with the given identifier.
+
+==== `contactByName`
+
+This query returns a single contact by unique name.
+
+.Query Definition
+[source,graphql,options="nowrap"]
+----
+contactByName(name: String!): Contact
+----
+
+*Arguments:*
+
+`name` (String, required)::
+The unique name of the contact (exact match, case-sensitive).
+
+*Returns:*
+
+A `Contact` object if found, or null if no contact exists with the given name.

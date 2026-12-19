@@ -2,17 +2,12 @@
 
 == Domain story
 
-This implementation guide applies whenever an entity owns a `Duration` property that must be persisted as its total seconds, exposed via the REST and GraphQL APIs as an ISO-8601 duration string, and must not be null.
-
-.Example
-....
-A visit has a duration indicating how long the appointment lasts.
-The duration is stored as a `BIGINT` column (total seconds) on the `visit` table and is managed as part of the `Visit` entity.
-....
+This implementation guide applies whenever an entity owns a `Duration` property that must be persisted as its total seconds and exposed via the REST and GraphQL APIs as an ISO-8601 duration string.
+The property is either mandatory and non-null, or optional and non-null when set.
 
 == Default implementation
 
-.Entity
+.Mandatory property
 [source,java,options="nowrap"]
 ----
 @NotNull <1>
@@ -37,6 +32,29 @@ The value is included in the JSON structure of the REST API.
 <7> The field has type `Duration`.
 This is a mutable field due to requirements from the JPA provider.
 
+.Optional property
+[source,java,options="nowrap"]
+----
+@Column(name = "duration") <1>
+@Getter <2>
+@JsonProperty <3>
+@JsonFormat(shape = JsonFormat.Shape.STRING) <4>
+@Convert(converter = DurationConverter.class) <5>
+private Duration duration; <6>
+----
+
+<1> The field is marked with `@Column`.
+The column name in the database is explicitly specified.
+<2> The field is marked with `@Getter`.
+This allows the current value to be queried via a getter method.
+<3> The field is marked with `@JsonProperty`.
+The value is included in the JSON structure of the REST API.
+<4> The field is marked with `@JsonFormat` to serialize the duration as an ISO-8601 string (e.g. `"PT1H30M"`).
+<5> The field is marked with `@Convert` to store the duration as total seconds in the database.
+<6> The field has type `Duration`.
+This is a mutable field due to requirements from the JPA provider.
+Absence is represented as `null`.
+
 == Liquibase changeset
 
 .Column
@@ -50,14 +68,15 @@ This is a mutable field due to requirements from the JPA provider.
 ----
 
 <1> The column type is `BIGINT` and stores the total number of seconds.
-Use a matching numeric default value.
+Use a matching numeric default value for a mandatory property.
 <2> The column is marked as NOT NULL.
 
 Omit the default value if the field is nullable.
 
 == Property initialization
 
-The property is typically not nullable and initialized to a sensible default such as `Duration.ZERO` in the constructor.
+A mandatory property is initialized to `Duration.ZERO` in the constructor.
+An optional property is initialized to `null` in the constructor.
 
 The `withId` method must copy the property so that cloned instances remain semantically equal.
 
@@ -65,20 +84,21 @@ The `withId` method must copy the property so that cloned instances remain seman
 
 The property is typically not nullable and therefore only changed through REST endpoints.
 
-Add a setter if a controller must be able to update a property directly.
+Add a setter for an optional property.
 
 .Setter
 [source,java,options="nowrap"]
 ----
-@JsonIgnore <1>
+@JsonSetter <1>
 public Visit setDuration(final Duration duration) { <2>
     this.duration = duration;
     return this; <3>
 }
 ----
 
-<1> The method is marked with `@JsonIgnore` as it is not part of the JSON API.
+<1> The method is marked with `@JsonSetter`.
 <2> The method accepts a `Duration` argument.
+Annotate the parameter with `@Nullable` for an optional property.
 <3> The method returns `this` for operation chaining.
 
 == Property verification
@@ -86,21 +106,29 @@ public Visit setDuration(final Duration duration) { <2>
 The property participates in the `isEqual` method comparison.
 Use `Objects#equals`.
 
-Use only the following validation annotation:
+Do not add Bean Validation annotations by default.
+Add them only when a requirement specifies constraint.
 
-* `@NotNull`: Value must not be null.
+Use only the following validation annotations:
 
-The `verify` operation may include custom validation logic when required by the domain, e.g. asserting the duration is non-negative.
+* `@NotNull`: Value must not be null
+
+The `verify` operation may include custom validation logic.
 
 == Property serialization
 
 The property is by default part of the JSON structure.
 Values are serialized and deserialized as ISO-8601 duration strings (e.g. `"PT1H30M"`).
 
+In the GraphQL schema the field type is `String`; add `!` for an optional property.
+
 == `{Entity}Test` approach
 
-Create test data from JSON using `fromJson` method of entity classes.
-The duration value is provided as an ISO-8601 string literal (e.g. `"PT30M"`).
+Create test fixtures for the class under test with `JsonJpaBuilder` and Querydsl Q-paths.
+Do not use JSON text blocks with hard-coded property name strings.
+Create test fixtures for relations with random keys.
+Relations stay out of the builder map and are attached with setters after `build()`.
+The duration value is provided as an ISO-8601 string (e.g. `"PT30M"`).
 
 The `equalsHashcodeToString` test verifies equality operations.
 
@@ -114,28 +142,7 @@ The `json{Name}` parameterized test verifies the happy path, e.g.
 - correct deserialization from JSON
 - assert property value
 
-.Example
-[source,java,options="nowrap"]
-----
-
-@ParameterizedTest
-@ValueSource(longs = {
-        0,
-        10,
-        -1
-})
-void jsonDuration(final long minutes) {
-    final var value = Visit.fromJson("""
-                    {
-                        "date":"2021-04-22",
-                        "text":"Lorem Ipsum.",
-                        "duration":"%s"
-                    }
-                    """.formatted(Duration.ofMinutes(minutes)));
-    assertDoesNotThrow(value::verify);
-    assertEquals(minutes, value.getDuration().toMinutes());
-}
-----
+The `json{Name}Optional` test verifies for an optional property that it may be omitted.
 
 The `json{Name}Constraints` parameterized test verifies constraints, e.g.
 
@@ -143,108 +150,34 @@ The `json{Name}Constraints` parameterized test verifies constraints, e.g.
 - invalid values are rejected
 - missing values are rejected
 
-.Example
-[source,java,options="nowrap"]
-----
-@ParameterizedTest
-@ValueSource(strings = {
-        "30",
-        "1:30"
-})
-void jsonDurationConstraints(final String text) {
-    final var json = """
-                    {
-                        "date":"2021-04-22",
-                        "text":"Lorem Ipsum.",
-                        "duration":"%s"
-                    }
-                    """.formatted(text);
-    assertThrows(IllegalArgumentException.class, () -> Visit.fromJson(json).verify());
-}
-----
-
 == `{Entity}RepositoryTest` approach
 
 A `save{Entity}` test verifies the happy path for a persistence operation.
 
-.Example
-[source,text,options="nowrap"]
-----
-@ParameterizedTest
-@ValueSource(strings = {
-        "Tschüss und schöne Grüße!"
-})
-void saveVisit(final String text) {
-    final var value0 = createWithText(text);
-    assertFalse(value0.isPersisted());
-    assertEquals(0L, value0.getVersion());
-    assertNotNull(value0.getId());
-    assertNull(value0.getPet());
-    assertNull(value0.getVet());
-    // other assertions
-    assertNotNull(value0.getDuration());
-
-    final var pet = savePet("Tom");
-    final var vet = saveVet("Dr. Doolittle");
-    final var value1 = visitRepository.save(value0.setPet(pet).setVet(vet));
-    assertNotNull(value1);
-    assertNotSame(value0, value1);
-    assertTrue(value1.isPersisted());
-    assertEquals(0L, value1.getVersion());
-    assertNotNull(value1.getId());
-    assertNotNull(value1.getPet());
-    assertNotNull(value1.getVet());
-    assertTrue(value1.isEqual(value0));
-}
-----
-
 == `{Entity}GraphqlTest` approach
 
-A `queryAll{Entity}` test verifies the happy path for a query operation.
-
-.Example
-[source,text,options="nowrap"]
-----
-@Test
-void queryAllVisit() {
-    final var value = createWithText("Annual checkup");
-    when(visitRepository.findAll())
-            .thenReturn(List.of(value));
-    final var data = graphQlTester
-            .document("""
-                    {allVisit{duration}}
-                    """)
-            .execute();
-    assertNotNull(data);
-    data.path("allVisit[0].duration")
-            .hasValue()
-            .entity(String.class)
-            .isEqualTo(value.getDuration().toString());
-    verify(visitRepository).findAll();
-    verifyNoMoreInteractions(visitRepository);
-}
-----
+A `query{Entity}ById` test verifies the happy path for a query operation including the property in the selection set.
 
 == `{Entity}RestApiTest` approach
 
-The `postApi{Entity}` test verifies the happy path of the POST entity operation with a valid duration value in the payload.
+The `postApi{Entity}` test verifies the happy path of the POST entity operation with a valid value for the new property in the payload for the request.
+Assert the `ETag` value.
 Assert the status.
 Assert a non-empty value of the property in the response.
-Create asciidoc snippets for endpoint documentation.
 
-The `putApi{Entity}` test verifies the happy path of the PUT entity operation with a valid duration value in the payload.
+The `putApi{Entity}` test verifies the happy path of the PUT entity operation with a valid value for the new property in the payload for the request.
+Assert the `ETag` value.
 Assert the status.
 Assert a non-empty value of the property in the response.
-Create asciidoc snippets for endpoint documentation.
 
-The `patchApi{Entity}{Name}` test verifies the happy path of the PATCH entity operation with a valid duration value in the payload..
+The `patchApi{Entity}{Name}` test verifies the happy path of the PATCH entity operation with a valid value for the new property in the payload for the request.
 Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
 Assert the status.
 Assert the value of the property in the response.
-Create asciidoc snippets for endpoint documentation.
 
 The `getApi{Entity}ById` test verifies the happy path of the GET entity operation.
 Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
 Assert the status.
 Assert the value of the property in the response.
-Create asciidoc snippets for endpoint documentation.

@@ -13,17 +13,12 @@ Create a level 2 section for the aggregate root with the entity name as title.
 Add the entity fact sheet.
 Use the include directive with variable `{projectdir}` to embed the asciidoc fragment.
 
-Add the liquibase script from `resources/liquibase/v1` for the database table with a source block and title `Liquibase`.
+Add the liquibase script from `resources/liquibase/v2` for the database table with a source block and title `Liquibase`.
 Use the include directive with variable `{projectdir}` to include the whole file in the source block.
 
 Add a note that the entity class is the aggregate root.
 Add the entity class in source block with title `Entity`.
 Use the include directive with variable `{projectdir}` and tag `properties` in the source block.
-
-Add a note that the item class is simplified representation of the entity class.
-Add a separate section for a item class with a short description, a source block and the title `Item`.
-Use the include directive with variable `{projectdir}` and tag `properties` in the source block.
-Skip this block if no item class exists.
 
 Create a level 2 section for each related enum with the enum name as title.
 
@@ -42,11 +37,6 @@ Add a note the role of this entity class.
 Add the entity class with in source block with title `Entity`.
 Use the include directive with variable `{projectdir}` and tag `properties` in the source block.
 
-Add a note that the item class is simplified representation of the entity class.
-Add a separate section for a item class with a short description, a source block and the title `Item`.
-Use the include directive with variable `{projectdir}` and tag `properties` in the source block.
-Skip this block if no item class exists.
-
 Let included code fragments be a major part of the documentation.
 Do not repeat information from the code fragments in the text.
 
@@ -60,7 +50,7 @@ Take in account the mapping from exceptions to status codes:
 
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/app/EsyBackendRestControllerAdvice.java[indent=0,tags=resolveStatus]
+include::{projectdir}/lib/backend-data/src/main/java/esy/EndpointExceptionResolver.java[indent=0,tags=resolveStatus]
 ----
 
 Create level 2 sections in the following order:
@@ -94,7 +84,7 @@ Take in account the mapping from exceptions to status codes:
 
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/app/EsyBackendRestControllerAdvice.java[indent=0,tags=resolveStatus]
+include::{projectdir}/lib/backend-data/src/main/java/esy/EndpointExceptionResolver.java[indent=0,tags=resolveStatus]
 ----
 
 Create a description for at least the following status codes depending on the operation:

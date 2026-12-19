@@ -1,0 +1,245 @@
+= Product REST API
+
+REST-API for managing products of sales in the retail application.
+A product is an element of a sale with an amount, a price in EUR, and a price in the local currency.
+It provides CRUD operations, partial updates via PATCH, and query capabilities for filtering products by external identifier.
+Changing the amount, the price, the sale, or deleting a product recalculates the total price of the affected sale.
+
+== Model
+
+=== Product
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/product/Product.adoc[]
+
+The liquibase script defines the database table.
+
+.Liquibase
+[source,xml,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v2/product.xml[]
+----
+
+The entity class `Product` is the aggregate root.
+
+.Entity
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/product/Product.java[indent=0,tags=properties]
+----
+
+=== Sale
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.adoc[]
+
+The entity class `Sale` is referenced.
+The sale owns the product and keeps the derived total price of all its products.
+
+.Entity
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.java[indent=0,tags=properties]
+----
+
+== Operations
+
+=== `POST /api/product`
+
+This operation creates a new entity.
+Response is of type `Product`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-product-recalculates-sale-price-total/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-product-recalculates-sale-price-total/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-product-recalculates-sale-price-total/response-body.adoc[]
+
+****
+
+This operation reports `Created` or code 201 if the entity was successfully created.
+
+This operation reports `Bad Request` or code 400 if the data was not processed, e.g. the amount is not positive.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+=== `PUT /api/product/{id}`
+
+This operation updates an existing entity or creates a new one.
+Response is of type `Product`.
+
+TIP: The implementation of a test with a REST documentation snippet for this operation is requested.
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Created` or code 201 if the entity was successfully created.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+=== `PATCH /api/product/{id}`
+
+This operation partially updates an existing entity without affecting other properties.
+Response is of type `Product`.
+
+==== `price` attribute
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-product-price-recalculates-sale-price-total/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-product-price-recalculates-sale-price-total/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-product-price-recalculates-sale-price-total/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+TIP: The descriptions of attributes other than `price` are omitted for simplicity because they are following the same pattern (e.g. `amount`, `priceLocal`, `rank`, `externalId`).
+The attributes `amount` and `price` recalculate the total price of the sale.
+The attribute `priceLocal` keeps the total price of the sale.
+
+==== `sale` relation
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-product-sale-recalculates-sale-price-total/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-product-sale-recalculates-sale-price-total/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-product-sale-recalculates-sale-price-total/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+=== `GET /api/product`
+
+This operation returns persisted entities.
+The response is a collection of type `Product`.
+
+This operation supports advanced query parameters for filtering, e.g.
+
+`?externalId=PROD-A1`::
+Find products with the exact external identifier (case-insensitive)
+`?externalId=PROD-A%`::
+Find products with an external identifier starting with "PROD-A" (case-insensitive)
+This operation supports sorting, e.g.
+
+`?sort=externalId,asc`::
+Sort products by external identifier in ascending order
+
+This operation supports pagination, e.g.
+
+`?size=10&page=1`::
+Find 10 products on page 1
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-product/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-product/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-product/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+=== `GET /api/product/{id}`
+
+This operation returns a single persisted entity.
+The response is of type `Product`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-product-by-id/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-product-by-id/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-product-by-id/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+=== `GET /api/product/{id}/sale`
+
+This operation returns the associated sale for a product.
+The response is of type `Sale`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-product-sale/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-product-sale/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-product-sale/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+This operation reports `Not Found` or code 404 if the product does not exist or has no sale.
+
+=== `DELETE /api/product/{id}`
+
+This operation deletes a single persisted entity and recalculates the total price of its sale.
+The response is of type `Product`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-product-recalculates-sale-price-total/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-product-recalculates-sale-price-total/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-product-recalculates-sale-price-total/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully deleted.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.

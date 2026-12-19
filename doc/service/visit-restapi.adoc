@@ -7,14 +7,14 @@ It provides standard CRUD operations, partial updates via PATCH, and advanced qu
 
 === Visit
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/Visit.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/visit/Visit.adoc[]
 
 The liquibase script defines the database table.
 
 .Liquibase
 [source,xml,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v1/visit.xml[]
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v2/visit.xml[]
 ----
 
 The entity class `Visit` is the aggregate root.
@@ -22,12 +22,12 @@ The entity class `Visit` is the aggregate root.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/Visit.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/visit/Visit.java[indent=0,tags=properties]
 ----
 
 === Pet
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/Pet.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/pet/Pet.adoc[]
 
 The entity class `Pet` is referenced.
 The pet is being treated.
@@ -35,20 +35,12 @@ The pet is being treated.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/Pet.java[indent=0,tags=properties]
-----
-
-The item class `PetItem` is a simplified representation of the entity `Pet` for item selection purposes.
-
-.Item
-[source,java,options="nowrap"]
-----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/PetItem.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/pet/Pet.java[indent=0,tags=properties]
 ----
 
 === Vet
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/Vet.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/vet/Vet.adoc[]
 
 The entity class `Vet` is referenced.
 The vet conducts the treatment.
@@ -56,15 +48,7 @@ The vet conducts the treatment.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/Vet.java[indent=0,tags=properties]
-----
-
-The item class `VetItem` is a simplified representation of the entity `Vet` for item selection purposes.
-
-.Item
-[source,java,options="nowrap"]
-----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/clinic/VetItem.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/vet/Vet.java[indent=0,tags=properties]
 ----
 
 == Operations

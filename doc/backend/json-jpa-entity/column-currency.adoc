@@ -1,0 +1,153 @@
+= Column for type `Currency`
+
+== Domain story
+
+This implementation guide applies whenever an entity owns a `Currency` property that must be persisted and exposed via the REST and GraphQL APIs.
+The property is mandatory.
+Invalid currency codes fail when a `Currency` is constructed or deserialized.
+Do not add a separate string `@Pattern` on a currency code field.
+
+== Default implementation
+
+.Property
+[source,java,options="nowrap"]
+----
+@NotNull <1>
+@Convert(converter = CurrencyStringConverter.class) <2>
+@Column(name = "currency") <3>
+@Getter <4>
+@JsonProperty <5>
+private Currency currency; <6>
+----
+
+<1> The field is marked with `@NotNull`.
+<2> The field is marked with `@Convert` so JPA stores an ISO 4217 currency code string.
+<3> The field is marked with `@Column`.
+The column name in the database is explicitly specified.
+Do not prescribe the SQL type beyond a string currency code.
+<4> The field is marked with `@Getter`.
+This allows the current value to be queried via a getter method.
+<5> The field is marked with `@JsonProperty`.
+The value is included in the JSON structure of the REST API as an ISO 4217 code string.
+<6> The field has the data type `Currency`.
+This is a mutable field due to requirements from the JPA provider.
+
+== Liquibase changeset
+
+.Column
+[source,xml,options="nowrap"]
+----
+<addColumn tableName="product">
+    <column name="currency" type="VARCHAR(3)" defaultValue="EUR"> <1>
+        <constraints nullable="false"/> <2>
+    </column>
+</addColumn>
+----
+
+<1> The column type is `VARCHAR(3)` with a string default value of `"EUR"`.
+Do not prescribe a different SQL representation than a string currency code.
+<2> The column is marked as NOT NULL.
+
+== Property initialization
+
+A mandatory property is initialized to `Currency.getInstance("EUR")` in the constructor.
+
+The `withId` method must copy the property so that cloned instances remain semantically equal.
+
+The `merge` method must assign the property from the source entity.
+
+== Property manipulation
+
+Add a setter when controllers or other domain logic must update the value programmatically.
+
+.Setter
+[source,java,options="nowrap"]
+----
+@JsonSetter <1>
+public Product setCurrency(final Currency currency) { <2>
+    this.currency = currency;
+    return this; <3>
+}
+----
+
+<1> The method is marked with `@JsonSetter`.
+<2> The method accepts a `Currency` argument.
+<3> The method returns `this` for operation chaining.
+
+== Property verification
+
+The property participates in the `isEqual` method comparison.
+Use `Objects#equals`.
+
+Do not add Bean Validation annotations by default.
+Add them only when a requirement specifies constraint.
+
+Use only the following validation annotations:
+
+* `@NotNull`: Value must not be null
+
+Do not use `@Pattern` on a string currency code field.
+
+The `verify` operation may include custom validation logic.
+
+== Property serialization
+
+The property is by default part of the JSON structure as an ISO 4217 currency code string.
+
+In the GraphQL schema the field type is `Currency`; add `!` for an optional property.
+
+== `{Entity}Test` approach
+
+Create test fixtures for the class under test with `JsonJpaBuilder` and Querydsl Q-paths.
+Do not use JSON text blocks with hard-coded property name strings.
+Create test fixtures for relations with random keys.
+Relations stay out of the builder map and are attached with setters after `build()`.
+
+The `equalsHashcodeToString` test verifies equality operations.
+
+The `withId` test verifies cloning and that the `Currency` property is preserved.
+
+The `writeJson` test verifies serialisation to JSON and that the property path is present.
+
+The `json{Name}` test verifies the happy path, e.g.
+
+- `verify` does not throw an exception
+- correct deserialization from JSON
+- assert property value
+
+The `json{Name}Constraints` parameterized test verifies constraints only when validation annotations exist, e.g.
+
+- `verify` throws an exception
+- invalid values are rejected
+
+== `{Entity}RepositoryTest` approach
+
+A `save{Entity}` test verifies the happy path for a persistence operation.
+
+== `{Entity}GraphqlTest` approach
+
+A `query{Entity}ById` test verifies the happy path for a query operation including the property in the selection set.
+
+== `{Entity}RestApiTest` approach
+
+The `postApi{Entity}` test verifies the happy path of the POST entity operation with a valid value for the new property in the payload for the request.
+Assert the `ETag` value.
+Assert the status.
+Assert the value of the property in the response.
+
+The `putApi{Entity}` test verifies the happy path of the PUT entity operation with a valid value for the new property in the payload for the request.
+Assert the `ETag` value.
+Assert the status.
+Assert the value of the property in the response.
+
+The `patchApi{Entity}{Name}` test verifies the happy path of the PATCH entity operation with a valid value for the new property in the payload for the request.
+Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
+Assert the status.
+Assert the value of the property in the response.
+
+The `getApi{Entity}ById` test verifies the happy path of the GET entity operation.
+Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
+Assert the status.
+Assert the value of the property in the response.

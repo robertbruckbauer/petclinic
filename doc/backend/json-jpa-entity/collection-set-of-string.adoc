@@ -1,0 +1,174 @@
+= Collection for set of type `String`
+
+== Domain story
+
+This implementation guide applies whenever an entity owns a variable-length set of string values that must be persisted, exposed via the REST and GraphQL APIs, and kept free of duplicates.
+
+Use `Set` when uniqueness is required and order is irrelevant.
+Use `SortedSet` when ordering is part of the contract.
+
+== Default implementation
+
+.Property
+[source,java,options="nowrap"]
+----
+@ElementCollection(
+        fetch = FetchType.EAGER) <1>
+@CollectionTable(
+        name = "sale_label", <2>
+        joinColumns = @JoinColumn(name = "id")) <3>
+@Column(name = "label") <4>
+@Getter <5>
+@JsonProperty <6>
+private SortedSet<String> allLabel; <7>
+----
+
+<1> The field is marked with `@ElementCollection` with `EAGER` fetch type.
+<2> The `@CollectionTable` annotation specifies the name of the separate database table that stores the collection elements.
+<3> The `joinColumns` attribute defines how the collection table references the parent entity's primary key.
+<4> The `@Column` annotation specifies the column name in the collection table for the element values.
+<5> The field is marked with `@Getter`.
+This allows the collection to be accessed via a getter method.
+<6> The field is marked with `@JsonProperty`.
+The collection is included in the JSON structure of the REST API.
+<7> The field has the data type `SortedSet<String>` (or `Set<String>` when order is not required).
+This is a mutable field due to requirements from the JPA provider.
+
+`EAGER` loading is used when the collection is typically needed; use `LAZY` for large collections.
+
+== Liquibase changeset
+
+.Columns
+[source,xml,options="nowrap"]
+----
+<createTable tableName="sale_label"> <1>
+    <column name="id" type="UUID"> <2>
+        <constraints nullable="false"/>
+    </column>
+    <column name="label" type="VARCHAR(512)"> <3>
+        <constraints nullable="false"/>
+    </column>
+</createTable>
+----
+
+<1> A new table is created for the collection.
+<2> The `id` column references the parent entity's primary key.
+<3> The `label` column stores the individual string values.
+
+.Constraint
+[source,xml,options="nowrap"]
+----
+<addForeignKeyConstraint
+        constraintName="fk_sale_label_id" <1>
+        baseTableName="sale_label"
+        baseColumnNames="id"
+        referencedTableName="sale"
+        referencedColumnNames="id"
+/>
+----
+
+<1> A foreign key constraint ensures referential integrity with the parent table.
+
+A unique constraint on `(id, label)` is optional when the Java collection type already prevents duplicates; add one when the database must enforce uniqueness independently.
+
+== Collection initialization
+
+The relation is initialized with an empty collection to avoid null pointer exceptions.
+Use `TreeSet` (which implements `SortedSet`) to maintain sorted order.
+Use `HashSet` for an unordered `Set`.
+
+The `withId` method must copy the collection so that cloned instances remain semantically equal.
+Use `new TreeSet<>(that.allLabel)` (or `new HashSet<>(…)` for `Set`).
+
+== Collection manipulation
+
+.Adder
+[source,java,options="nowrap"]
+----
+@JsonIgnore <1>
+public Sale addAllLabel(final String... text) { <2>
+    this.allLabel.addAll(List.of(text));
+    return this; <3>
+}
+----
+
+<1> The method is marked with `@JsonIgnore` as it is not part of the JSON API.
+<2> The method accepts a variable number of `String` arguments.
+Duplicates are ignored by the set semantics.
+<3> The method returns `this` for operation chaining.
+
+== Collection verification
+
+The collection participates in the `isEqual` method comparison.
+Use `Objects#equals`.
+
+The `verify` operation may include custom validation logic.
+
+== Collection serialization
+
+The collection is by default part of the JSON structure.
+
+== `{Entity}Test` approach
+
+The `equalsHashcodeToString` test verifies equality operations.
+
+The `withId` test verifies cloning.
+
+The `writeJson` test verifies serialisation to JSON.
+
+The `json{Name}` test verifies the happy path, e.g.
+
+- `verify` does not throw an exception
+- correct deserialization from JSON
+- assert size
+- assert elements
+- for `SortedSet`, assert natural order (e.g. `.first()` / `.last()`)
+
+Do not verify the lifecycle of the backing collection implementation.
+This is not scope of this test.
+
+Use a parameterized tests if values are distinct.
+
+The `json{Name}Constraints` parameterized test verifies constraints, e.g.
+
+- `verify` throws an exception
+- invalid values are rejected
+
+Do not create a test if these properties have no constraints and can be empty.
+
+== `{Entity}RepositoryTest` approach
+
+A `save{Entity}` test verifies the happy path for a persistence operation.
+
+== `{Entity}GraphqlTest` approach
+
+A `query{Entity}ById` test verifies the happy path for a query operation including the collection in the selection set.
+For `SortedSet`, asserts may rely on natural order.
+
+== `{Entity}RestApiTest` approach
+
+The `postApi{Entity}` test verifies the happy path of the POST entity operation with a valid value for the new collection in the payload for the request.
+Assert the `ETag` value.
+Assert the status.
+Assert a collection in the response.
+
+The `putApi{Entity}` test verifies the happy path of the PUT entity operation with a valid value for the new collection in the payload for the request.
+Assert the `ETag` value.
+Assert the status.
+Assert a collection in the response.
+
+The `patchApi{Entity}{Name}` test verifies the happy path of the PATCH entity operation with merge-patch for the whole collection.
+Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
+Assert the status.
+Assert the size of the collection in the response.
+For `SortedSet`, assert natural ordering of elements.
+
+The `getApi{Entity}ById` test verifies the happy path of the GET entity operation.
+Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
+Assert the status.
+Assert the size of the collection in the response.
+For `SortedSet`, assert natural ordering of elements.
+
+Do not add JSON Patch RestApi tests for `Set` / `SortedSet` collections.

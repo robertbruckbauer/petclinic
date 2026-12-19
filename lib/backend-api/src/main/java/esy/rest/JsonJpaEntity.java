@@ -6,35 +6,54 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
+import org.springframework.data.annotation.AccessType;
+
 import jakarta.persistence.*;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import org.springframework.data.domain.AfterDomainEventPublication;
+import org.springframework.data.domain.DomainEvents;
+
+import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Mapped superclass for JSON/JPA domain entities.
+ * <p>
+ * Declares Spring Data {@link AccessType}{@link AccessType.Type#PROPERTY PROPERTY}
+ * so Spring Data REST merges through setters. When no write method exists, the merger
+ * still falls back to the field.
+ * <p>
+ * Supports Spring Data domain events.
+ */
+@AccessType(AccessType.Type.PROPERTY)
 @MappedSuperclass
-public abstract class JsonJpaEntity<T extends JsonJpaEntity<?>> implements JsonJpaWithId<T> {
+public abstract class JsonJpaEntity<T extends JsonJpaEntity<T>> implements JsonJpaWithId<T> {
 
     /**
-     * {@link ValidatorFactory} ist thread-safe.
+     * {@link ValidatorFactory} is thread-safe.
      */
     private static final ValidatorFactory validatorFactory = Validation.buildDefaultValidatorFactory();
 
     /**
-     * {@link Validator} ist thread-safe.
+     * {@link Validator} is thread-safe.
      */
     @Transient
     @JsonIgnore
-    private final Validator validator = validatorFactory.getValidator();
+    private final transient Validator validator = validatorFactory.getValidator();
+
+    /**
+     * {@link Set} for distinct domain events
+     */
+    @Transient
+    @JsonIgnore
+    private final transient Set<Object> domainEvents = new LinkedHashSet<>();
 
     @Version
     @Column(name = "version", nullable = false)
     @Getter
-    @JsonIgnore // -> extraJson
+    @JsonIgnore // -> applyExtraJson
     private final Long version;
 
     @Id
@@ -57,8 +76,7 @@ public abstract class JsonJpaEntity<T extends JsonJpaEntity<?>> implements JsonJ
         this.id = UUID.randomUUID();
     }
 
-    protected JsonJpaEntity(final Long version,
-                            final UUID id) {
+    protected JsonJpaEntity(final Long version, final UUID id) {
         this.version = version;
         this.id = id;
     }
@@ -81,6 +99,33 @@ public abstract class JsonJpaEntity<T extends JsonJpaEntity<?>> implements JsonJ
         }
         return that;
     }
+
+    /**
+     * Registers the given domain event for publication on a call to a repository's save or delete methods.
+     *
+     * @param event must not be {@literal null}.
+     * @return {@literal false} if this event is a duplicate
+     */
+    protected final boolean registerEvent(Object event) {
+        return this.domainEvents.add(event);
+    }
+
+    /**
+     * Clears all domain events currently held.
+     */
+    @AfterDomainEventPublication
+    protected final void clearDomainEvents() {
+        this.domainEvents.clear();
+    }
+
+    /**
+     * Returns an immutable copy of all domain events currently captured.
+     */
+    @DomainEvents
+    protected final Collection<Object> domainEvents() {
+        return Collections.unmodifiableSet(domainEvents);
+    }
+
 
     @Override
     public final int hashCode() {
@@ -133,7 +178,7 @@ public abstract class JsonJpaEntity<T extends JsonJpaEntity<?>> implements JsonJ
     @PrePersist
     @PostLoad
     @JsonIgnore
-    private void setPersisted() {
+    private void applyPersisted() {
         persisted = true;
     }
 
@@ -147,23 +192,19 @@ public abstract class JsonJpaEntity<T extends JsonJpaEntity<?>> implements JsonJ
         return version == 0L;
     }
 
-    /**
-     * Returns a human-readable string representation of this
-     * object as a JSON structure of all its properties.
-     *
-     * @return JSON structure
-     */
-    public abstract String writeJson();
+    @PreRemove
+    @JsonIgnore
+    private void applyUnset() {
+        unset();
+    }
 
     /**
-     * Flattens the map entries with additional properties into
-     * the JSON structure.
-     * <br/>
-     * Important: do not use property names that conflict with
-     * existing properties.
-     *
-     * @return JSON properties
+     * Hook for delete-side domain events (e.g. relation teardown signals).
+     * Defaults to no-op, subclasses override when a delete must emit events.
      */
+    protected void unset() {
+    }
+
     @JsonAnyGetter
     private Map<String, Object> applyExtraJson() {
         final var allExtra = new LinkedHashMap<String, Object>();
@@ -172,5 +213,20 @@ public abstract class JsonJpaEntity<T extends JsonJpaEntity<?>> implements JsonJ
         return allExtra;
     }
 
-    protected void extraJson(final Map<String, Object> allExtra) {}
+    /**
+     * Hook for entity-specific properties in the JSON payload.
+     *
+     * @param allExtra additional JSON properties
+     */
+    protected void extraJson(final Map<String, Object> allExtra) {
+    }
+
+    /**
+     * Returns a human-readable string representation of this
+     * object as a JSON structure of all its properties.
+     *
+     * @return JSON structure
+     */
+    public abstract String writeJson();
+
 }

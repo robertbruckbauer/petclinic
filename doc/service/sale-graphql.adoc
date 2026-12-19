@@ -1,0 +1,145 @@
+= Sale GraphQL API
+
+GraphQL API for querying and creating sales in the retail application.
+A sale is one paid basket with a customer, a point of sale, labels, options, and products.
+It provides query operations to count sales and to find a sale by identifier, and a mutation that creates a sale together with its customer, point of sale, and products in one transaction.
+
+== Model
+
+=== Sale
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.adoc[]
+
+The schema type `Sale` defines properties, collections and relations.
+
+.Schema
+[source,graphql,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Sale.gqls[]
+----
+
+The property `priceTotal` uses the schema type `Price`.
+Its property `value` uses the custom scalar type `BigDecimal` which maps to Java's `java.math.BigDecimal` type for representing arbitrary-precision decimal numbers.
+Its property `currency` uses the custom scalar type `Currency` which maps to Java's `java.util.Currency` type for representing ISO 4217 currency codes (e.g. `EUR`).
+
+The collection `allLabel` is a list of strings without duplicates.
+
+The collection `allOption` uses the schema type `Option`.
+
+=== Price
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/shared/Price.adoc[]
+
+.Schema
+[source,graphql,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Price.gqls[]
+----
+
+=== Option
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/shared/Option.adoc[]
+
+.Schema
+[source,graphql,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Option.gqls[]
+----
+
+== Queries
+
+=== Collection queries
+
+==== `countSale`
+
+This query returns the number of sales in the system.
+
+.Query Definition
+[source,graphql,options="nowrap"]
+----
+countSale: Int!
+----
+
+*Returns:*
+
+The number of persisted `Sale` objects.
+Returns `0` if no sales exist.
+
+=== Object queries
+
+==== `saleById`
+
+This query returns a single sale by unique identifier.
+
+.Query Definition
+[source,graphql,options="nowrap"]
+----
+saleById(id: ID!): Sale
+----
+
+*Arguments:*
+
+`id` (ID, required)::
+The unique identifier of the sale (UUID format).
+
+*Returns:*
+
+A `Sale` object if found, or null if no sale exists with the given identifier.
+
+== Mutations
+
+The schema file `Mutation.gqls` defines all mutation operations and their input and payload types.
+Only the types of the operation `createSale` are described here.
+
+.Schema
+[source,graphql,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/graphql/Mutation.gqls[]
+----
+
+The input property `allProduct[].price` uses the custom scalar type `BigDecimal` which maps to Java's `java.math.BigDecimal` type.
+
+=== `createSale`
+
+This mutation creates a sale with its customer, point of sale, and products in one transaction.
+
+.Mutation Definition
+[source,graphql,options="nowrap"]
+----
+createSale(input: CreateSaleInput!): CreateSalePayload!
+----
+
+*Arguments:*
+
+`input` (CreateSaleInput, required)::
+The sale to create.
+
+`input.externalId` (String, required)::
+The unique external identifier of the sale.
+
+`input.customer` (CreateSaleCustomerInput, required)::
+The customer of the sale.
+If `id` is set, the existing contact is loaded and not updated, and all other properties are ignored.
+Otherwise, a new contact is created from `name`, `title`, and `address`.
+The property `address` is a string with the segments street, zip, city, and country delimited by `|`, e.g. "Hauptstrasse 1|5020|Salzburg|AT".
+
+`input.pointOfSale` (CreateSalePointOfSaleInput, required)::
+The point of sale of the sale.
+If `id` is set, the existing location is loaded and not updated.
+Otherwise, a new location is created from `externalId`.
+
+`input.allProduct` (list of CreateSaleProductInput, required)::
+The products of the sale, which may be an empty list.
+Products are always created and never resolved by identifier.
+The `rank` of a product is its zero-based position in the list.
+The property `amount` defaults to `1` and must be positive.
+The property `price` is an amount in EUR and is stored as `price` and as `priceLocal`.
+
+*Returns:*
+
+A `CreateSalePayload` with the created `sale`, and the resolved or created `customer` and `pointOfSale`.
+The `priceTotal` of the sale is the derived total of all products and is `0.00` EUR if no products are given.
+
+*Errors:*
+
+The mutation fails and nothing is persisted if a sale with the given `externalId` already exists, if `customer.id` or `pointOfSale.id` does not match an existing entity, or if the data of the customer, the point of sale, or a product violates a constraint (e.g. a blank name or external identifier, or a non-positive amount).

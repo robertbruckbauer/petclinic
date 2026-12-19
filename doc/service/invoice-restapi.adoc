@@ -1,0 +1,315 @@
+= Invoice REST API
+
+REST-API for managing invoices of sales in the retail application.
+An invoice is an exclusive child of a sale and has a recipient contact.
+It provides standard CRUD operations, partial updates via PATCH, and query capabilities for filtering invoices by title.
+
+== Model
+
+=== Invoice
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/invoice/Invoice.adoc[]
+
+The liquibase script defines the database table.
+
+.Liquibase
+[source,xml,options="nowrap"]
+----
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v2/invoice.xml[]
+----
+
+The entity class `Invoice` is the aggregate root.
+
+.Entity
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/invoice/Invoice.java[indent=0,tags=properties]
+----
+
+=== Sale
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.adoc[]
+
+The entity class `Sale` is referenced.
+The sale is invoiced by the invoice.
+
+.Entity
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/sale/Sale.java[indent=0,tags=properties]
+----
+
+=== Contact
+
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/contact/Contact.adoc[]
+
+The entity class `Contact` is referenced.
+The contact is the recipient of the invoice.
+
+.Entity
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/contact/Contact.java[indent=0,tags=properties]
+----
+
+== Operations
+
+=== `POST /api/invoice`
+
+This operation creates a new entity.
+Response is of type `Invoice`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-invoice/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-invoice/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/post-api-invoice/response-body.adoc[]
+
+****
+
+This operation reports `Created` or code 201 if the entity was successfully created.
+
+This operation reports `Bad Request` or code 400 if the data was not processed, e.g. the title is blank.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+TIP: Each sale has at most one invoice.
+The operations `POST`, `PUT` and `PATCH` report `Conflict` or code 409 if the referenced sale already has another invoice.
+
+=== `PUT /api/invoice/{id}`
+
+This operation updates an existing entity or creates a new one.
+Response is of type `Invoice`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-invoice/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-invoice/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/put-api-invoice/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Created` or code 201 if the entity was successfully created.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+=== `PATCH /api/invoice/{id}`
+
+This operation partially updates an existing entity without affecting other properties.
+Response is of type `Invoice`.
+
+==== `title` attribute
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-invoice-title/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-invoice-title/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-invoice-title/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+==== `sale` relation
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-invoice-sale/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-invoice-sale/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-invoice-sale/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated, e.g. the sale already has another invoice.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+==== `recipient` relation
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-invoice-recipient/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-invoice-recipient/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/patch-api-invoice-recipient/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully updated.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+This operation reports `Bad Request` or code 400 if the data was not processed.
+
+This operation reports `Conflict` or code 409 if a unique constraint would be violated.
+
+This operation reports `Precondition Failed` or code 412 if data is outdated (invalid ETag).
+
+=== `GET /api/invoice`
+
+This operation returns persisted entities.
+The response is a collection of type `Invoice`.
+
+This operation supports advanced query parameters for filtering, e.g.
+
+`?title=2026-0001`::
+Find invoices with the exact title (case-insensitive)
+`?title=2026-%`::
+Find invoices with a title starting with "2026-" (case-insensitive)
+
+This operation supports sorting, e.g.
+
+`?sort=title,asc`::
+Sort invoices by title in ascending order
+
+This operation supports pagination, e.g.
+
+`?size=10&page=1`::
+Find 10 invoices on page 1
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-invoice/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-invoice/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-invoice/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+=== `GET /api/invoice/{id}`
+
+This operation returns a single persisted entity.
+The response is of type `Invoice`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-invoice-by-id/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-invoice-by-id/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-invoice-by-id/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.
+
+=== `GET /api/invoice/{id}/sale`
+
+This operation returns the associated sale for an invoice.
+The response is of type `Sale`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-invoice-sale/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-invoice-sale/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-invoice-sale/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+This operation reports `Not Found` or code 404 if the invoice does not exist or has no sale.
+
+=== `GET /api/invoice/{id}/recipient`
+
+This operation returns the associated recipient for an invoice.
+The response is of type `Contact`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-invoice-recipient/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-invoice-recipient/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/get-api-invoice-recipient/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the data was successfully loaded.
+
+This operation reports `Not Found` or code 404 if the invoice does not exist or has no recipient.
+
+=== `DELETE /api/invoice/{id}`
+
+This operation deletes a single persisted entity.
+The response is of type `Invoice`.
+
+****
+
+.Command
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-invoice/curl-request.adoc[]
+
+.Request
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-invoice/http-request.adoc[]
+
+.Response
+include::{projectdir}/lib/backend-data/build/generated-snippets/delete-api-invoice/response-body.adoc[]
+
+****
+
+This operation reports `Ok` or code 200 if the entity was successfully deleted.
+
+This operation reports `Not Found` or code 404 if the entity does not exist.

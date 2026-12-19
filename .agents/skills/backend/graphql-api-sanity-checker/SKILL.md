@@ -1,6 +1,6 @@
 ---
 name: graphql-api-sanity-checker
-description: Sanity-check GraphQL API documentation against implementation changes; use for prompts like "Check GraphQL API".
+description: Check GraphQL service documentation in `/doc/service` against implementation changes; use for prompts like "Check GraphQL service documentation".
 ---
 
 ## Task preconditions
@@ -32,6 +32,7 @@ Ensure all required sections are present and properly formatted.
 Fix any typos or grammatical errors.
 Verify AsciiDoc syntax correctness.
 Check for consistent formatting and style.
+Do not add an `xref` to any `*-restapi.adoc` file.
 
 ### Verify implementation files alignment
 

@@ -1,6 +1,6 @@
-= Specification for scheduler
+= Scheduler overview
 
-== Configuration overview
+== Configuration
 
 Backend services use a central configuration file for the execution of scheduled jobs.
 It is only read when the application starts.
@@ -16,7 +16,7 @@ Backend services use the autoconfiguration capabilities provides by _Spring Boot
 .configuration
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/app/EsyScheduleConfiguration.java[tags=configuration,indent=0]
+include::{projectdir}/lib/backend-data/src/main/java/esy/ScheduleConfiguration.java[tags=configuration,indent=0]
 ----
 
 A `@PropertySource` annotation tells Spring where to find the properties file.
@@ -27,7 +27,7 @@ The `@EnableScheduling` annotation activates the scheduled task execution capabi
 
 A Clock bean is a small but very powerful trick to make anything time-based clean, testable, and deterministic.
 
-== Implementation details
+== Implementation
 
 === Job
 

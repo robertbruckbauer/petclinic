@@ -1,0 +1,231 @@
+= Relation of kind `ManyToOne` with ordered `List`
+
+== Domain story
+
+This implementation guide applies whenever many instances of one entity are associated with exactly one instance of another entity, the foreign key is owned by the referencing (child) side, and the parent exposes those children as an ordered `List`.
+
+TIP: The examples use `Sale` as the parent and `Product` as the child.
+
+== Default implementation
+
+.Property - Rank on the child
+[source,java,options="nowrap"]
+----
+@Column(name = "rank") <1>
+@Getter <2>
+@JsonProperty <3>
+private int rank; <4>
+----
+
+<1> The field is marked with `@Column`.
+The column name is always `rank`.
+Place this column in Liquibase immediately after `id`.
+<2> The field is marked with `@Getter`.
+This allows the current value to be queried via a getter method.
+<3> The field is marked with `@JsonProperty`.
+The value is included in the JSON structure of the REST API.
+<4> The field has the data type `int`.
+It is the first property declared on the child entity (after inherited `id` / `version`).
+It holds the zero-based position within the parent's ordered list.
+
+.Property - Required Relationship on the child
+[source,java,options="nowrap"]
+----
+@ManyToOne(
+        fetch = FetchType.LAZY, <1>
+        optional = false) <2>
+@JoinColumn(
+        name = "sale_id",
+        referencedColumnName = "id") <3>
+@Getter <4>
+@JsonProperty(access = JsonProperty.Access.WRITE_ONLY) <5>
+private Sale sale; <6>
+----
+
+<1> The field is marked with `@ManyToOne` with `LAZY` fetch type.
+The parent entity is not loaded immediately; it's fetched only when accessed.
+<2> The `optional = false` indicates this relationship is required (not nullable).
+<3> The `@JoinColumn` annotation specifies the foreign key column name and the referenced id column name in the parent table.
+It is the clean way to provide the parent field and avoid a mapping table in case of an uni-directional mapping.
+<4> The field is marked with `@Getter`.
+This allows the parent entity to be accessed via a getter method.
+<5> The field is marked with `@JsonProperty`.
+The full parent object is only used during deserialization, not in JSON responses.
+<6> The field has the entity type of the parent (`Sale`).
+This is a mutable field due to requirements from the JPA provider.
+It can be null during initialization but must be set before any persistence operation.
+
+.Property - Optional Relationship on the child
+[source,java,options="nowrap"]
+----
+@ManyToOne(
+        fetch = FetchType.LAZY, <1>
+        optional = true) <2>
+@JoinColumn(
+        name = "sale_id",
+        referencedColumnName = "id") <3>
+@Getter <4>
+@JsonProperty(access = JsonProperty.Access.WRITE_ONLY) <5>
+private Sale sale; <6>
+----
+
+<1> The field is marked with `@ManyToOne` with `LAZY` fetch type.
+The entity is not loaded immediately; it's fetched only when accessed.
+<2> The `optional = true` indicates this relationship is optional (nullable).
+<3> The `@JoinColumn` annotation specifies the foreign key column name and the referenced id column name in the parent table.
+It is the clean way to provide the parent field and avoid a mapping table in case of an uni-directional mapping.
+<4> The field is marked with `@Getter`.
+This allows the parent entity to be accessed via a getter method.
+<5> The field is marked with `@JsonProperty`.
+The full parent object is only used during deserialization, not in JSON responses.
+<6> The field has the entity type of the parent (`Sale`).
+This is a mutable field due to requirements from the JPA provider.
+It can remain null, representing the absence of a relationship.
+
+The inverse side on the parent is an ordered `List` (`Sale.allProduct`), not a `Set`.
+See the `OneToMany` guide for the parent field annotations, including `@OrderBy("rank")`.
+
+== Liquibase changeset
+
+.Column
+[source,xml,options="nowrap"]
+----
+<column name="id" type="UUID">
+    <constraints nullable="false" primaryKey="true"/>
+</column>
+<column name="rank" type="INT" defaultValueNumeric="0"> <1>
+    <constraints nullable="false"/>
+</column>
+<column name="sale_id" type="UUID"> <2>
+    <constraints nullable="false"/> <3>
+</column>
+----
+
+<1> The `rank` column is placed immediately after `id`.
+It backs the child's `rank` property and the parent's `@OrderBy("rank")`.
+<2> The foreign key column is defined in the child table (`product`).
+<3> The `nullable="false"` constraint enforces required relationships.
+Use `nullable="true"` for optional relationships.
+
+.Constraint
+[source,xml,options="nowrap"]
+----
+<addForeignKeyConstraint
+        constraintName="fk_product_sale_id" <1>
+        baseTableName="product" <2>
+        baseColumnNames="sale_id"
+        referencedTableName="sale" <3>
+        referencedColumnNames="id"
+/>
+----
+
+<1> A named constraint makes it easier to identify in database tools.
+<2> The `baseTableName` is the child table containing the foreign key.
+<3> The `referencedTableName` is the parent table being referenced.
+
+The inverse `List` on the parent does not require changes in the parent table.
+
+== Relation initialization
+
+The `rank` property is initialized to `0` in the constructors.
+
+The child relation is typically initialized to `null` and set later through setter methods.
+`null` represents the absence of a relationship.
+
+The parent list is initialized with an empty `ArrayList` to avoid null pointer exceptions and to preserve insertion order.
+
+The `withId` method must copy the relation so that cloned instances remain semantically equal.
+On the parent, copy the list with `new ArrayList<>(that.allProduct)`.
+
+== Relation manipulation
+
+.Setter for rank
+[source,java,options="nowrap"]
+----
+@JsonSetter <1>
+public Product setRank(final int rank) { <2>
+    this.rank = rank;
+    return this; <3>
+}
+----
+
+<1> The method is marked with `@JsonSetter`.
+<2> The method accepts the zero-based list position.
+<3> The method returns `this` for method chaining.
+
+.Setter on the child
+[source,java,options="nowrap"]
+----
+@JsonSetter <1>
+public Product setSale(final Sale sale) { <2>
+    this.sale = sale;
+    return this; <3>
+}
+----
+
+<1> The method is marked with `@JsonSetter`.
+<2> The method accepts the parent entity.
+Annotate the parameter with `@Nullable` for an optional relation.
+<3> The method returns `this` for method chaining.
+
+Adder and remover methods on the parent are optional for a bi-directional relation because elements can be inserted from the child side.
+
+== Relation verification
+
+The `rank` property and the relation participate in the `isEqual` method comparison.
+Use `==` for `rank` and `Objects#equals` for the relation.
+
+Do not use relations in the `verify` operation.
+
+== Relation serialization
+
+The `rank` property is part of the JSON structure.
+The relation is by default *not* part of the JSON structure.
+
+== `{Entity}Test` approach
+
+The `equalsHashcodeToString` test verifies equality operations.
+
+The `withId` test verifies cloning.
+
+The `writeJson` test verifies serialisation to JSON.
+
+== `{Entity}RepositoryTest` approach
+
+A `save{Entity}` test verifies the happy path for a persistence operation.
+Add entity test data for the relation.
+
+== `{Entity}GraphqlTest` approach
+
+A `query{Entity}ById` test verifies the happy path for a query operation including the relation in the selection set.
+Create test fixtures for the relation with fixed primary keys.
+
+== `{Entity}RestApiTest` approach
+
+Annotate the `getApi{Entity}NoElement` test with `@Sql` annotations for each SQL fixture file needed to provide referenced entities.
+
+The `postApi{Entity}` test verifies the happy path of the POST entity operation with a valid value for the relation in the payload for the request.
+Assert the `ETag` value.
+Assert the status.
+
+The `putApi{Entity}` test verifies the happy path of the PUT entity operation with a valid value for the relation in the payload for the request.
+Assert the `ETag` value.
+Assert the status.
+
+The `patchApi{Entity}{Name}` test verifies the happy path of the PATCH entity operation with a valid value for the relation in the payload for the request.
+Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
+Assert the status.
+
+Add `getApi{Entity}{Name}` test.
+The test verifies the happy path of the GET entity operation for the relation.
+Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
+Assert the status.
+
+The `getApi{Entity}ById` test verifies the happy path of the GET entity operation.
+Use the entity with the primary key from the `putApi{Entity}` test.
+Assert the `ETag` value.
+Assert the status.
+
+TIP: The relation is not part of the JSON structure.

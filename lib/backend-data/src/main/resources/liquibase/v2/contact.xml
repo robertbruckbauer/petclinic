@@ -1,0 +1,42 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+    <changeSet id="1" author="robert">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="contact" /></not>
+        </preConditions>
+        <createTable tableName="contact">
+            <column name="version" type="BIGINT" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id" type="UUID">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="name" type="VARCHAR(512)" defaultValue="">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(512)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="address_street" type="VARCHAR(512)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="address_zip" type="VARCHAR(512)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="address_city" type="VARCHAR(512)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="address_country" type="VARCHAR(512)">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint
+                constraintName="uk_contact"
+                tableName="contact"
+                columnNames="name"
+        />
+    </changeSet>
+</databaseChangeLog>

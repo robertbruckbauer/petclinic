@@ -10,7 +10,7 @@ Generating a primary key with `UUID` has the advantage over generating a `Long` 
 
 == Default implementation
 
-.Entity - Version
+.Version
 [source,java,options="nowrap"]
 ----
 @Version <1>
@@ -26,14 +26,13 @@ The field name in the database is always specified as an important note for revi
 <3> The field is marked with `@Getter`.
 This allows the current value to be queried.
 <4> The field is marked with `@JsonIgnore`.
-The value is not included in the JSON structure of the REST API.
-However, the value is transferred to an `ETAG` header.
 <5> The field has the data type `Long`.
 
 The property `version` is part of the base class.
 This ensures that all objects have the same procedure for maintaining integrity.
+The value is included in the JSON structure and is transferred to an `ETag` header.
 
-.Entity - Primary Key
+.Primary Key
 [source,java,options="nowrap"]
 ----
 @Id <1>
@@ -60,7 +59,7 @@ This ensures that all objects have the same procedure for maintaining a primary 
 .Columns
 [source,xml,options="nowrap"]
 ----
-<createTable tableName="vet"> <1>
+<createTable tableName="{table}"> <1>
     <column name="version" type="BIGINT" defaultValue="0"> <2>
        <constraints nullable="false"/> <3>
     </column>
@@ -95,13 +94,7 @@ The properties are by default part of the JSON structure.
 
 == `{Entity}Test` approach
 
-Create test data from JSON using `fromJson` method of entity classes.
-
-The `equalsHashcodeToString` test verifies equality operations.
-
-The `withId` test verifies cloning.
-
-The `writeJson` test verifies serialisation to JSON.
+Do not create a test specifically for these properties.
 
 == `{Entity}RepositoryTest` approach
 

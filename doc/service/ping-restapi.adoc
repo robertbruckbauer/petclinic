@@ -5,20 +5,20 @@ It provides a simple, lightweight endpoint to verify that the petclinic applicat
 The ping endpoint supports only PUT and GET operations on individual resources.
 Standard CRUD operations like POST, DELETE, and collection GET are intentionally disabled.
 
-TIP: This API uses a custom controller, not the standard endpoints provided by Spring Data REST. 
+TIP: This API uses a custom controller, not the standard endpoints provided by Spring Data REST.
 
 == Model
 
 === Ping
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/basis/Ping.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/ping/Ping.adoc[]
 
 The liquibase script defines the database table.
 
 .Liquibase
 [source,xml,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v1/ping.xml[]
+include::{projectdir}/lib/backend-data/src/main/resources/liquibase/v2/ping.xml[]
 ----
 
 The entity class `Ping` is the aggregate root.
@@ -26,7 +26,7 @@ The entity class `Ping` is the aggregate root.
 .Entity
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/basis/Ping.java[indent=0,tags=properties]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/ping/Ping.java[indent=0,tags=properties]
 ----
 
 == Operations

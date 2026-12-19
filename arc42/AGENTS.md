@@ -35,10 +35,13 @@ Keep these distinct:
 - **Solution strategy** — how we fundamentally intend to approach the solution
 - **Architecture decision** — what we have committed to and why
 
-Follow strict boundaries when changing anything under `arc42/`. 
-Ground rule: Maintainer skills define the forward-looking tasks; this section owns the bans.
+Follow strict boundaries when changing anything under `arc42/`.
+Apply changes only with the help of maintainer skills with prefix `arc42-` under `.agents/skills/`.
+Ground rule is: Maintainer skills define the forward-looking tasks; this section owns the bans.
 
-The **document linking chain** is the required general → specific xref path: 
+When mentioning a local path in titles and paragraphs, write it relative to the repository root. A directory path always ends with `/`, e.g. `arc42/`.
+
+The **document linking chain** is the required general → specific path for inter-document references:
 
 ```text
 Goal → ADR → Cross-Cutting Concept → Implementation Guides & Skills.
@@ -52,7 +55,6 @@ Record **debts** only in the debt register. Root cause of a debt is a **gap** (e
 
 ### All chapters
 
-- Use variable `{projectname}` for the project identity; do not redefine `:projectname:` in the file.
 - No implementation-level detail in arc42 chapters
 - No links to `obsidian/` from arc42 chapters
 - No links to `openspec/` from arc42 chapters

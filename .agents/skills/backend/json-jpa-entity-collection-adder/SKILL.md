@@ -57,7 +57,7 @@ Use `doc/backend/endpoint.adoc` as the implementation baseline.
 Add property with name `all{Name}` of type `Type` and annotations.
 Update constructor initialization.
 Update operation `isEqual`.
-Update operation `withId`.
+Update operation `merge`.
 Add or update operation `verify` only when requested.
 Add or update operation `extraJson` only when requested as it may have negative impact on the performance if relations are involved.
 Add operation `addAll{Name}`.
@@ -88,7 +88,6 @@ No changes.
 ### Update REST API test {Entity}RestApiTest.java
 
 Use `doc/backend/endpoint.adoc` as the implementation baseline.
-Add `DELETE` statement for database table `{table}_{name}` in DatabaseCleaner class.
 If collection is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new collection.
 Add `patchApi{Entity}{Name}` test.
@@ -110,14 +109,14 @@ If collection is mandatory update existing test data with a default value.
 Update existing tests with asserts for the new collection.
 Do not create a new test for the collection.
 
-### Update Server test set ServerTestset.java
+### Update backend test set BackendTestset.java
 
 If collection is mandatory update existing test data with a default value.
 
 ## Validation checklist
 
-- [ ] `./gradlew format` succeeds
-- [ ] `./gradlew check` succeeds
+- [ ] Format all files touched by this skill
+- [ ] Run the tests created or updated by this skill and confirm they pass
 
 ## Task output
 

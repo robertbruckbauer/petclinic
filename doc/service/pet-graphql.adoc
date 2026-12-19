@@ -1,15 +1,15 @@
 = Pet GraphQL API
 
 GraphQL API for querying pets in the pet clinic application.
-It provides query operations to retrieve all pets or individual pets by identifier.
+It provides query operations to retrieve individual pets by identifier.
 
 == Model
 
 === Pet
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/client/Pet.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/pet/Pet.adoc[]
 
-The schema type `Pet` defines properties, collections and relations.
+The schema type `Pet` defines properties and collections.
 
 .Schema
 [source,graphql,options="nowrap"]
@@ -21,11 +21,9 @@ The property `born` uses the custom scalar type `LocalDate` which maps to Java's
 
 The property `sex` uses the enum `Sex`.
 
-The relation `owner` uses batch loading via `@BatchMapping` to efficiently load owners for multiple pets.
-
 === Sex
 
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/basis/Sex.adoc[]
+include::{projectdir}/lib/backend-api/src/main/java/esy/api/shared/Sex.adoc[]
 
 .Schema
 [source,graphql,options="nowrap"]
@@ -35,23 +33,19 @@ include::{projectdir}/lib/backend-data/src/main/resources/graphql/Sex.gqls[]
 
 == Queries
 
-=== Collection queries
+=== Count queries
 
-==== `allPet`
+==== `countPet`
 
-This query returns all pets in the system.
-It loads all pet entities in a single database query.
+This query returns the number of persisted pets.
 
 .Query Definition
 [source,graphql,options="nowrap"]
 ----
-allPet: [Pet]
+countPet: Int!
 ----
 
-*Returns:*
-
-A list of all `Pet` objects.
-Returns an empty list if no pets exist.
+*Returns:* The number of persisted pets.
 
 === Object queries
 

@@ -26,16 +26,21 @@ If unsure: **use AI**.
 
 ## Prompts
 
-### Documentation consistency checker
+### Housekeeping
 
 ```
 Check documentation consistency.
 ```
 
+```
+Run the build and grep all warnings.
+Each warning is a section with the cause, a root cause analysis and an resolution plan.
+```
+
 ### Knowledge base maintainer
 
 ```
-Update knowledge graph with all changes in this branch.
+Update knowledge graph with pitfalls and workarounds in this branch.
 ```
 
 ### Domain entities sanity checker
@@ -160,41 +165,28 @@ POST /api/pet
 
 ## Explore the GraphQL API
 
-Query all aggregate roots.
+Count entities.
 
-```
-query all {
-  allOwner { id name }
-  allPet { id name }
-  allVet { id name }
-  allVisit { id date }
+```graphql
+query ownerCount {
+  countOwner
 }
 ```
 
-Query for all pets with their species and owner.
-
-```
-query allPet {
-  allPet {
-    id
-    name
-    species
-    sex
-    owner { id name }
-  }
+```graphql
+query visitCount {
+  countVisit
 }
 ```
 
-Query an owner by name and navigate to pets.
+Find contacts by title.
 
-```
-query ownerWithPets {
-  ownerByName(name: "Tom Bombadil") {
+```graphql
+query contactsByTitle {
+  allContactByTitle(title: "Dr.") {
     id
     name
-    address
-    contact
-    allPet { id name species }
+    title
   }
 }
 ```
