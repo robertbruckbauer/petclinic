@@ -1,0 +1,19 @@
+image:
+  repository: localhost:5000/petclinic/backend
+  pullPolicy: Always
+
+hostNetwork: true
+dnsPolicy: ClusterFirstWithHostNet
+
+# Necessary to avoid port conflict on single-node envs (like local)
+strategy:
+  type: Recreate
+
+# Enable debug mode on port 5006 (see doc/project/setup-k3s.adoc)
+javaToolOptions: "-XX:MaxRAMPercentage=75.0 -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006"
+
+application:
+  database:
+    url: "jdbc:postgresql://127.0.0.1:5432/petclinic"
+    username: petclinic
+    secretName: petclinic-backend-datasource

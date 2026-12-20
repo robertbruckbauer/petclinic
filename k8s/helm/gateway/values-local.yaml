@@ -1,0 +1,6 @@
+image:
+  repository: localhost:5000/petclinic/gateway
+  pullPolicy: Always
+
+# Enable debug mode on port 5005 (see doc/project/setup-k3s.adoc)
+javaToolOptions: "-XX:MaxRAMPercentage=75.0 -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"

@@ -117,24 +117,31 @@ Health: `localhost:8081/actuator/health`.
 
 ```
 
-## Running with `docker compose`
+## Running with k3s
+
+Requires `docker`, `kubectl`, `helm`, and a running `k3s` single node kubernetes cluster.
 
 ```sh
-./gradlew deployUp
+./k8s/local/setup.sh
 
 ```
 
-Run PostgreSQL, Liquibase migration, and the servers together.
-Backend: `localhost:8080`. Gateway: `localhost:8081`.
-
 ```sh
-./gradlew deployUp -PcomposeFile=compose-pg.yml
+./k8s/local/deploy-backend.sh
 
 ```
 
-Stop all containers.
+```sh
+./k8s/local/deploy-gateway.sh
+
+```
 
 ```sh
-./gradlew deployDown
+./k8s/local/undeploy.sh
+
+```
+
+```sh
+./k8s/local/unsetup.sh
 
 ```

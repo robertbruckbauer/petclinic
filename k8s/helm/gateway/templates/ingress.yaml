@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "petclinic-gateway.name" . }}
+  labels:
+    {{- include "petclinic-gateway.labels" . | nindent 4 }}
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "petclinic-gateway.name" . }}
+                port:
+                  number: {{ .Values.ingress.servicePort }}
