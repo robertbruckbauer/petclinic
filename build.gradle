@@ -72,6 +72,9 @@ tasks.register('versionTag', VersionTagTask.class) {
 // tag::versionCheck[]
 tasks.register('versionCheck', VersionCheckTask.class) {
     group = 'verification'
+    allFileWithVersion.from(fileTree('k8s/helm') {
+        include '**/Chart.yaml'
+    })
 }
 // end::versionCheck[]
 

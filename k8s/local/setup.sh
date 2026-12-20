@@ -21,7 +21,8 @@ docker start "${POSTGRES_NAME}" 2>/dev/null || docker run --name "${POSTGRES_NAM
   -e "POSTGRES_USER=${POSTGRES_USER}" \
   -e "POSTGRES_PASSWORD=${POSTGRES_PASSWORD}" \
   -p "${POSTGRES_PORT}:5432" \
-  -d "${POSTGRES_IMAGE}"
+  -d "${POSTGRES_IMAGE}" \
+  postgres -c wal_level=logical
 
 echo "Waiting for Postgres ..."
 until docker exec "${POSTGRES_NAME}" pg_isready -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" >/dev/null 2>&1; do

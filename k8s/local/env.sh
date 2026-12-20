@@ -29,7 +29,7 @@ REGISTRY_NAME="petclinic-registry"
 REGISTRY_IMAGE="registry:2"
 
 POSTGRES_NAME="petclinic-postgres"
-POSTGRES_IMAGE="postgres:18-alpine"
+POSTGRES_IMAGE="postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579"
 POSTGRES_DB="petclinic"
 POSTGRES_USER="petclinic"
 POSTGRES_PASSWORD="petclinic"

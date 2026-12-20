@@ -29,17 +29,17 @@ The `VERSION` file is included in the container image of the backend server.
 include::{projectdir}/app/backend/build.gradle[tag=processResources,indent=0]
 ----
 
-The major and minor numbers from the `VERSION` file and the version property in the `Chart.yaml` file must match.
-A patch number is only used for internal purposes.
+The major and minor numbers from the `VERSION` file and the backend and gateway Helm chart versions must match.
+The Helm chart `version` is `{VERSION}.0`, and its `appVersion` is `{VERSION}`.
 
-.app/deploy/Chart.yaml
+.k8s/helm/backend/Chart.yaml
 [source,yaml]
 ----
-include::{projectdir}/app/deploy/Chart.yaml[lines=5]
+include::{projectdir}/k8s/helm/backend/Chart.yaml[lines=5..6]
 ----
 
-The Gradle task `versionCheck`, executed in the repository root, checks the validity of version numbers of all modules in the repository.
-The task fails if major and minor numbers do not match.
+The Gradle task `versionCheck`, executed in the repository root, checks the backend and gateway Helm chart versions.
+The task fails if their major and minor numbers do not match the release version.
 
 [source,bash]
 ----

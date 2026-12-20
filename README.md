@@ -29,7 +29,7 @@ Show all past release changes, grouped by version, newest first.
 
 ```
 
-Check that major/minor versions match across `VERSION` and other files (e.g. `Chart.yaml`).
+Check that helm chart versions match the major/minor version in `VERSION`.
 `VERSION` must not contain a line break.
 
 ```sh
