@@ -1,4 +1,4 @@
-= Local single-node Kubernetes (k3s)
+= Local single-node Kubernetes with `k3s`
 
 == Purpose
 
@@ -21,11 +21,8 @@ At best, the local environment is "just another environment", which only differs
 
 == How traffic flows
 
-After deployment, the gateway exposes HTTP via the cluster Ingress.
-The traffic path is: *Ingress → gateway Service (`:8081`)*.
-
-External HTTP hits Traefik, then the `petclinic-gateway` Service (`:8081`).
-With local `hostNetwork`, backend explorers remain reachable on `http://127.0.0.1:8080/...` as a side channel; preferred public entry is the Ingress host `petclinic.localhost`.
+After deployment, the cluster Ingress routes `/api` to the backend Service (`:8080`) and other paths to the gateway Service (`:8081`).
+External HTTP hits Traefik at `petclinic.localhost`.
 
 == How to run it
 
@@ -81,15 +78,12 @@ Reusable for local and remote once env differs:
 * `uninstall-backend-release.sh` / `uninstall-gateway-release.sh` — define `uninstall_*_release` (requires `NAMESPACE`, `RELEASE` from caller)
 * `create-secrets.sh` — datasource Secret helpers (sourced by local deploy-backend)
 
-== URLs after deploy
+== Services after deploy
 
-* Gateway via cluster Ingress: http://petclinic.localhost
+* Gateway server: http://petclinic.localhost
 * Gateway health: http://petclinic.localhost/actuator/health
-* Backend REST Explorer: http://127.0.0.1:8080/api/explorer
-* Backend GraphQL: http://127.0.0.1:8080/api/graphiql
-
-The backend REST Explorer and GraphQL are exposed for convenience.
-Those will only be available with local deployments (`hostNetwork` side channel).
+* Backend REST Explorer: http://petclinic.localhost/api/explorer
+* Backend GraphQL Explorere: http://petclinic.localhost/api/graphiql
 
 == Debugging
 

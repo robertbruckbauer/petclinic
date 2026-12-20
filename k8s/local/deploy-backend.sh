@@ -23,5 +23,5 @@ VALUES_FILE="${BACKEND_VALUES}"
 RELEASE="${BACKEND_RELEASE}"
 install_backend_release
 
-echo "Backend REST Explorer: http://127.0.0.1:8080/api/explorer"
-echo "Backend GraphQL: http://127.0.0.1:8080/api/graphiql"
+echo "Backend REST Explorer: http://petclinic.localhost/api/explorer"
+echo "Backend GraphQL Explorer: http://petclinic.localhost/api/graphiql"

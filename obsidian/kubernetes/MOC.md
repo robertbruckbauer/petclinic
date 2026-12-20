@@ -11,4 +11,4 @@ updated: 2026-12-18
 
 - Cluster packaging, Helm, Ingress, and deploy conventions under `k8s/`.
 
-No current notes.
+- [gateway-backend-ingress-routing.md](gateway-backend-ingress-routing.md) — the shared host routes the more-specific `/api` prefix to the backend.
