@@ -102,20 +102,28 @@ GraphQL Explorer: `localhost:8080/api/graphiql`.
 
 ```
 
+Start the gateway as a Java application on port 8081.
+Health: `localhost:8081/actuator/health`.
+
+```sh
+./gradlew app:gateway:bootRun
+
+```
+
 Optional Hibernate logging via environment variables:
 `LOGGING_LEVEL_ORG_HIBERNATE_TYPE=TRACE` for bind parameters;
 `LOGGING_LEVEL_ORG_HIBERNATE_STAT=DEBUG` for statement metrics.
 
-Run the server with the embedded HyperSQL database.
-Backend: `localhost:8080`.
+Run the servers with the embedded HyperSQL database.
+Backend: `localhost:8080`. Gateway: `localhost:8081`.
 
 ```sh
 ./gradlew deployUp
 
 ```
 
-Run PostgreSQL, Liquibase migration, and the server together.
-Backend: `localhost:8080`.
+Run PostgreSQL, Liquibase migration, and the servers together.
+Backend: `localhost:8080`. Gateway: `localhost:8081`.
 
 ```sh
 ./gradlew deployUp -PcomposeFile=compose-pg.yml

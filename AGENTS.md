@@ -99,7 +99,8 @@ For Liquibase script files (*.xml):
 │   └── project        # Project maintenance skills
 ├── app                # Delivery artifacts
 │   ├── backend        # Source for backend resource server
-│   └── migrate        # Source for database migration job
+│   ├── migrate        # Source for database migration job
+│   └── gateway        # Source for gateway server
 ├── arc42              # Bird's-eye architecture view
 ├── buildSrc           # Source for build management
 ├── doc                # Documentation
@@ -194,3 +195,11 @@ For Liquibase script files (*.xml):
 | Artifact | Pattern | Location |
 |---|---|---|
 | Runner | `MigrateRunner.java` | `src/main/java/esy/migrate/` |
+| Runner test | `MigrateRunnerTest.java` | `src/test/java/esy/migrate/` |
+
+### `app/gateway`
+
+| Artifact | Pattern | Location |
+|---|---|---|
+| Runner | `GatewayRunner.java` | `src/main/java/esy/gateway/` |
+| Runner test | `GatewayRunnerTest.java` | `src/test/java/esy/gateway/` |

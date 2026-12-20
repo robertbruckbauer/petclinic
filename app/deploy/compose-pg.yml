@@ -1,4 +1,18 @@
 services:
+  gateway:
+    hostname: gateway
+    image: ${COMPOSE_PROJECT_NAME}/gateway
+    ports:
+      - 8081:8081
+    environment:
+      - SERVER_PORT=8081
+      - SPRING_PROFILES_ACTIVE=dev
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8081/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
   backend:
     hostname: backend
     image: ${COMPOSE_PROJECT_NAME}/backend

@@ -3,8 +3,9 @@ plugins {
 }
 
 tasks.register('deployUp') {
-    mustRunAfter ':app:migrate:buildImage'
     mustRunAfter ':app:backend:buildImage'
+    mustRunAfter ':app:migrate:buildImage'
+    mustRunAfter ':app:gateway:buildImage'
     doLast {
         def composeFileName = System.getenv('COMPOSE_FILE') ?: (project.findProperty('composeFile') ?: 'compose.yml')
         if (!file(composeFileName).exists()) {
