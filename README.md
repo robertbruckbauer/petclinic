@@ -91,9 +91,9 @@ Apply formatting rules to source (`spotlessApply` for Java).
 
 ```
 
-## Running
+## Running with `java`
 
-Start the backend as a Java application on port 8080.
+Start the backend as a java application on port 8080.
 HAL Explorer: `localhost:8080/api/explorer`.
 GraphQL Explorer: `localhost:8080/api/graphiql`.
 
@@ -102,7 +102,14 @@ GraphQL Explorer: `localhost:8080/api/graphiql`.
 
 ```
 
-Start the gateway as a Java application on port 8081.
+Activate extended Hibernate logging via environment variables:
+`LOGGING_LEVEL_ORG_HIBERNATE_TYPE=TRACE` for bind parameters;
+`LOGGING_LEVEL_ORG_HIBERNATE_STAT=DEBUG` for statement metrics.
+
+Run the servers with the embedded HyperSQL database.
+Backend: `localhost:8080`. Gateway: `localhost:8081`.
+
+Start the gateway as a java application on port 8081.
 Health: `localhost:8081/actuator/health`.
 
 ```sh
@@ -110,12 +117,7 @@ Health: `localhost:8081/actuator/health`.
 
 ```
 
-Optional Hibernate logging via environment variables:
-`LOGGING_LEVEL_ORG_HIBERNATE_TYPE=TRACE` for bind parameters;
-`LOGGING_LEVEL_ORG_HIBERNATE_STAT=DEBUG` for statement metrics.
-
-Run the servers with the embedded HyperSQL database.
-Backend: `localhost:8080`. Gateway: `localhost:8081`.
+## Running with `docker compose`
 
 ```sh
 ./gradlew deployUp
