@@ -1,0 +1,274 @@
+openapi: 3.0.3
+info:
+  title: Order
+  version: 0.1.0
+  description: |
+    External order contract for the gateway.
+    `createOrder` maps to the backend GraphQL mutation `createSale`.
+    `cancelOrder` maps to backend `PATCH /api/sale/{id}` with `cancelled: true`.
+    `queryAllOrderByPointOfSale` maps to the backend query endpoint `POST /api/sale/by-point-of-sale`.
+servers:
+  - url: /
+    description: Same origin as the API client (e.g. Swagger UI)
+paths:
+  /order:
+    post:
+      operationId: createOrder
+      summary: Create an order with customer, point of sale, and products
+      description: |
+        Gateway REST surface for the backend GraphQL mutation `createSale`.
+        Creates an order, resolves or creates customer and point of sale, and creates products in one backend transaction.
+      tags:
+        - Order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderInput'
+      responses:
+        '200':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateOrderPayload'
+        '400':
+          description: Invalid input or domain constraint violation
+        '404':
+          description: Referenced customer or point of sale not found
+  /order/{id}/cancel:
+    post:
+      operationId: cancelOrder
+      summary: Cancel an order
+      description: |
+        Gateway command that maps to backend `PATCH /api/sale/{id}` with body `{"cancelled": true}` and content type `application/merge-patch+json`.
+      tags:
+        - Order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Order cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: Order not found
+        '412':
+          description: Optimistic locking precondition failed on the backend
+  /order/by-point-of-sale:
+    post:
+      operationId: queryAllOrderByPointOfSale
+      summary: Summarize orders by point of sale and invoice presence
+      description: |
+        Gateway REST surface for the backend query `POST /api/sale/by-point-of-sale`.
+      tags:
+        - Order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueryOrderByPointOfSaleInput'
+      responses:
+        '200':
+          description: Summary rows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueryOrderByPointOfSalePayload'
+components:
+  schemas:
+    CreateOrderInput:
+      type: object
+      required:
+        - externalId
+        - customer
+        - pointOfSale
+        - allProduct
+      properties:
+        externalId:
+          type: string
+          minLength: 1
+        customer:
+          $ref: '#/components/schemas/CreateOrderCustomerInput'
+        pointOfSale:
+          $ref: '#/components/schemas/CreateOrderPointOfSaleInput'
+        allProduct:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateOrderProductInput'
+    CreateOrderCustomerInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Existing contact id; when set, other fields are ignored for updates
+        name:
+          type: string
+        title:
+          type: string
+        address:
+          type: string
+          description: Pipe-delimited address used only when creating a new contact
+    CreateOrderPointOfSaleInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Existing location id; when set, the location is not updated
+        externalId:
+          type: string
+          description: Used when creating a new location
+    CreateOrderProductInput:
+      type: object
+      required:
+        - externalId
+      properties:
+        externalId:
+          type: string
+          minLength: 1
+        amount:
+          type: integer
+          minimum: 1
+          default: 1
+    CreateOrderPayload:
+      type: object
+      required:
+        - order
+        - customer
+        - pointOfSale
+      properties:
+        order:
+          $ref: '#/components/schemas/Order'
+        customer:
+          $ref: '#/components/schemas/Contact'
+        pointOfSale:
+          $ref: '#/components/schemas/Location'
+    Order:
+      type: object
+      required:
+        - id
+        - externalId
+        - cancelled
+      properties:
+        id:
+          type: string
+          format: uuid
+        externalId:
+          type: string
+        cancelled:
+          type: boolean
+        allProduct:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+    Contact:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        title:
+          type: string
+        address:
+          $ref: '#/components/schemas/Address'
+    Address:
+      type: object
+      properties:
+        street:
+          type: string
+        zip:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+    Location:
+      type: object
+      required:
+        - id
+        - externalId
+      properties:
+        id:
+          type: string
+          format: uuid
+        externalId:
+          type: string
+    Product:
+      type: object
+      required:
+        - id
+        - externalId
+        - amount
+        - rank
+      properties:
+        id:
+          type: string
+          format: uuid
+        externalId:
+          type: string
+        amount:
+          type: integer
+        rank:
+          type: integer
+    QueryOrderByPointOfSaleInput:
+      type: object
+      properties:
+        pointOfSaleExternalId:
+          type: string
+          nullable: true
+          description: When set, only groups for this point of sale are returned
+        invoiceStatus:
+          type: integer
+          nullable: true
+          enum: [0, 1]
+          description: |
+            `0` = order has an invoice; `1` = order has no invoice.
+            When set, only groups with that status are returned.
+    QueryOrderByPointOfSalePayload:
+      type: object
+      required:
+        - allRow
+      properties:
+        allRow:
+          type: array
+          items:
+            $ref: '#/components/schemas/QueryOrderByPointOfSaleRow'
+    QueryOrderByPointOfSaleRow:
+      type: object
+      required:
+        - pointOfSale
+        - invoiceStatus
+        - orderCount
+        - totalAmount
+      properties:
+        pointOfSale:
+          type: string
+        invoiceStatus:
+          type: integer
+          enum: [0, 1]
+        orderCount:
+          type: integer
+          format: int64
+        totalAmount:
+          type: integer
+          format: int64
+tags:
+  - name: Order
+    description: Order operations exposed by the gateway
+ 

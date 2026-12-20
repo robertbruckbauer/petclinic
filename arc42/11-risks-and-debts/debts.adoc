@@ -4,10 +4,10 @@
 |===
 |Debt |Description
 
-|Gateway server implementation missing
-|Gateway is planned architecture (xref:09-architecture-decisions/0006-gateway-runtime-platform.adoc[ADR 0006], xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007], xref:09-architecture-decisions/0012-gateway-exception-handling.adoc[ADR 0012]) but not yet implemented in this repository.
-Those ADRs stay `proposed` until implementation starts; then accept them.
-Implement the runnable gateway application that maps outward contracts onto the domain API and reaches the backend server over mTLS.
+|Gateway anti-corruption layer missing
+|A runnable `app/gateway` skeleton exists (`GatewayRunner` with Actuator health only) so the gateway can join the Compose cluster.
+Outbound partner contracts, mapping onto the domain API, and mTLS to the backend server are still owed (xref:09-architecture-decisions/0006-gateway-runtime-platform.adoc[ADR 0006], xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007], xref:09-architecture-decisions/0012-gateway-exception-handling.adoc[ADR 0012]).
+Accept those ADRs when that work lands.
 
 |Helm chart for Kubernetes deployment missing
 |xref:09-architecture-decisions/0014-kubernetes-deployment-tool.adoc[ADR 0014] makes Helm the Kubernetes deployment tool, but the deploy module has only a chart descriptor without templates or values, and deployment runs through Docker Compose.
