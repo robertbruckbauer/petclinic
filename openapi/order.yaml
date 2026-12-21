@@ -52,6 +52,12 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: If-Match
+          in: header
+          description: Current ETag for optimistic concurrency; the gateway forwards it unchanged.
+          required: true
+          schema:
+            type: string
       responses:
         '200':
           description: Order cancelled
@@ -111,13 +117,17 @@ components:
         id:
           type: string
           format: uuid
+          nullable: true
           description: Existing contact id; when set, other fields are ignored for updates
         name:
           type: string
+          nullable: true
         title:
           type: string
+          nullable: true
         address:
           type: string
+          nullable: true
           description: Pipe-delimited address used only when creating a new contact
     CreateOrderPointOfSaleInput:
       type: object
@@ -125,9 +135,11 @@ components:
         id:
           type: string
           format: uuid
+          nullable: true
           description: Existing location id; when set, the location is not updated
         externalId:
           type: string
+          nullable: true
           description: Used when creating a new location
     CreateOrderProductInput:
       type: object

@@ -129,7 +129,7 @@ Use the `openspec-maintainer` skill. Create or update `openspec/specs/gateway/{c
 
 ### Phase 2 — Contract
 
-8. [ ] Update `openapi/order.yaml` to include `If-Match` as a `cancelOrder` header parameter.
+8. [x] Update `openapi/order.yaml` to include `If-Match` as a `cancelOrder` header parameter.
    Validate that the contract's operations and schemas align with the gateway behavior and backend input shapes without duplicating its field definitions here.
 
 ### Phase 3 — Build wiring
