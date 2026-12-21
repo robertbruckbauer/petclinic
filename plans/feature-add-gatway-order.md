@@ -113,18 +113,19 @@ flowchart LR
 
 Use the `openspec-maintainer` skill. Create or update `openspec/specs/gateway/{capability}/spec.md` for each capability below before implementation:
 
-1. [ ] **`gateway-api-order`** — Define `openapi/order.yaml` as the YAML OpenAPI contract. Add scenarios that verify:
+1. [x] **`gateway-api-order`** — Define `openapi/order.yaml` as the YAML OpenAPI contract. Add scenarios that verify:
    - the contract file is YAML
    - `createSale` is exposed as `POST /order`
    - `cancelSale` is exposed as `POST /order/{id}/cancel`
+   - `cancelSale` uses and forwards the `If-Match` header unchanged
    - `by-point-of-sale` is exposed as `POST /order/by-point-of-sale`
    Use [backend-api-sale](../openspec/specs/backend/backend-api-sale/spec.md) as the API scenario example; keep DTO field definitions in the OpenAPI contract.
-2. [ ] **`gateway-build`** — Define gateway build requirements and scenarios for Gradle, the root `VERSION`, and Spotless, following [backend-build](../openspec/specs/backend/backend-build/spec.md).
-3. [ ] **`gateway-container`** — Define requirements and scenarios for the existing executable jar, Buildpacks, and Jib image paths, following [backend-container](../openspec/specs/backend/backend-container/spec.md). This documents the existing gateway build configuration.
-4. [ ] **`gateway-language`** — Define requirements and scenarios for Java 25, the `esy.gateway` package, and `GatewayRunner`, following [backend-language](../openspec/specs/backend/backend-language/spec.md).
-5. [ ] **`gateway-platform`** — Define Spring Boot and dependency requirements and scenarios, including use of `backend-api` and no dependency on `backend-data`, following [backend-platform](../openspec/specs/backend/backend-platform/spec.md).
-6. [ ] **`gateway-generator`** — Define OpenAPI Generator requirements and scenarios for the two-pass split: DTO models in `backend-api`, server stubs in `gateway`, generated from the same contract with aligned settings.
-7. [ ] Review [backend-platform](../openspec/specs/backend/backend-platform/spec.md) and [backend-language](../openspec/specs/backend/backend-language/spec.md) for changes needed by generated DTOs in `backend-api`; check [migrate-platform](../openspec/specs/migrate/migrate-platform/spec.md) for a Spring Boot version scenario that must remain consistent.
+2. [x] **`gateway-build`** — Define gateway build requirements and scenarios for Gradle, the root `VERSION`, and Spotless, following [backend-build](../openspec/specs/backend/backend-build/spec.md).
+3. [x] **`gateway-container`** — Define requirements and scenarios for the existing executable jar, Buildpacks, and Jib image paths, following [backend-container](../openspec/specs/backend/backend-container/spec.md). This documents the existing gateway build configuration.
+4. [x] **`gateway-language`** — Define requirements and scenarios for Java 25, the `esy.gateway` package, and `GatewayRunner`, following [backend-language](../openspec/specs/backend/backend-language/spec.md).
+5. [x] **`gateway-platform`** — Define Spring Boot and dependency requirements and scenarios, including use of `backend-api` and no dependency on `backend-data`, following [backend-platform](../openspec/specs/backend/backend-platform/spec.md).
+6. [x] **`gateway-generator`** — Define OpenAPI Generator requirements and scenarios for the two-pass split: DTO models in `backend-api`, server stubs in `gateway`, generated from the same contract with aligned settings.
+7. [x] Review [backend-platform](../openspec/specs/backend/backend-platform/spec.md) and [backend-language](../openspec/specs/backend/backend-language/spec.md) for changes needed by generated DTOs in `backend-api`; check [migrate-platform](../openspec/specs/migrate/migrate-platform/spec.md) for a Spring Boot version scenario that must remain consistent.
 
 ### Phase 2 — Contract
 
