@@ -272,27 +272,20 @@ void mutationAttachInvoice() {
             .orElseThrow();
     final var data = graphQlTester.document(GraphqlBuilder
                     .mutation("attachInvoice")
+                    .setArgument("orderId", sale.getId())
                     .setArgument("input", i -> i
-                            .setValue("saleId", sale.getId())
                             .setValue("title", "2026-0003")
                             .setObject("recipient", r -> r.setValue("name", "Max Morlock")))
-                    .addField(QInvoice.invoice, s -> s
-                            .addField(QInvoice.invoice.id)
-                            .addField(QInvoice.invoice.title))
-                    .addField(QInvoice.invoice.recipient, s -> s
-                            .addField(QContact.contact.id)
-                            .addField(QContact.contact.name))
+                    .addField("id")
+                    .addField("recipientId")
                     .writeJson())
             .execute();
     assertNotNull(data);
-    data.path("attachInvoice.invoice.title")
+    data.path("attachInvoice.orderId")
             .hasValue()
             .entity(String.class)
-            .isEqualTo("2026-0003");
-    data.path("attachInvoice.recipient.name")
-            .hasValue()
-            .entity(String.class)
-            .isEqualTo("Max Morlock");
+            .isEqualTo(sale.getId().toString());
+    data.path("attachInvoice.recipientId").hasValue();
     assertEquals(1, invoiceRepository.count());
 }
 ----
