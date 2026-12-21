@@ -118,12 +118,12 @@ bootBuildImage {
     enabled = false
 }
 
+// tag::processResources[]
 processResources {
-    with copySpec {
-        from "${rootDir}"
-        include 'VERSION'
-    }
+    from("${rootDir}")
+    include 'VERSION'
 }
+// end::processResources[]
 
 tasks.register('versionCheck', VersionCheckTask.class)  {
     group = 'verification'
