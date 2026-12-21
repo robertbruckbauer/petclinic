@@ -29,7 +29,7 @@ Show all past release changes, grouped by version, newest first.
 
 ```
 
-Check that major/minor versions match across `VERSION` and other files (e.g. `Chart.yaml`).
+Check that helm chart versions match the major/minor version in `VERSION`.
 `VERSION` must not contain a line break.
 
 ```sh
@@ -117,24 +117,28 @@ Health: `localhost:8081/actuator/health`.
 
 ```
 
-## Running with `docker compose`
+## Running with k3s
+
+Requires `bash`, `docker`, `kubectl`, `helm`, a local container registry, and a local `k3s` single node kubernetes cluster.
 
 ```sh
-./gradlew deployUp
+bash ./k8s/local/setup.sh
 
 ```
 
-Run PostgreSQL, Liquibase migration, and the servers together.
-Backend: `localhost:8080`. Gateway: `localhost:8081`.
-
 ```sh
-./gradlew deployUp -PcomposeFile=compose-pg.yml
-
+bash ./k8s/local/deploy.sh backend
 ```
 
-Stop all containers.
+```sh
+bash ./k8s/local/deploy.sh gateway
+```
 
 ```sh
-./gradlew deployDown
+bash ./k8s/local/undeploy.sh
+```
+
+```sh
+bash ./k8s/local/unsetup.sh
 
 ```

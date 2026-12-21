@@ -29,9 +29,10 @@ Use this skill to apply a new version for this repository based on the informati
 Set content of `VERSION` file to `{version}`.
 Do not add a line break.
 
-### Update app/deploy/Chart.yaml
+### Update Helm chart versions
 
-Update version fields in `app/deploy/Chart.yaml` so major and minor match `{version}`.
+Update `version` and `appVersion` in `k8s/helm/backend/Chart.yaml` and `k8s/helm/gateway/Chart.yaml`.
+Set `version` to `{version}.0` and `appVersion` to `"{version}"`.
 
 ### Commit and push version changes
 

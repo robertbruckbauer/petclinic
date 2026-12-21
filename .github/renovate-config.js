@@ -32,7 +32,18 @@ module.exports = {
   // https://docs.renovatebot.com/configuration-options/#ignoredeps
   ignoreDeps: [],
   // https://docs.renovatebot.com/modules/manager/
-  enabledManagers: ["gradle", "dockerfile", "docker-compose"],
+  enabledManagers: ["gradle", "custom.regex"],
+  customManagers: [
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^k8s\\/local\\/env\\.sh$/"],
+      matchStrings: [
+        "POSTGRES_IMAGE=\"postgres:(?<currentValue>[^@\"]+)@(?<currentDigest>sha256:[a-f0-9]{64})\"",
+      ],
+      depNameTemplate: "postgres",
+      datasourceTemplate: "docker",
+    },
+  ],
   packageRules: [
     {
       groupName: "playwright group",
@@ -44,20 +55,6 @@ module.exports = {
     {
       matchManagers: ["gradle"],
       matchFileNames: ["settings.gradle", "buildSrc/build.gradle"],
-    },
-    // https://docs.renovatebot.com/modules/manager/dockerfile/
-    {
-      matchManagers: ["dockerfile"],
-      matchFileNames: ["app/**/Dockerfile"],
-      matchUpdateTypes: ["major"],
-      pinDigests: true,
-    },
-    // https://docs.renovatebot.com/modules/manager/docker-compose/
-    {
-      matchManagers: ["docker-compose"],
-      matchFileNames: ["app/**/compose*.yml"],
-      matchUpdateTypes: ["major"],
-      pinDigests: true,
     },
     // https://docs.renovatebot.com/modules/datasource/docker/
     {

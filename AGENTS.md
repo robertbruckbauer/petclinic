@@ -108,6 +108,7 @@ For Liquibase script files (*.xml):
 │   ├── migrate        # Implementation guides
 │   ├── project        # Development and maintenance guides
 │   └── service        # Reference documentation
+├── k8s                # Helm charts and local k3s scripts
 ├── obsidian           # Knowledge graph
 ├── openspec           # Normative specifications
 ├── lib                # Shared libraries
