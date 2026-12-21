@@ -7,4 +7,7 @@ Implemented with AI agents that apply skills and implementation guides largely a
 Normative OpenSpec requirements and scenarios cover backend behavior and the shared platform aspects above.
 
 Gateway server::
-Assisted by AI agents, because most of the surface is generated from OpenAPI specifications, with a thin hand-written layer that delegates to the backend server.
+OpenAPI specifications define the external gateway contracts and generate shared contract types and gateway server interfaces.
+The hand-written gateway layer exchanges the shared contract DTO types with the backend server.
+Shared contract types are inbound input DDTO types and outbound payload DTO types.
+The mapping between backend domain objects and shared contract DTO types is completely handled by the backend server before returning responses to the gateway.
