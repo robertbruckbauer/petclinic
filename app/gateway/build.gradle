@@ -4,6 +4,7 @@ plugins {
     id 'org.springframework.boot'
     id 'com.google.cloud.tools.jib'
     id 'com.diffplug.spotless'
+    id 'org.openapi.generator'
 }
 
 spotless {
@@ -40,6 +41,21 @@ dependencies {
     testImplementation('org.mockito:mockito-junit-jupiter')
     // https://playwright.dev/java/
     testImplementation(extraLibs.playwright)
+}
+
+def openApiApiTasks = rootProject.registerOpenApiGenerationTasks(
+        project,
+        'Api',
+        [apis: '', models: 'false'],
+        [
+            interfaceOnly: 'true',
+            skipDefaultInterface: 'true'
+        ])
+
+tasks.register('generateOpenapiApi') {
+    group = 'openapi tools'
+    description = 'Generates OpenAPI server API interfaces.'
+    dependsOn openApiApiTasks
 }
 
 test {

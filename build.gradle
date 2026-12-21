@@ -1,3 +1,5 @@
+import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
+
 /*
  * https://guides.gradle.org/creating-new-gradle-builds/
  */
@@ -9,6 +11,7 @@ plugins {
     id 'com.palantir.git-version'
     id 'org.asciidoctor.jvm.convert'
     id 'com.diffplug.spotless' apply false
+    id 'org.openapi.generator' apply false
 }
 
 eclipse {
@@ -62,6 +65,62 @@ subprojects {
 // tag::version[]
 ext.VERSION = new File("${rootDir}/VERSION").text
 // end::version[]
+
+ext.OPENAPI_GENERATOR_SETTINGS = [
+    generatorName: 'spring',
+    library: 'spring-boot',
+    configOptions: [
+        useSpringBoot4: 'true',
+        useJackson3: 'true',
+        useJakartaEe: 'true',
+        openApiNullable: 'false',
+        annotationLibrary: 'none',
+        documentationProvider: 'none'
+    ]
+]
+
+ext.registerOpenApiGenerationTasks = { targetProject, passName, globalProperties, extraConfigOptions ->
+    def openApiSpecs = fileTree(rootProject.file('openapi')) {
+        include '*.yaml'
+    }.files.sort()
+
+    openApiSpecs.collect { specFile ->
+        def domain = specFile.name.replaceFirst(/\.yaml$/, '')
+        def taskSuffix = domain.capitalize()
+        def taskName = "generateOpenapi${passName}${taskSuffix}"
+        def generatedSources = targetProject.layout.buildDirectory.dir("generated/openapi/${passName.toLowerCase()}/${domain}")
+        def taskGlobalProperties = new LinkedHashMap(globalProperties)
+        def taskConfigOptions = new LinkedHashMap(OPENAPI_GENERATOR_SETTINGS.configOptions) + extraConfigOptions
+
+        targetProject.sourceSets.main.java.srcDir(generatedSources.map { it.dir('src/main/java') })
+
+        def generateTask = targetProject.tasks.register(taskName, GenerateTask) {
+            generatorName = OPENAPI_GENERATOR_SETTINGS.generatorName
+            library = OPENAPI_GENERATOR_SETTINGS.library
+            inputSpec.set(targetProject.layout.file(targetProject.provider { specFile }))
+            outputDir.set(generatedSources)
+            modelPackage = "esy.dto.${domain}"
+            if (passName == 'Api') {
+                apiPackage = "esy.gateway.api.${domain}"
+            }
+            delegate.globalProperties.set(taskGlobalProperties)
+            configOptions = taskConfigOptions
+            delegate.openapiGeneratorIgnoreList.set([
+                'src/main/java/org/openapitools/**',
+                'src/main/resources/**',
+                'src/test/**',
+                'pom.xml',
+                'README.md'
+            ])
+        }
+
+        targetProject.tasks.named('compileJava').configure {
+            dependsOn generateTask
+        }
+
+        generateTask
+    }
+}
 
 // tag::versionTag[]
 tasks.register('versionTag', VersionTagTask.class) {

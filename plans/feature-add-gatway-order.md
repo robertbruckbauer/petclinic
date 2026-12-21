@@ -134,12 +134,12 @@ Use the `openspec-maintainer` skill. Create or update `openspec/specs/gateway/{c
 
 ### Phase 3 — Build wiring
 
-9. [ ] **`settings.gradle`**: add `id 'org.openapi.generator' version '7.27.0'` to `pluginManagement.plugins`.
+9. [x] **`settings.gradle`**: add `id 'org.openapi.generator' version '7.27.0'` to `pluginManagement.plugins`.
    Do not change the Spring Boot plugin version.
-10. [ ] **Root `build.gradle`**: shared option map and helper that registers a `GenerateTask` per `openapi/*.yaml` and pass (`generateOpenapiDto`, `generateOpenapiApi`).
-11. [ ] **Pass 1 in `lib:backend-api`**: apply plugin, register DTO task, add output dir to `sourceSets.main.java`, `compileJava.dependsOn`, exclude `esy/dto/**` from JaCoCo.
-12. [ ] **Existing `app/gateway/build.gradle`**: add pass-2 generation without replacing the existing module setup.
-13. [ ] **Generate and compile smoke**: `./gradlew :app:gateway:clean :app:gateway:compileJava`.
+10. [x] **Root `build.gradle`**: shared option map and helper that registers a `GenerateTask` per `openapi/*.yaml` and pass (`generateOpenapiDtoOrder`, `generateOpenapiApiOrder`).
+11. [x] **Pass 1 in `lib:backend-api`**: apply plugin, register DTO task, add output dir to `sourceSets.main.java`, `compileJava.dependsOn`, exclude `esy/dto/**` from JaCoCo.
+12. [x] **Existing `app/gateway/build.gradle`**: add pass-2 generation without replacing the existing module setup.
+13. [x] **Generate and compile smoke**: `./gradlew :app:gateway:clean :app:gateway:compileJava`.
     - DTOs only under `lib/backend-api/build/generated/openapi` (`esy.dto.order`).
     - API interfaces only under `app/gateway/build/generated/openapi` (`esy.gateway.api.order`), importing the `esy.dto.order` classes.
     - Confirm nullable schema properties generate as plain nullable Java references, without `JsonNullable` wrappers or a nullable-module runtime dependency.
@@ -149,7 +149,7 @@ Use the `openspec-maintainer` skill. Create or update `openspec/specs/gateway/{c
 ### Phase 4 — Gateway operations
 
 14. [ ] Add an Order controller to the existing gateway, implementing the generated API and using `RestClient` for backend calls; forward `cancelOrder`'s `If-Match` header unchanged.
-15. [ ] Map backend GraphQL and REST responses to the DTOs defined in `openapi/order.yaml`; propagate documented error statuses.
+15. [ ] Map backend GraphQL and REST responses to the response DTOs defined in `openapi/order.yaml`, exposing only contract-defined fields; propagate documented error statuses.
 16. [ ] Replace app-package `CreateSaleInput`, `CreateSaleCustomerInput`, `CreateSalePointOfSaleInput`, `CreateSaleProductInput`, and `QuerySaleByPointOfSaleInput` with their corresponding generated DTOs. Remove the replaced classes when unused; limit related backend edits to required type, import, accessor, and affected-test updates, preserving behavior and schemas.
 17. [ ] Use the generated Order input DTOs in the gateway controller when sending the backend GraphQL mutation variables and REST request bodies; do not map them back to the removed app-package input types.
 
@@ -164,12 +164,12 @@ After implementing the gateway operations, update the bird's-eye architecture do
 ### Phase 6 — Verification (no Playwright)
 
 21. [ ] Test generated DTO binding at the backend `createSale` and by-point-of-sale inputs and at the gateway; retain existing behavior for omitted/null filters and contract defaults.
-22. [ ] Test with `MockRestServiceServer` (or MockWebServer) that all three gateway operations use the specified backend calls and methods, including unchanged `If-Match` forwarding for `cancelOrder`.
+22. [ ] Test with `MockRestServiceServer` (or MockWebServer) that all three gateway operations use the specified backend calls and methods, expose only contract-defined response fields, and forward `If-Match` unchanged for `cancelOrder`.
 23. [ ] Manual check the Order endpoints through the running gateway against the backend.
 
 ### Phase 7 — Docs and hygiene
 
-24. [ ] README command register: document any new source-generation command and the existing gateway run command if needed.
+24. [x] README command register: document any new source-generation command and the existing gateway run command if needed.
 25. [ ] `./gradlew format`, `./gradlew check`, then `obsidian-maintainer` and `consistency-checker`.
     Do not reference this plan from openspec/obsidian/doc.
 

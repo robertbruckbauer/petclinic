@@ -64,7 +64,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/CancelOrderPayload'
         '404':
           description: Order not found
         '412':
@@ -170,39 +170,37 @@ components:
           $ref: '#/components/schemas/Contact'
         pointOfSale:
           $ref: '#/components/schemas/Location'
+    CancelOrderPayload:
+      type: object
+      required:
+        - order
+      properties:
+        order:
+          $ref: '#/components/schemas/Order'
     Order:
       type: object
       required:
         - id
-        - externalId
-        - cancelled
+        - version
       properties:
         id:
           type: string
           format: uuid
-        externalId:
-          type: string
-        cancelled:
-          type: boolean
-        allProduct:
-          type: array
-          items:
-            $ref: '#/components/schemas/Product'
+        version:
+          type: integer
+          format: int64
     Contact:
       type: object
       required:
         - id
-        - name
+        - version
       properties:
         id:
           type: string
           format: uuid
-        name:
-          type: string
-        title:
-          type: string
-        address:
-          $ref: '#/components/schemas/Address'
+        version:
+          type: integer
+          format: int64
     Address:
       type: object
       properties:
@@ -218,13 +216,14 @@ components:
       type: object
       required:
         - id
-        - externalId
+        - version
       properties:
         id:
           type: string
           format: uuid
-        externalId:
-          type: string
+        version:
+          type: integer
+          format: int64
     Product:
       type: object
       required:

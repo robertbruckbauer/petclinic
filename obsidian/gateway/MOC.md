@@ -4,11 +4,11 @@ type: moc
 related:
   - ../index.md
 status: current
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 # Gateway — map of contents
 
 - Gateway related implementation patterns and conventions.
 
-No current notes.
+- [OpenAPI Generator support files](openapi-generator-support-files.md) — filter default Spring support outputs from generated sources.
