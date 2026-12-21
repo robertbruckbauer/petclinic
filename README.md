@@ -119,29 +119,26 @@ Health: `localhost:8081/actuator/health`.
 
 ## Running with k3s
 
-Requires `docker`, `kubectl`, `helm`, and a running `k3s` single node kubernetes cluster.
+Requires `bash`, `docker`, `kubectl`, `helm`, a local container registry, and a local `k3s` single node kubernetes cluster.
 
 ```sh
-./k8s/local/setup.sh
+bash ./k8s/local/setup.sh
 
 ```
 
 ```sh
-./k8s/local/deploy-backend.sh
-
+bash ./k8s/local/deploy.sh backend
 ```
 
 ```sh
-./k8s/local/deploy-gateway.sh
-
+bash ./k8s/local/deploy.sh gateway
 ```
 
 ```sh
-./k8s/local/undeploy.sh
-
+bash ./k8s/local/undeploy.sh
 ```
 
 ```sh
-./k8s/local/unsetup.sh
+bash ./k8s/local/unsetup.sh
 
 ```

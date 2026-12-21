@@ -1,108 +1,71 @@
 = Local single-node Kubernetes with `k3s`
 
-== Purpose
-
-Petclinic can run on a local single-node cluster (k3s, typically via Rancher Desktop) so networking, Ingress, secrets, and image pull behave closer to remote environments than a bare JVM on the laptop.
-Local is meant to be "just another environment": same charts and release scripts, different values (image registry, DB URL, `hostNetwork`, Ingress host).
-
-That is why:
-
-* We create Kubernetes secrets for the local DB, even if we did not have to
-* We start a local Docker registry to push/pull images from
-* And in general try to keep the local behavior as consistent as possible to remote behaviour
-
-At best, the local environment is "just another environment", which only differs in values from remote environments.
-
 == Prerequisites
 
-* Docker, Helm, and kubectl (Rancher Desktop is recommended; see `README-Win11.md`, `README-MacOS.md`, or `README-Ubuntu.md`)
-* A running local Kubernetes cluster (k3s)
-* Containerd must trust the local HTTP registry: apply `k8s/local/k3s-registries.yaml` to the cluster registries configuration (Rancher Desktop / k3s docs for your platform)
+* `bash`, `docker`, `helm`, and `kubectl`
+* A running local k3s cluster
+* An ingress controller enabled in the cluster
+* A local container registry
 
-== How traffic flows
+== Setup
 
-After deployment, the cluster Ingress routes `/api` to the backend Service (`:8080`) and other paths to the gateway Service (`:8081`).
-External HTTP hits Traefik at `petclinic.localhost`.
-
-== How to run it
-
-From the repository root:
+`setup.sh` starts or reuses the local container registry and PostgreSQL containers.
 
 [source,sh]
 ----
-# Start local docker registry and postgres
-./k8s/local/setup.sh
-
-# Build and deploy the backend
-./k8s/local/deploy-backend.sh
-
-# Build and deploy the gateway
-./k8s/local/deploy-gateway.sh
+bash ./k8s/local/setup.sh
 ----
 
-The first run might need more time while images are pulled and the Gradle cache is filled.
-After code changes, rerun only the script for the component you changed (`deploy-backend.sh` or `deploy-gateway.sh`).
-Images are built with Jib (`jibDockerBuild`) and pushed to `localhost:5000`.
+Local Docker registry:: 
+`localhost:5000`
 
-=== How to stop it
+PostgreSQL:: 
+`localhost:5432` (database `petclinic`)
+
+== Start
+
+`deploy.sh` builds and pushes the selected images to the local container registry, then installs or upgrades their Helm releases.
+With no argument, it deploys both services; To redeploy one service, pass its name.
 
 [source,sh]
 ----
-# Uninstall backend and gateway helm releases
-./k8s/local/undeploy.sh
-
-# Remove docker registry and postgres container
-./k8s/local/unsetup.sh
+bash ./k8s/local/deploy.sh
 ----
 
-`undeploy.sh` removes the Helm releases and keeps the namespace.
-`unsetup.sh` removes the local registry and Postgres containers (no named volumes; data is lost).
+Gateway health:: 
+http://petclinic.localhost/actuator/health
 
-== What the scripts do
+Backend REST Explorer:: 
+http://petclinic.localhost/api/explorer
 
-=== Local orchestrators (`k8s/local/`)
-
-* `setup.sh` — starts/reuses Docker registry `petclinic-registry` on port `5000` and Postgres `petclinic-postgres` on port `5432`
-* `build-backend.sh` / `build-gateway.sh` — set local image vars, then `build_and_push` from `k8s/build.sh`
-* `deploy-backend.sh` — sources helpers, then calls `build_backend` → `ensure_secrets` → `install_backend_release` (+ local URL echoes)
-* `deploy-gateway.sh` — sources helpers, then calls `build_gateway` → `install_gateway_release` (+ local URL echoes)
-* `undeploy.sh` — sources helpers, then calls `uninstall_backend_release` / `uninstall_gateway_release` (keeps the namespace)
-* `unsetup.sh` — stops/removes the registry and Postgres containers (container data is lost; no named volumes)
-
-=== Generic release scripts (`k8s/`)
-
-Reusable for local and remote once env differs:
-
-* `build.sh` — define `build_and_push` via Gradle Jib into Docker, then `docker push` (requires `GRADLE_PROJECT`, `IMAGE`, `REPO_ROOT` from caller)
-* `install-backend-release.sh` / `install-gateway-release.sh` — define `install_*_release` (requires `NAMESPACE`, `CHART`, `VALUES_FILE`, `RELEASE` from caller)
-* `uninstall-backend-release.sh` / `uninstall-gateway-release.sh` — define `uninstall_*_release` (requires `NAMESPACE`, `RELEASE` from caller)
-* `create-secrets.sh` — datasource Secret helpers (sourced by local deploy-backend)
-
-== Services after deploy
-
-* Gateway server: http://petclinic.localhost
-* Gateway health: http://petclinic.localhost/actuator/health
-* Backend REST Explorer: http://petclinic.localhost/api/explorer
-* Backend GraphQL Explorere: http://petclinic.localhost/api/graphiql
+Backend GraphQL Explorer:: 
+http://petclinic.localhost/api/graphiql
 
 == Debugging
 
-The following steps enable JDWP against gateway and backend:
+The local backend and gateway charts enable JDWP on ports `5006` and `5005`, respectively.
 
-. Confirm `javaToolOptions` in `k8s/helm/gateway/values-local.yaml` (port `5005`) and `k8s/helm/backend/values-local.yaml` (port `5006`).
-This injects the JDWP debug configuration into the container via `JAVA_TOOL_OPTIONS`.
-. Redeploy:
-+
-[source,sh]
-----
-./k8s/local/deploy-backend.sh
-./k8s/local/deploy-gateway.sh
-----
-. Forward the gateway JDWP port (backend is already on `localhost:5006` via `hostNetwork`):
-+
 [source,sh]
 ----
 kubectl -n petclinic port-forward deploy/petclinic-gateway 5005:5005
+kubectl -n petclinic port-forward deploy/petclinic-backend 5006:5006
 ----
-+
-Note: The port-forward does not survive re-deployments.
+
+The port-forward ends when the deployment is updated and must be started again.
+
+== Stop
+
+`undeploy.sh` removes the backend and gateway Helm releases and backend datasource secret.
+It removes the namespace only if the local scripts created it and no Helm releases remain.
+
+[source,sh]
+----
+bash ./k8s/local/undeploy.sh
+----
+
+`unsetup.sh` removes the registry and PostgreSQL containers; they have no named volumes, so their data is lost.
+
+[source,sh]
+----
+bash ./k8s/local/unsetup.sh
+----

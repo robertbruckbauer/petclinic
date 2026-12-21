@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
-# Local orchestrator: uninstall backend and gateway Helm releases.
-# See doc/project/setup-k3s.adoc.
+# Removes the local backend and gateway Helm releases.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/env.sh"
-source "${K8S_DIR}/uninstall-backend-release.sh"
-source "${K8S_DIR}/uninstall-gateway-release.sh"
 
-RELEASE="${BACKEND_RELEASE}"
-uninstall_backend_release
+if (($# != 0)); then
+  echo "Usage: $0" >&2
+  exit 2
+fi
 
-RELEASE="${GATEWAY_RELEASE}"
-uninstall_gateway_release
+namespace="$(kubectl get namespace "${NAMESPACE}" --ignore-not-found -o name)"
+if [[ -n "${namespace}" ]]; then
+  helm uninstall "${BACKEND_RELEASE}" --namespace "${NAMESPACE}" --ignore-not-found
+  kubectl -n "${NAMESPACE}" delete secret "${DATABASE_SECRET}" --ignore-not-found
+  helm uninstall "${GATEWAY_RELEASE}" --namespace "${NAMESPACE}" --ignore-not-found
 
-echo "Local Helm releases removed (${BACKEND_RELEASE}, ${GATEWAY_RELEASE}) in namespace ${NAMESPACE}."
+  remaining_releases="$(helm list --namespace "${NAMESPACE}" --short)"
+  namespace_owner="$(kubectl get namespace "${NAMESPACE}" \
+    -o 'jsonpath={.metadata.labels.petclinic-local-managed-by}')"
+  if [[ -z "${remaining_releases}" && "${namespace_owner}" == "local-scripts" ]]; then
+    kubectl delete namespace "${NAMESPACE}"
+  fi
+fi
