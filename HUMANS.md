@@ -29,6 +29,15 @@ If unsure: **use AI**.
 ### Housekeeping
 
 ```
+Show me all permissions for commands you may invoke without asking.
+```
+
+```
+Add the permission to invoke all kinds of "git log" without asking for agents.
+Apply settings for Copilot, Cursor and Claude harness in this repository.
+```
+
+```
 Check documentation consistency.
 ```
 

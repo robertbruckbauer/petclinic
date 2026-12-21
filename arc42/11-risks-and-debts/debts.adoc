@@ -9,7 +9,8 @@
 Outbound partner contracts, mapping onto the domain API, and mTLS to the backend server are still owed (xref:09-architecture-decisions/0006-gateway-runtime-platform.adoc[ADR 0006], xref:09-architecture-decisions/0007-gateway-anti-corruption-layer.adoc[ADR 0007], xref:09-architecture-decisions/0012-gateway-exception-handling.adoc[ADR 0012]).
 Accept those ADRs when that work lands.
 
-|Helm chart for Kubernetes deployment missing
-|xref:09-architecture-decisions/0014-kubernetes-deployment-tool.adoc[ADR 0014] makes Helm the Kubernetes deployment tool, but the deploy module has only a chart descriptor without templates or values, and deployment runs through Docker Compose.
-Add Helm chart templates and values for the delivery artifacts, and a local single-node k3s deployment that uses them.
+|Migrate Helm chart missing
+|xref:09-architecture-decisions/0014-kubernetes-deployment-tool.adoc[ADR 0014] packages delivery artifacts as Helm charts.
+Backend and gateway charts plus local k3s scripts exist under `k8s/`.
+A Helm chart (and release script) for the `app/migrate` job is still owed for PostgreSQL schema migration in cluster environments that do not run Liquibase on backend startup.
 |===

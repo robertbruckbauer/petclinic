@@ -1,0 +1,71 @@
+= Local single-node Kubernetes with `k3s`
+
+== Prerequisites
+
+* `bash`, `docker`, `helm`, and `kubectl`
+* A running local k3s cluster
+* An ingress controller enabled in the cluster
+* A local container registry
+
+== Setup
+
+`setup.sh` starts or reuses the local container registry and PostgreSQL containers.
+
+[source,sh]
+----
+bash ./k8s/local/setup.sh
+----
+
+Local Docker registry:: 
+`localhost:5000`
+
+PostgreSQL:: 
+`localhost:5432` (database `petclinic`)
+
+== Start
+
+`deploy.sh` builds and pushes the selected images to the local container registry, then installs or upgrades their Helm releases.
+With no argument, it deploys both services; To redeploy one service, pass its name.
+
+[source,sh]
+----
+bash ./k8s/local/deploy.sh
+----
+
+Gateway health:: 
+http://petclinic.localhost/actuator/health
+
+Backend REST Explorer:: 
+http://petclinic.localhost/api/explorer
+
+Backend GraphQL Explorer:: 
+http://petclinic.localhost/api/graphiql
+
+== Debugging
+
+The local backend and gateway charts enable JDWP on ports `5006` and `5005`, respectively.
+
+[source,sh]
+----
+kubectl -n petclinic port-forward deploy/petclinic-gateway 5005:5005
+kubectl -n petclinic port-forward deploy/petclinic-backend 5006:5006
+----
+
+The port-forward ends when the deployment is updated and must be started again.
+
+== Stop
+
+`undeploy.sh` removes the backend and gateway Helm releases and backend datasource secret.
+It removes the namespace only if the local scripts created it and no Helm releases remain.
+
+[source,sh]
+----
+bash ./k8s/local/undeploy.sh
+----
+
+`unsetup.sh` removes the registry and PostgreSQL containers; they have no named volumes, so their data is lost.
+
+[source,sh]
+----
+bash ./k8s/local/unsetup.sh
+----
