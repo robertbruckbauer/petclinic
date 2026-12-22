@@ -18,7 +18,9 @@ public final class OpenApiGenerator {
             "useJspecify", "true",
             "openApiNullable", "false",
             "annotationLibrary", "none",
-            "documentationProvider", "none");
+            "documentationProvider", "none",
+            "generateJsonIncludeAnnotations", "false",
+            "generateJsonSetterNullsAnnotations", "false");
 
     private OpenApiGenerator() {
     }
@@ -57,6 +59,7 @@ public final class OpenApiGenerator {
                     GenerateTask.class, task -> {
                         task.getGeneratorName().set("spring");
                         task.getLibrary().set("spring-boot");
+                        task.getWorkerIsolation().set("process");
                         task.getInputSpec().set(project.getLayout().file(project.provider(() -> spec)));
                         task.getOutputDir().set(generatedSources);
                         task.getCleanupOutput().set(true);
