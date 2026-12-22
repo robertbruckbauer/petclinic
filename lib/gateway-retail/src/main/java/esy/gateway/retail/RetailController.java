@@ -2,7 +2,6 @@ package esy.gateway.retail;
 
 import esy.dto.retail.*;
 import esy.gateway.api.retail.RetailApi;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -103,28 +102,24 @@ public class RetailController implements RetailApi {
             final Map<String, ?> variables,
             final String fieldName,
             final Class<T> payloadType) {
-        final var graphQlResponse = backend.post()
+        final var response = backend.post()
                 .uri(GRAPHQL_PATH)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("query", query, "variables", variables))
                 .retrieve()
                 .body(JsonNode.class);
-        if (graphQlResponse == null) {
+        if (response == null) {
             throw new IllegalStateException("Backend GraphQL response is empty");
         }
-        throwForGraphQlErrors(graphQlResponse);
-
-        final var payload = graphQlResponse.path("data").path(fieldName);
+        throwForGraphQlErrors(response);
+        final var payload = response.path("data").path(fieldName);
         if (!payload.isObject()) {
             throw new IllegalStateException("Backend GraphQL response is missing " + fieldName);
         }
         return objectMapper.treeToValue(payload, payloadType);
     }
 
-    private static void throwForGraphQlErrors(@Nullable final JsonNode response) {
-        if (response == null) {
-            throw new IllegalStateException("Backend GraphQL response is null");
-        }
+    private static void throwForGraphQlErrors(final JsonNode response) {
         final var errors = response.path("errors");
         if (!errors.isArray() || errors.isEmpty()) {
             return;

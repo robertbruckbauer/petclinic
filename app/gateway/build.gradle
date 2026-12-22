@@ -4,7 +4,6 @@ plugins {
     id 'org.springframework.boot'
     id 'com.google.cloud.tools.jib'
     id 'com.diffplug.spotless'
-    id 'org.openapi.generator'
 }
 
 spotless {
@@ -21,16 +20,10 @@ spotless {
 }
 
 dependencies {
-    implementation project(':lib:backend-api')
+    implementation project(':lib:gateway-retail')
     // https://projectlombok.org
     implementation('org.projectlombok:lombok')
     annotationProcessor('org.projectlombok:lombok')
-    // https://spring.io/projects/spring-boot
-    implementation('org.springframework.boot:spring-boot-starter-tomcat')
-    implementation('org.springframework.boot:spring-boot-starter-jackson')
-    implementation('org.springframework.boot:spring-boot-starter-webmvc')
-    implementation('org.springframework.boot:spring-boot-starter-validation')
-    implementation('org.springframework.boot:spring-boot-starter-actuator')
 }
 dependencies {
     // https://spring.io/projects/spring-boot
@@ -42,21 +35,6 @@ dependencies {
     testImplementation('org.mockito:mockito-junit-jupiter')
     // https://playwright.dev/java/
     testImplementation(extraLibs.playwright)
-}
-
-def openApiApiTasks = rootProject.registerOpenApiGenerationTasks(
-        project,
-        'Api',
-        [apis: '', models: 'false'],
-        [
-            interfaceOnly: 'true',
-            skipDefaultInterface: 'true'
-        ])
-
-tasks.register('generateOpenapiApi') {
-    group = 'openapi tools'
-    description = 'Generates OpenAPI server API interfaces.'
-    dependsOn openApiApiTasks
 }
 
 test {

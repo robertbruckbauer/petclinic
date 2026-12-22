@@ -12,14 +12,16 @@ The gateway applies the Spring Boot and Spring dependency-management plugins. Th
 - **THEN** they use the single version configured in `settings.gradle`
 - **AND** the gateway declares no local Spring Boot plugin version or BOM
 
-### Requirement: The gateway SHALL depend on `backend-api`
+### Requirement: The gateway SHALL depend on `gateway-retail`
 
-The `backend-api` library provides the shared API and DTO types used by the gateway to define its external contract.
+The `gateway-retail` library provides the retail adapter and generated server interfaces.
+It uses the shared API and DTO types from `backend-api`.
 
-#### Scenario: gateway declares `backend-api`
+#### Scenario: gateway declares `gateway-retail`
 - **GIVEN** the gateway build descriptor is inspected
 - **WHEN** its project dependencies are listed
-- **THEN** they include `project(':lib:backend-api')`
+- **THEN** they include `project(':lib:gateway-retail')`
+- **AND** `backend-api` is available through that library
 
 ### Requirement: The gateway SHALL NOT depend on `backend-data`
 

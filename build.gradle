@@ -80,9 +80,9 @@ ext.OPENAPI_GENERATOR_SETTINGS = [
     ]
 ]
 
-ext.registerOpenApiGenerationTasks = { targetProject, passName, globalProperties, extraConfigOptions ->
+ext.registerOpenApiGenerationTasks = { targetProject, passName, globalProperties, extraConfigOptions, specPattern = '*.yaml' ->
     def openApiSpecs = fileTree(rootProject.file('openapi')) {
-        include '*.yaml'
+        include specPattern
     }.files.sort()
 
     openApiSpecs.collect { specFile ->

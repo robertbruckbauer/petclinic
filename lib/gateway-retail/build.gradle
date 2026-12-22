@@ -1,0 +1,100 @@
+plugins {
+    id 'java-library'
+    id 'io.spring.dependency-management'
+    id 'org.springframework.boot'
+    id 'com.diffplug.spotless'
+    id 'org.openapi.generator'
+}
+
+spotless {
+    encoding 'UTF-8'
+    java {
+        target fileTree(projectDir) {
+            include 'src/main/java/**/*.java'
+            include 'src/test/java/**/*.java'
+            exclude 'build/**'
+        }
+        leadingTabsToSpaces(4)
+        removeUnusedImports()
+    }
+}
+
+dependencies {
+    api project(':lib:backend-api')
+    // https://spring.io/projects/spring-boot
+    api('org.springframework.boot:spring-boot-starter-tomcat')
+    api('org.springframework.boot:spring-boot-starter-jackson')
+    api('org.springframework.boot:spring-boot-starter-webmvc')
+    api('org.springframework.boot:spring-boot-starter-validation')
+    api('org.springframework.boot:spring-boot-starter-actuator')
+}
+dependencies {
+    // https://spring.io/projects/spring-boot
+    testImplementation('org.springframework.boot:spring-boot-starter-test')
+    testImplementation('org.junit.jupiter:junit-jupiter')
+    testRuntimeOnly('org.junit.platform:junit-platform-launcher')
+}
+
+def openApiApiTasks = rootProject.registerOpenApiGenerationTasks(
+        project,
+        'Api',
+        [apis: '', models: 'false'],
+        [
+            interfaceOnly: 'true',
+            skipDefaultInterface: 'true'
+        ],
+        'retail.yaml')
+
+tasks.register('generateOpenapiApi') {
+    group = 'openapi tools'
+    description = 'Generates OpenAPI server API interfaces.'
+    dependsOn openApiApiTasks
+}
+
+test {
+    filter {
+        failOnNoMatchingTests = false
+    }
+    reports {
+        html.required = true
+    }
+}
+
+tasks.register('testReport', Copy) {
+    group = 'verification'
+    mustRunAfter 'test'
+    from layout.buildDirectory.dir('reports/tests/test')
+    into rootProject.layout.projectDirectory.dir('pages/html/' + project.name + '/test')
+}
+
+jar {
+    enabled = true
+    manifest {
+        attributes 'Specification-Title': project.name
+        attributes 'Specification-Version': VERSION
+        attributes 'Implementation-Title': project.name
+        attributes 'Implementation-Version': project.version
+    }
+}
+
+bootJar {
+    enabled = false
+}
+
+bootRun {
+    enabled = false
+}
+
+bootBuildImage {
+    enabled = false
+}
+
+tasks.register('lint') {
+    group = 'verification'
+    dependsOn 'spotlessCheck'
+}
+
+tasks.register('format') {
+    group = 'build'
+    dependsOn 'spotlessApply'
+}

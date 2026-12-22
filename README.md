@@ -51,11 +51,10 @@ Run all checks including unit tests across modules.
 
 ```
 
-Generate shared OpenAPI DTOs and gateway API interfaces from the contracts in `openapi/`.
-Compilation also runs the corresponding generation task automatically.
+Generate shared OpenAPI DTO types and gateway API interfaces from the contracts in `openapi/`.
 
 ```sh
-./gradlew :lib:backend-api:generateOpenapiDto :app:gateway:generateOpenapiApi
+./gradlew generateOpenapiApi
 
 ```
 
