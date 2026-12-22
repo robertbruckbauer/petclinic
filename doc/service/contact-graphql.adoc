@@ -10,8 +10,6 @@ It provides query operations to count contacts, to find contacts by title, and t
 
 include::{projectdir}/lib/backend-api/src/main/java/esy/api/contact/Contact.adoc[]
 
-The schema type `Contact` defines properties, collections and relations.
-
 .Schema
 [source,graphql,options="nowrap"]
 ----
@@ -21,19 +19,9 @@ include::{projectdir}/lib/backend-data/src/main/resources/graphql/Contact.gqls[]
 The property `address` uses the schema type `Address`.
 It is `null` if the contact has no address.
 
-=== Address
-
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/shared/Address.adoc[]
-
-.Schema
-[source,graphql,options="nowrap"]
-----
-include::{projectdir}/lib/backend-data/src/main/resources/graphql/Address.gqls[]
-----
-
 == Queries
 
-=== Collection queries
+=== Count queries
 
 ==== `countContact`
 
@@ -49,6 +37,8 @@ countContact: Int!
 
 The number of persisted `Contact` objects.
 Returns `0` if no contacts exist.
+
+=== Collection queries
 
 ==== `allContactByTitle`
 
@@ -109,3 +99,7 @@ The unique name of the contact (exact match, case-sensitive).
 *Returns:*
 
 A `Contact` object if found, or null if no contact exists with the given name.
+
+== Mutations
+
+None

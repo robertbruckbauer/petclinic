@@ -217,7 +217,7 @@ Sales are exposed through GraphQL queries and mutations under `/api/graphql`.
 - **THEN** the response contains that sale's derived `priceTotal` (`Price` with EUR currency)
 
 #### Scenario: `createSale` creates a sale with a customer contact, point of sale, and products in one transaction
-- **GIVEN** a `CreateSaleInput` with `externalId`, a `customer` input, a `pointOfSale` input, and an `allProduct` list (may be empty) where each element has an `externalId`, an `amount`, and a `price` (in EUR only)
+- **GIVEN** the GraphQL `CreateSaleInput` backed by the generated OpenAPI `CreateSaleInput` DTO, with `externalId`, a `customer` input, a `pointOfSale` input, and an `allProduct` list (may be empty) where each element has an `externalId`, an `amount`, and a `price` (in EUR only); the nested inputs use `CreateSaleCustomerInput`, `CreateSalePointOfSaleInput`, and `CreateSaleProductInput`
 - **WHEN** the GraphQL mutation `createSale(input: …)` is executed
 - **THEN**
   - a new `Sale` is created
@@ -243,7 +243,7 @@ Sales are exposed through GraphQL queries and mutations under `/api/graphql`.
   - when `allProduct` is empty, the created sale's `priceTotal` remains EUR `0.00`
   - the created `Sale` references that resolved or created `Contact` as its `customer`
   - the created `Sale` references that resolved or created `Location` as its `pointOfSale`
-  - the response payload contains the created `sale`, the resolved or created `customer`, and the resolved or created `pointOfSale`
+  - the response is the generated `CreateSalePayload` containing `saleId`, `contactId`, and `pointOfSaleId`
 
 ### Requirement: Sale GraphQL API authentication
 
@@ -259,9 +259,9 @@ A sale summary by point of sale and invoice presence supports operational overvi
 - **THEN**
   - the request is handled by `POST /api/sale/by-point-of-sale`
   - the response is `200 OK` with a JSON body that contains a `allRow` collection
-  - each element of `allRow` has `pointOfSale`, `invoiceStatus`, `saleCount`, and `totalAmount`
+  - each element of `allRow` has `pointOfSale`, `invoiceStatus`, `orderCount`, and `totalAmount`
   - rows are grouped by point of sale and invoice status
-  - `saleCount` is computed with `COUNT(DISTINCT sale.id)` so product lines do not inflate the count
+  - `orderCount` is computed with `COUNT(DISTINCT sale.id)` so product lines do not inflate the count
   - `totalAmount` is the coalesced `SUM(product.amount)` for that group
 
 #### Scenario: `by-point-of-sale` classifies each group by invoice presence

@@ -3,15 +3,21 @@ plugins {
 }
 
 repositories {
+    gradlePluginPortal()
     mavenCentral()
 }
 
 dependencies {
+    // tag::dependencies[]
     // https://projectlombok.org
     implementation('org.projectlombok:lombok:1.18.48')
     annotationProcessor('org.projectlombok:lombok:1.18.48')
     // https://projects.eclipse.org/projects/technology.jgit
-    implementation('org.eclipse.jgit:org.eclipse.jgit:8.0.0.202612020050-r')}
+    implementation('org.eclipse.jgit:org.eclipse.jgit:8.0.0.202612020050-r')
+    // https://openapi-generator.tech/
+    implementation('org.openapitools:openapi-generator-gradle-plugin:7.27.0')
+    // end::dependencies[]
+}
 dependencies {
     // https://junit.org/junit5
     testImplementation('org.junit.jupiter:junit-jupiter:6.1.3')

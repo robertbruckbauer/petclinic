@@ -13,6 +13,12 @@ import esy.api.shared.Price;
 import esy.app.contact.ContactRepository;
 import esy.app.location.LocationRepository;
 import esy.app.product.ProductRepository;
+import esy.dto.retail.CreateSaleCustomerInput;
+import esy.dto.retail.CreateSaleInput;
+import esy.dto.retail.CreateSalePayload;
+import esy.dto.retail.CreateSalePointOfSaleInput;
+import esy.dto.retail.QuerySaleByPointOfSaleInput;
+import esy.dto.retail.QuerySaleByPointOfSalePayload;
 import esy.rest.JsonJpaBuilder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -35,51 +41,51 @@ public class SaleService {
     }
 
     public CreateSalePayload createSale(final CreateSaleInput input) {
-        final var customer = resolveCustomer(input.customer());
-        final var pointOfSale = resolvePointOfSale(input.pointOfSale());
+        final var customer = resolveCustomer(input.getCustomer());
+        final var pointOfSale = resolvePointOfSale(input.getPointOfSale());
         final var sale = saleRepository.saveAndFlush(JsonJpaBuilder.of(Sale.class)
-                .setValue(QSale.sale.externalId, input.externalId())
+                .setValue(QSale.sale.externalId, input.getExternalId())
                 .build()
                 .setCustomer(customer)
                 .setPointOfSale(pointOfSale)
                 .verify());
-        final var allProductInput = input.allProduct();
+        final var allProductInput = input.getAllProduct();
         for (var rank = 0; rank < allProductInput.size(); rank++) {
             final var productInput = allProductInput.get(rank);
-            final var price = Price.of(productInput.price(), Currency.getInstance("EUR"));
+            final var price = Price.of(productInput.getPrice(), Currency.getInstance("EUR"));
             productRepository.save(JsonJpaBuilder.of(Product.class)
                     .setValue(QProduct.product.rank, rank)
-                    .setValue(QProduct.product.amount, productInput.amount())
-                    .setValue(QProduct.product.externalId, productInput.externalId())
+                    .setValue(QProduct.product.amount, productInput.getAmount())
+                    .setValue(QProduct.product.externalId, productInput.getExternalId())
                     .build()
                     .setPrice(price)
                     .setPriceLocal(price)
                     .setSale(sale)
                     .verify());
         }
-        return new CreateSalePayload(sale, customer, pointOfSale);
+        return new CreateSalePayload(sale.getId(), customer.getId(), pointOfSale.getId());
     }
 
     private Contact resolveCustomer(final CreateSaleCustomerInput input) {
-        if (input.id() != null) {
-            return contactRepository.findById(input.id())
-                    .orElseThrow(() -> new NoSuchElementException("Contact not found: " + input.id()));
+        if (input.getId() != null) {
+            return contactRepository.findById(input.getId())
+                    .orElseThrow(() -> new NoSuchElementException("Contact not found: " + input.getId()));
         }
         return contactRepository.saveAndFlush(JsonJpaBuilder.of(Contact.class)
-                .setValue(QContact.contact.name, input.name())
+                .setValue(QContact.contact.name, input.getName())
                 .build()
-                .setTitle(input.title())
-                .setAddress(Address.of(input.address(), '|'))
+                .setTitle(input.getTitle())
+                .setAddress(Address.of(input.getAddress(), '|'))
                 .verify());
     }
 
     private Location resolvePointOfSale(final CreateSalePointOfSaleInput input) {
-        if (input.id() != null) {
-            return locationRepository.findById(input.id())
-                    .orElseThrow(() -> new NoSuchElementException("Location not found: " + input.id()));
+        if (input.getId() != null) {
+            return locationRepository.findById(input.getId())
+                    .orElseThrow(() -> new NoSuchElementException("Location not found: " + input.getId()));
         }
         return locationRepository.saveAndFlush(JsonJpaBuilder.of(Location.class)
-                .setValue(QLocation.location.externalId, input.externalId())
+                .setValue(QLocation.location.externalId, input.getExternalId())
                 .build()
                 .verify());
     }

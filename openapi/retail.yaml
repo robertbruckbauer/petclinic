@@ -1,0 +1,302 @@
+openapi: 3.0.3
+info:
+  title: Retail
+  version: 0.1.0
+  description: |
+    External retail contract for the gateway.
+    `createSale` maps to the backend GraphQL mutation `createSale`.
+    `attachInvoice` maps to the backend GraphQL mutation `attachInvoice`.
+    `cancelSale` maps to backend `PATCH /api/sale/{id}` with `cancelled: true`.
+    `queryAllSaleByPointOfSale` maps to the backend query endpoint `POST /api/sale/by-point-of-sale`.
+servers:
+  - url: /
+    description: Same origin as the API client (e.g. Swagger UI)
+paths:
+  /retail/sale:
+    post:
+      operationId: createSale
+      summary: Create a sale with customer, point of sale, and products
+      description: |
+        Gateway REST surface for the backend GraphQL mutation `createSale`.
+        Creates a sale, resolves or creates customer and point of sale, and creates products in one backend transaction.
+      tags:
+        - Order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSaleInput'
+      responses:
+        '200':
+          description: Sale created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateSalePayload'
+        '400':
+          description: Invalid input or domain constraint violation
+        '404':
+          description: Referenced customer or point of sale not found
+  /retail/sale/{saleId}/invoice:
+    post:
+      operationId: attachInvoice
+      summary: Attach an invoice to a sale
+      description: |
+        Gateway REST surface for the backend GraphQL mutation `attachInvoice`.
+        Attaches an invoice to an existing sale and resolves or creates its recipient contact.
+      tags:
+        - Order
+      parameters:
+        - name: saleId
+          in: path
+          required: true
+          description: Identifier of the sale to which the invoice is attached
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachInvoiceInput'
+      responses:
+        '200':
+          description: Invoice attached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachInvoicePayload'
+        '400':
+          description: Invalid input or the sale already has an invoice
+        '404':
+          description: Sale or referenced recipient not found
+  /retail/sale/{saleId}/cancel:
+    post:
+      operationId: cancelSale
+      summary: Cancel a sale
+      description: |
+        Gateway command that maps to backend `PATCH /api/sale/{id}` with body `{"cancelled": true}` and content type `application/merge-patch+json`.
+      tags:
+        - Order
+      parameters:
+        - name: saleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Sale cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelSalePayload'
+        '404':
+          description: Sale not found
+  /retail/sale/by-point-of-sale:
+    post:
+      operationId: queryAllSaleByPointOfSale
+      summary: Summarize sales by point of sale and invoice presence
+      description: |
+        Gateway REST surface for the backend query `POST /api/sale/by-point-of-sale`.
+      tags:
+        - Order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuerySaleByPointOfSaleInput'
+      responses:
+        '200':
+          description: Summary rows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuerySaleByPointOfSalePayload'
+components:
+  schemas:
+    AttachInvoiceInput:
+      type: object
+      required:
+        - title
+        - recipient
+      properties:
+        title:
+          type: string
+          minLength: 1
+        recipient:
+          $ref: '#/components/schemas/AttachInvoiceRecipientInput'
+    AttachInvoiceRecipientInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Existing contact id; when set, other properties are ignored
+        name:
+          type: string
+          nullable: true
+          description: Required when creating a new recipient
+        title:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+          description: Pipe-delimited address used only when creating a recipient
+    AttachInvoicePayload:
+      type: object
+      required:
+        - saleId
+        - recipientId
+      properties:
+        saleId:
+          type: string
+          format: uuid
+          description: Identifier of the sale to which the invoice is attached
+        recipientId:
+          type: string
+          format: uuid
+          description: Identifier of the invoice recipient contact
+    CreateSaleInput:
+      type: object
+      required:
+        - externalId
+        - customer
+        - pointOfSale
+        - allProduct
+      properties:
+        externalId:
+          type: string
+          minLength: 1
+        customer:
+          $ref: '#/components/schemas/CreateSaleCustomerInput'
+        pointOfSale:
+          $ref: '#/components/schemas/CreateSalePointOfSaleInput'
+        allProduct:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateSaleProductInput'
+    CreateSaleCustomerInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Existing contact id; when set, other fields are ignored for updates
+        name:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+          description: Pipe-delimited address used only when creating a new contact
+    CreateSalePointOfSaleInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Existing location id; when set, the location is not updated
+        externalId:
+          type: string
+          nullable: true
+          description: Used when creating a new location
+    CreateSaleProductInput:
+      type: object
+      required:
+        - externalId
+        - price
+      properties:
+        externalId:
+          type: string
+          minLength: 1
+        amount:
+          type: integer
+          minimum: 1
+          default: 1
+        price:
+          type: number
+          description: Unit price in EUR
+    CreateSalePayload:
+      type: object
+      required:
+        - saleId
+        - contactId
+        - pointOfSaleId
+      properties:
+        saleId:
+          type: string
+          format: uuid
+        contactId:
+          type: string
+          format: uuid
+          description: Identifier of the customer's contact
+        pointOfSaleId:
+          type: string
+          format: uuid
+          description: Identifier of the sale's point of sale
+    CancelSalePayload:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          format: uuid
+    QuerySaleByPointOfSaleInput:
+      type: object
+      properties:
+        pointOfSaleExternalId:
+          type: string
+          nullable: true
+          description: When set, only groups for this point of sale are returned
+        invoiceStatus:
+          type: integer
+          nullable: true
+          enum: [0, 1]
+          description: |
+            `0` = sale has an invoice; `1` = sale has no invoice.
+            When set, only groups with that status are returned.
+    QuerySaleByPointOfSalePayload:
+      type: object
+      required:
+        - allRow
+      properties:
+        allRow:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuerySaleByPointOfSaleRow'
+    QuerySaleByPointOfSaleRow:
+      type: object
+      required:
+        - pointOfSale
+        - invoiceStatus
+        - orderCount
+        - totalAmount
+      properties:
+        pointOfSale:
+          type: string
+        invoiceStatus:
+          type: integer
+          enum: [0, 1]
+        orderCount:
+          type: integer
+          format: int64
+        totalAmount:
+          type: integer
+          format: int64
+tags:
+  - name: Order
+    description: Sale operations exposed by the gateway
+ 

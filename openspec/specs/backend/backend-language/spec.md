@@ -21,9 +21,9 @@ The backend modules are implemented and run on Java 25 as its required language 
 - **WHEN** the language and runtime version in use are inspected
 - **THEN** they are Java 25
 
-#### Scenario: root build sets Java source and target compatibility to 25
-- **GIVEN** the root build descriptor is inspected
-- **WHEN** Java plugin configuration for subprojects is listed
+#### Scenario: Gradle build sets Java source and target compatibility to Java 25
+- **GIVEN** the Gradle Java build configuration is inspected
+- **WHEN** source and target compatibility are listed
 - **THEN** `java.sourceCompatibility` and `java.targetCompatibility` are `JavaVersion.VERSION_25`
 
 ### Requirement: The backend modules SHALL use the base package path esy

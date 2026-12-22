@@ -1,6 +1,7 @@
 package esy.gateway;
 
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.options.RequestOptions;
 import esy.rest.JsonJpaMapper;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Tag;
@@ -10,7 +11,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 
 import java.util.Map;
 
@@ -19,7 +22,8 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Tag("slow")
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "server.backend.base-url=http://127.0.0.1:0")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @ExtendWith(MockitoExtension.class)
 public class GatewayRunnerTest {
@@ -51,6 +55,17 @@ public class GatewayRunnerTest {
                     rootNode.path("groups").get(0).asString());
             assertEquals("readiness",
                     rootNode.path("groups").get(1).asString());
+        }
+    }
+
+    @Test
+    void retailRoute() {
+        try (final var playwright = playwright()) {
+            final var req = playwright.request().newContext();
+            final var res = req.post(toGatewayUrl("/retail/sale"), RequestOptions.create()
+                    .setHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                    .setData("{}"));
+            assertEquals(HttpStatus.BAD_REQUEST.value(), res.status());
         }
     }
 }

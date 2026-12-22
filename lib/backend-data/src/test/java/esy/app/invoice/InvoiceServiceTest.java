@@ -11,6 +11,8 @@ import esy.api.location.QLocation;
 import esy.api.sale.QSale;
 import esy.api.sale.Sale;
 import esy.app.sale.SaleRepository;
+import esy.dto.retail.AttachInvoiceInput;
+import esy.dto.retail.AttachInvoiceRecipientInput;
 import esy.rest.JsonJpaBuilder;
 import esy.spring.MockitoTest;
 import org.junit.jupiter.api.Test;
@@ -84,13 +86,12 @@ class InvoiceServiceTest {
         when(contactRepository.findById(CONTACT_ID)).thenReturn(Optional.of(recipient));
         when(invoiceRepository.saveAndFlush(any(Invoice.class))).thenReturn(invoice);
 
-        final var payload = invoiceService.attachInvoice(new AttachInvoiceInput(
-                SALE_ID,
+        final var payload = invoiceService.attachInvoice(SALE_ID, new AttachInvoiceInput(
                 "2026-0001",
-                new AttachInvoiceRecipientInput(CONTACT_ID, null, null, "Ignored|1|X|Y")));
+                new AttachInvoiceRecipientInput().id(CONTACT_ID).address("Ignored|1|X|Y")));
 
-        assertSame(invoice, payload.invoice());
-        assertSame(recipient, payload.recipient());
+        assertEquals(SALE_ID, payload.getSaleId());
+        assertEquals(CONTACT_ID, payload.getRecipientId());
         verify(contactRepository, never()).saveAndFlush(any(Contact.class));
         final var invoiceCaptor = ArgumentCaptor.forClass(Invoice.class);
         verify(invoiceRepository).saveAndFlush(invoiceCaptor.capture());
@@ -108,13 +109,15 @@ class InvoiceServiceTest {
         when(contactRepository.saveAndFlush(any(Contact.class))).thenReturn(recipient);
         when(invoiceRepository.saveAndFlush(any(Invoice.class))).thenReturn(invoice);
 
-        final var payload = invoiceService.attachInvoice(new AttachInvoiceInput(
-                SALE_ID,
+        final var payload = invoiceService.attachInvoice(SALE_ID, new AttachInvoiceInput(
                 "2026-0001",
-                new AttachInvoiceRecipientInput(null, "Mia Musterfrau", "Mag.", "Nebenstrasse 2|1010|Wien|AT")));
+                new AttachInvoiceRecipientInput()
+                        .name("Mia Musterfrau")
+                        .title("Mag.")
+                        .address("Nebenstrasse 2|1010|Wien|AT")));
 
-        assertSame(invoice, payload.invoice());
-        assertSame(recipient, payload.recipient());
+        assertEquals(SALE_ID, payload.getSaleId());
+        assertEquals(CONTACT_ID, payload.getRecipientId());
         final var contactCaptor = ArgumentCaptor.forClass(Contact.class);
         verify(contactRepository).saveAndFlush(contactCaptor.capture());
         assertEquals("Mia Musterfrau", contactCaptor.getValue().getName());
@@ -129,10 +132,10 @@ class InvoiceServiceTest {
     @Test
     void attachInvoiceUnknownSale() {
         when(saleRepository.findById(SALE_ID)).thenReturn(Optional.empty());
-        final var input = new AttachInvoiceInput(SALE_ID, "2026-0001",
-                new AttachInvoiceRecipientInput(CONTACT_ID, null, null, null));
+        final var input = new AttachInvoiceInput("2026-0001",
+                new AttachInvoiceRecipientInput().id(CONTACT_ID));
 
-        assertThrows(NoSuchElementException.class, () -> invoiceService.attachInvoice(input));
+        assertThrows(NoSuchElementException.class, () -> invoiceService.attachInvoice(SALE_ID, input));
         verify(invoiceRepository, never()).saveAndFlush(any(Invoice.class));
     }
 
@@ -141,10 +144,10 @@ class InvoiceServiceTest {
         final var sale = spy(createSale());
         when(sale.getInvoice()).thenReturn(createInvoice(sale, createContact()));
         when(saleRepository.findById(SALE_ID)).thenReturn(Optional.of(sale));
-        final var input = new AttachInvoiceInput(SALE_ID, "2026-0001",
-                new AttachInvoiceRecipientInput(CONTACT_ID, null, null, null));
+        final var input = new AttachInvoiceInput("2026-0001",
+                new AttachInvoiceRecipientInput().id(CONTACT_ID));
 
-        assertThrows(IllegalStateException.class, () -> invoiceService.attachInvoice(input));
+        assertThrows(IllegalStateException.class, () -> invoiceService.attachInvoice(SALE_ID, input));
         verify(contactRepository, never()).saveAndFlush(any(Contact.class));
         verify(invoiceRepository, never()).saveAndFlush(any(Invoice.class));
     }
@@ -154,20 +157,20 @@ class InvoiceServiceTest {
         final var recipientId = UUID.randomUUID();
         when(saleRepository.findById(SALE_ID)).thenReturn(Optional.of(createSale()));
         when(contactRepository.findById(recipientId)).thenReturn(Optional.empty());
-        final var input = new AttachInvoiceInput(SALE_ID, "2026-0001",
-                new AttachInvoiceRecipientInput(recipientId, "Ignored", null, null));
+        final var input = new AttachInvoiceInput("2026-0001",
+                new AttachInvoiceRecipientInput().id(recipientId).name("Ignored"));
 
-        assertThrows(NoSuchElementException.class, () -> invoiceService.attachInvoice(input));
+        assertThrows(NoSuchElementException.class, () -> invoiceService.attachInvoice(SALE_ID, input));
         verify(invoiceRepository, never()).saveAndFlush(any(Invoice.class));
     }
 
     @Test
     void attachInvoiceBlankRecipientName() {
         when(saleRepository.findById(SALE_ID)).thenReturn(Optional.of(createSale()));
-        final var input = new AttachInvoiceInput(SALE_ID, "2026-0001",
-                new AttachInvoiceRecipientInput(null, " ", null, null));
+        final var input = new AttachInvoiceInput("2026-0001",
+                new AttachInvoiceRecipientInput().name(" "));
 
-        assertThrows(IllegalArgumentException.class, () -> invoiceService.attachInvoice(input));
+        assertThrows(IllegalArgumentException.class, () -> invoiceService.attachInvoice(SALE_ID, input));
         verify(contactRepository, never()).saveAndFlush(any(Contact.class));
         verify(invoiceRepository, never()).saveAndFlush(any(Invoice.class));
     }
@@ -177,10 +180,10 @@ class InvoiceServiceTest {
         final var recipient = createContact();
         when(saleRepository.findById(SALE_ID)).thenReturn(Optional.of(createSale()));
         when(contactRepository.findById(CONTACT_ID)).thenReturn(Optional.of(recipient));
-        final var input = new AttachInvoiceInput(SALE_ID, " ",
-                new AttachInvoiceRecipientInput(CONTACT_ID, null, null, null));
+        final var input = new AttachInvoiceInput(" ",
+                new AttachInvoiceRecipientInput().id(CONTACT_ID));
 
-        assertThrows(IllegalArgumentException.class, () -> invoiceService.attachInvoice(input));
+        assertThrows(IllegalArgumentException.class, () -> invoiceService.attachInvoice(SALE_ID, input));
         verify(invoiceRepository, never()).saveAndFlush(any(Invoice.class));
     }
 

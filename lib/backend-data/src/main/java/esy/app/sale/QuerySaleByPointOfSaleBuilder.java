@@ -6,6 +6,8 @@ import esy.api.invoice.QInvoice;
 import esy.api.location.QLocation;
 import esy.api.product.QProduct;
 import esy.api.sale.QSale;
+import esy.dto.retail.QuerySaleByPointOfSaleInput;
+import esy.dto.retail.QuerySaleByPointOfSaleRow;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -29,7 +31,8 @@ public class QuerySaleByPointOfSaleBuilder {
     private final EntityManager entityManager;
 
     public List<QuerySaleByPointOfSaleRow> fetch(final QuerySaleByPointOfSaleInput input) {
-        final var requestedInvoiceStatus = input.invoiceStatus();
+        final var invoiceStatusInput = input.getInvoiceStatus();
+        final var requestedInvoiceStatus = invoiceStatusInput == null ? null : invoiceStatusInput.getValue();
         if (requestedInvoiceStatus != null
                 && requestedInvoiceStatus != INVOICE_STATUS_INVOICED
                 && requestedInvoiceStatus != INVOICE_STATUS_NONE) {
@@ -51,7 +54,7 @@ public class QuerySaleByPointOfSaleBuilder {
                 .leftJoin(invoice).on(invoice.sale.eq(sale))
                 .groupBy(location.externalId, invoiceStatus)
                 .orderBy(location.externalId.asc(), invoiceStatus.asc());
-        final var pointOfSaleExternalId = input.pointOfSaleExternalId();
+        final var pointOfSaleExternalId = input.getPointOfSaleExternalId();
         if (pointOfSaleExternalId != null) {
             query.where(location.externalId.eq(pointOfSaleExternalId));
         }
@@ -61,7 +64,7 @@ public class QuerySaleByPointOfSaleBuilder {
         return query.fetch().stream()
                 .map(tuple -> new QuerySaleByPointOfSaleRow(
                         tuple.get(location.externalId),
-                        tuple.get(invoiceStatus),
+                        QuerySaleByPointOfSaleRow.InvoiceStatusEnum.fromValue(tuple.get(invoiceStatus)),
                         tuple.get(saleCount),
                         tuple.get(totalAmount)))
                 .toList();

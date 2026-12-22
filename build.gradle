@@ -9,6 +9,7 @@ plugins {
     id 'com.palantir.git-version'
     id 'org.asciidoctor.jvm.convert'
     id 'com.diffplug.spotless' apply false
+    id 'org.openapi.generator' apply false
 }
 
 eclipse {
@@ -117,6 +118,7 @@ tasks.register('pages', AsciidoctorTask) {
         include 'arc42/index.adoc'
         include 'arc42/09-architecture-decisions/????-*.adoc'
         include 'doc/backend/*.adoc'
+        include 'doc/gateway/*.adoc'
         include 'doc/migrate/*.adoc'
         include 'doc/project/*.adoc'
         include 'doc/service/*.adoc'

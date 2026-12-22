@@ -17,18 +17,11 @@ TIP: The discriminator is called `art`.
 This is a historical flaw.
 For clarity we use the term discriminator instead.
 
-The schema type `Pick` defines properties, collections and relations.
-
 .Schema
 [source,graphql,options="nowrap"]
 ----
 include::{projectdir}/lib/backend-data/src/main/resources/graphql/Pick.gqls[]
 ----
-
-NOTE: The `code` field is declared as `Int!` in the GraphQL schema but the corresponding Java entity field is of type `Long` (backed by `BIGINT` in the database).
-GraphQL's `Int` type is a signed 32-bit integer.
-If code values ever exceed 2,147,483,647 serialization will fail.
-Consider changing the schema type to `String` or a custom scalar if large codes are expected.
 
 == Queries
 
@@ -55,3 +48,7 @@ The discriminator that identifies the enumeration type (e.g., "species", "skill"
 
 A list of `Pick` objects matching the specified discriminator, ordered by code.
 Returns an empty list if no enumerations exist for the given discriminator.
+
+== Mutations
+
+None

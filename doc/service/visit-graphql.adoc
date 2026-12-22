@@ -9,20 +9,15 @@ It provides query operations to filter visits by date and find visits associated
 
 include::{projectdir}/lib/backend-api/src/main/java/esy/api/visit/Visit.adoc[]
 
-The schema type `Visit` defines properties and collections.
-
 .Schema
 [source,graphql,options="nowrap"]
 ----
 include::{projectdir}/lib/backend-data/src/main/resources/graphql/Visit.gqls[]
 ----
 
-The property `date` uses the custom scalar type `LocalDate` which maps to Java's `java.time.LocalDate` type for representing calendar dates with format `yyyy-MM-dd`.
-
-The property `time` uses the custom scalar type `LocalTime` which maps to Java's `java.time.LocalTime` type for representing times of day with format `HH:mm[:ss]` (seconds are optional).
-
-The property `duration` is exposed as `String!` in GraphQL and maps to Java's `java.time.Duration`.
-The value uses ISO-8601 duration notation (e.g. `PT45M`, `PT1H30M`).
+The property `date` uses the `yyyy-MM-dd` calendar date format.
+The property `time` uses the `HH:mm[:ss]` time-of-day format, with seconds optional.
+The property `duration` is serialized as an ISO-8601 duration string (e.g. `PT45M`, `PT1H30M`).
 
 == Queries
 
@@ -101,3 +96,7 @@ The unique identifier of the veterinarian (UUID format).
 
 A list of `Visit` objects attended by the specified veterinarian, ordered by date ascending.
 Returns an empty list if no visits exist for the given veterinarian.
+
+== Mutations
+
+None

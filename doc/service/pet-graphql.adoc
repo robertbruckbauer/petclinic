@@ -9,27 +9,13 @@ It provides query operations to retrieve individual pets by identifier.
 
 include::{projectdir}/lib/backend-api/src/main/java/esy/api/pet/Pet.adoc[]
 
-The schema type `Pet` defines properties and collections.
-
 .Schema
 [source,graphql,options="nowrap"]
 ----
 include::{projectdir}/lib/backend-data/src/main/resources/graphql/Pet.gqls[]
 ----
 
-The property `born` uses the custom scalar type `LocalDate` which maps to Java's `java.time.LocalDate` type for representing calendar dates with format `yyyy-MM-dd`.
-
-The property `sex` uses the enum `Sex`.
-
-=== Sex
-
-include::{projectdir}/lib/backend-api/src/main/java/esy/api/shared/Sex.adoc[]
-
-.Schema
-[source,graphql,options="nowrap"]
-----
-include::{projectdir}/lib/backend-data/src/main/resources/graphql/Sex.gqls[]
-----
+The property `born` uses the `yyyy-MM-dd` calendar date format.
 
 == Queries
 
@@ -67,3 +53,7 @@ The unique identifier of the pet to retrieve.
 *Returns:*
 
 The `Pet` object with the specified ID, or `null` if no pet with that ID exists.
+
+== Mutations
+
+None

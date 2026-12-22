@@ -20,15 +20,17 @@ pluginManagement {
 dependencyResolutionManagement {
     versionCatalogs {
         extraLibs {
+            // tag::dependencies[]
             // https://playwright.dev/java/
-            library('playwright',
-                    'com.microsoft.playwright:playwright:1.66.1')
+            library('playwright', 'com.microsoft.playwright:playwright:1.66.1')
+            // end::dependencies[]
         }
     }
 }
 
 include 'lib:backend-api'
 include 'lib:backend-data'
+include 'lib:gateway-retail'
 include 'app:backend'
 include 'app:migrate'
 include 'app:gateway'
