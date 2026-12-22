@@ -29,12 +29,12 @@ This mutation attaches a new invoice to an existing sale.
 .Mutation Definition
 [source,graphql,options="nowrap"]
 ----
-attachInvoice(orderId: ID!, input: AttachInvoiceInput!): AttachInvoicePayload!
+attachInvoice(saleId: ID!, input: AttachInvoiceInput!): AttachInvoicePayload!
 ----
 
 *Arguments:*
 
-`orderId` (ID, required)::
+`saleId` (ID, required)::
 The unique identifier of the sale (UUID format).
 
 `input` (AttachInvoiceInput, required)::
@@ -55,4 +55,4 @@ An `AttachInvoicePayload` with the sale identifier as `saleId` and the recipient
 
 *Errors:*
 
-The mutation fails and nothing is persisted if no sale exists for `orderId`, if the sale already has an invoice, if `title` is blank, if `recipient.id` does not match an existing contact, or if the data of a new recipient violates a constraint (e.g. a blank name).
+The mutation fails and nothing is persisted if no sale exists for `saleId`, if the sale already has an invoice, if `title` is blank, if `recipient.id` does not match an existing contact, or if the data of a new recipient violates a constraint (e.g. a blank name).

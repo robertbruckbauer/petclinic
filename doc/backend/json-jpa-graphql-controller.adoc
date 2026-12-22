@@ -272,11 +272,11 @@ void mutationAttachInvoice() {
             .orElseThrow();
     final var data = graphQlTester.document(GraphqlBuilder
                     .mutation("attachInvoice")
-                    .setArgument("orderId", sale.getId())
+                    .setArgument("saleId", sale.getId())
                     .setArgument("input", i -> i
                             .setValue("title", "2026-0003")
                             .setObject("recipient", r -> r.setValue("name", "Max Morlock")))
-                    .addField("id")
+                    .addField("saleId")
                     .addField("recipientId")
                     .writeJson())
             .execute();

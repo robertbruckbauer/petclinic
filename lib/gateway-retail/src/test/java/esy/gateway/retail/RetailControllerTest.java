@@ -104,8 +104,7 @@ class RetailControllerTest {
                                      "pointOfSale":{"externalId":"POS"},"allProduct":[]}
                                     """))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.saleId").value(saleId.toString()))
-                    .andExpect(jsonPath("$.orderId").doesNotExist());
+                    .andExpect(jsonPath("$.saleId").value(saleId.toString()));
 
             mvc.perform(post("/retail/sale/{saleId}/invoice", saleId)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -114,9 +113,8 @@ class RetailControllerTest {
                                     """))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.saleId").value(saleId.toString()))
-                    .andExpect(jsonPath("$.recipientId").value(recipientId.toString()))
-                    .andExpect(jsonPath("$.orderId").doesNotExist());
-            assertTrue(graphqlRequest.get().contains("\"orderId\":\"" + saleId + "\""));
+                    .andExpect(jsonPath("$.recipientId").value(recipientId.toString()));
+            assertTrue(graphqlRequest.get().contains("\"saleId\":\"" + saleId + "\""));
 
             mvc.perform(post("/retail/sale/{saleId}/cancel", saleId))
                     .andExpect(status().isOk())
@@ -176,14 +174,14 @@ class RetailControllerTest {
     void createSaleMapsBackendPayloadToSharedDto() throws IOException {
         final var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         final var requestBody = new AtomicReference<String>();
-        final var orderId = UUID.randomUUID();
+        final var saleId = UUID.randomUUID();
         final var contactId = UUID.randomUUID();
         final var pointOfSaleId = UUID.randomUUID();
         server.createContext("/graphql", exchange -> {
             requestBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             final var responseBody = """
                     {"data":{"createSale":{"saleId":"%s","contactId":"%s","pointOfSaleId":"%s"}}}
-                    """.formatted(orderId, contactId, pointOfSaleId);
+                    """.formatted(saleId, contactId, pointOfSaleId);
             final var responseBytes = responseBody.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, responseBytes.length);
@@ -201,7 +199,7 @@ class RetailControllerTest {
 
             assertEquals(HttpStatus.OK, response.getStatusCode());
             assertNotNull(payload);
-            assertEquals(orderId, payload.getSaleId());
+            assertEquals(saleId, payload.getSaleId());
             assertEquals(contactId, payload.getContactId());
             assertEquals(pointOfSaleId, payload.getPointOfSaleId());
             assertTrue(requestBody.get().contains("mutation CreateSale($input: CreateSaleInput!)"));
@@ -217,14 +215,14 @@ class RetailControllerTest {
         final var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         final var requestMethod = new AtomicReference<String>();
         final var requestBody = new AtomicReference<String>();
-        final var orderId = UUID.randomUUID();
+        final var saleId = UUID.randomUUID();
         final var recipientId = UUID.randomUUID();
         server.createContext("/graphql", exchange -> {
             requestMethod.set(exchange.getRequestMethod());
             requestBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             final var responseBody = """
                     {"data":{"attachInvoice":{"saleId":"%s","recipientId":"%s"}}}
-                    """.formatted(orderId, recipientId);
+                    """.formatted(saleId, recipientId);
             final var responseBytes = responseBody.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, responseBytes.length);
@@ -240,16 +238,16 @@ class RetailControllerTest {
             final var recipient = new AttachInvoiceRecipientInput().name("Pat").address("Street");
             final var input = new AttachInvoiceInput("Invoice", recipient);
 
-            final var response = controller.attachInvoice(orderId, input);
+            final var response = controller.attachInvoice(saleId, input);
             final var payload = response.getBody();
 
             assertEquals(HttpStatus.OK, response.getStatusCode());
             assertNotNull(payload);
-            assertEquals(orderId, payload.getSaleId());
+            assertEquals(saleId, payload.getSaleId());
             assertEquals(recipientId, payload.getRecipientId());
             assertEquals("POST", requestMethod.get());
-            assertTrue(requestBody.get().contains("\"orderId\":\"" + orderId + "\""));
-            assertTrue(requestBody.get().contains("attachInvoice(orderId: $orderId, input: $input)"));
+            assertTrue(requestBody.get().contains("\"saleId\":\"" + saleId + "\""));
+            assertTrue(requestBody.get().contains("attachInvoice(saleId: $saleId, input: $input)"));
             assertTrue(requestBody.get().contains("\"title\":\"Invoice\""));
             assertTrue(requestBody.get().contains("\"name\":\"Pat\""));
         } finally {

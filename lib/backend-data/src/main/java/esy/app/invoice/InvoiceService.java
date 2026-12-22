@@ -26,11 +26,11 @@ public class InvoiceService {
     private final SaleRepository saleRepository;
     private final ContactRepository contactRepository;
 
-    public AttachInvoicePayload attachInvoice(final UUID orderId, final AttachInvoiceInput input) {
-        final var sale = saleRepository.findById(orderId)
-                .orElseThrow(() -> new NoSuchElementException("Sale not found: " + orderId));
+    public AttachInvoicePayload attachInvoice(final UUID saleId, final AttachInvoiceInput input) {
+        final var sale = saleRepository.findById(saleId)
+                .orElseThrow(() -> new NoSuchElementException("Sale not found: " + saleId));
         if (sale.getInvoice() != null) {
-            throw new IllegalStateException("Sale already has an invoice: " + orderId);
+            throw new IllegalStateException("Sale already has an invoice: " + saleId);
         }
         final var recipient = resolveRecipient(input.getRecipient());
         invoiceRepository.saveAndFlush(JsonJpaBuilder.of(Invoice.class)

@@ -33,8 +33,8 @@ public class RetailController implements RetailApi {
             }
             """;
     private static final String ATTACH_INVOICE_MUTATION = """
-            mutation AttachInvoice($orderId: ID!, $input: AttachInvoiceInput!) {
-              attachInvoice(orderId: $orderId, input: $input) {
+            mutation AttachInvoice($saleId: ID!, $input: AttachInvoiceInput!) {
+              attachInvoice(saleId: $saleId, input: $input) {
                 saleId
                 recipientId
               }
@@ -64,7 +64,7 @@ public class RetailController implements RetailApi {
             final AttachInvoiceInput attachInvoiceInput) {
         return ResponseEntity.ok(executeGraphQlMutation(
                 ATTACH_INVOICE_MUTATION,
-                Map.of("orderId", saleId, "input", attachInvoiceInput),
+                Map.of("saleId", saleId, "input", attachInvoiceInput),
                 "attachInvoice",
                 AttachInvoicePayload.class));
     }

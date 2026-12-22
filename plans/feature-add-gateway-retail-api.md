@@ -74,7 +74,7 @@ The retail specification is also processed for server interfaces in the retail g
 - **Generated input DTOs:** use the generated `esy.dto.retail` input DTOs in the gateway and replace the matching app-package input value types for the backend `createSale` mutation and by-point-of-sale query, including the nested create-sale input types.
   Replace the app-package input value types with the generated `CreateSaleInput`, `CreateSaleCustomerInput`, `CreateSalePointOfSaleInput`, `CreateSaleProductInput`, and `QuerySaleByPointOfSaleInput` types.
   Remove the replaced app-package classes when no longer referenced. Align the GraphQL SDL input type names and the gateway's variable declaration with the generated DTO names; preserve the input fields and operation behavior.
-  Use the generated `AttachInvoiceInput` and `AttachInvoiceRecipientInput` DTOs in the backend mutation and at the gateway boundary. Keep `orderId` as a separate GraphQL argument because it comes from the REST path and is not part of the OpenAPI body DTO.
+  Use the generated `AttachInvoiceInput` and `AttachInvoiceRecipientInput` DTOs in the backend mutation and at the gateway boundary. Keep `saleId` as a separate GraphQL argument because it comes from the REST path and is not part of the OpenAPI body DTO.
   Use plain nullable Java references, not `JsonNullable`; treat omitted and explicit `null` equivalently and apply contract defaults where required.
 - **Generated response DTOs:** use `CreateSalePayload` as the `createSale` GraphQL mutation response and `QuerySaleByPointOfSalePayload` as the by-point-of-sale REST response.
   `CreateSalePayload` exposes `saleId`, `contactId`, and `pointOfSaleId`; `CancelSalePayload` exposes only its identifier. There is no separate `Order`, `Contact`, or `Location` DTO schema.
@@ -95,7 +95,7 @@ The retail specification is also processed for server interfaces in the retail g
   No service layer for forwarding-only code.
 - **Backend call mapping:**
   - `createSale` → backend GraphQL mutation `createSale`
-  - `attachInvoice` → existing backend GraphQL mutation `attachInvoice`, using the route's sale identifier as `orderId`
+  - `attachInvoice` → existing backend GraphQL mutation `attachInvoice`, using the route's sale identifier as `saleId`
   - `cancelSale` → backend `PATCH /api/sale/{id}` with `{"cancelled": true}` and `application/merge-patch+json`, then return the cancelled sale's identifier
   - `queryAllSaleByPointOfSale` → backend `POST /api/sale/by-point-of-sale`
   - For GraphQL mutations, inspect the response's `errors` array before reading `data`; map the first error's integral `extensions.status` to the gateway response status, and fail explicitly if that status is missing or invalid.

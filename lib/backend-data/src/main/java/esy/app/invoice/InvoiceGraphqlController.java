@@ -20,8 +20,8 @@ public class InvoiceGraphqlController extends JsonJpaGraphqlControllerBase {
     @MutationMapping
     @Transactional
     public AttachInvoicePayload attachInvoice(
-            @Argument("orderId") final UUID orderId,
+            @Argument("saleId") final UUID saleId,
             @Argument("input") final AttachInvoiceInput input) {
-        return invoiceService.attachInvoice(orderId, input);
+        return invoiceService.attachInvoice(saleId, input);
     }
 }

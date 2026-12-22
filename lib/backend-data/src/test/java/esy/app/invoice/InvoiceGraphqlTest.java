@@ -139,12 +139,12 @@ class InvoiceGraphqlTest {
     }
 
     private static String attachInvoice(
-            final String orderId,
+            final String saleId,
             final String title,
             final Consumer<GraphqlBuilder.InputBuilder> recipient) {
         return GraphqlBuilder
                 .mutation("attachInvoice")
-                .setArgument("orderId", UUID.fromString(orderId))
+                .setArgument("saleId", UUID.fromString(saleId))
                 .setArgument("input", input -> input
                         .setValue("title", title)
                         .setObject("recipient", recipient))
