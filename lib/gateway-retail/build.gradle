@@ -75,6 +75,10 @@ bootBuildImage {
     enabled = false
 }
 
+tasks.register('versionCheck', VersionCheckTask.class)  {
+    group = 'verification'
+}
+
 tasks.register('lint') {
     group = 'verification'
     dependsOn 'spotlessCheck'
