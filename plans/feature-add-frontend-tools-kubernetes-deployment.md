@@ -253,19 +253,19 @@ Extend existing `k8s/local` scripts rather than creating another lifecycle mecha
 
 ### env.sh
 
-For each artifact define image name/reference, chart directory, local values file, release, Dockerfile and build context. Reuse existing shared variables (`REPO_ROOT`, `K8S_DIR`, `REGISTRY`, `NAMESPACE`, `IMAGE_TAG`) after checking actual names.
+For each artifact define image name/reference, chart directory, local values file, release, Dockerfile and build context. Reuse existing shared variables (`BASE_DIR`, `K8S_DIR`, `REGISTRY_PORT`, `NAMESPACE`, `IMAGE_TAG`) after checking actual names.
 
 ```bash
 SWAGGER_IMAGE_NAME="petclinic/swagger"
-SWAGGER_IMAGE="${REGISTRY}/${SWAGGER_IMAGE_NAME}:${IMAGE_TAG}"
+SWAGGER_IMAGE="localhost:${REGISTRY_PORT}/${SWAGGER_IMAGE_NAME}:${IMAGE_TAG}"
 SWAGGER_CHART="${K8S_DIR}/helm/swagger"
 SWAGGER_VALUES="${SWAGGER_CHART}/values-local.yaml"
 SWAGGER_RELEASE="petclinic-swagger"
-SWAGGER_DOCKERFILE="${REPO_ROOT}/app/swagger/Dockerfile"
-SWAGGER_CONTEXT="${REPO_ROOT}"
+SWAGGER_DOCKERFILE="${BASE_DIR}/app/swagger/Dockerfile"
+SWAGGER_CONTEXT="${BASE_DIR}"
 ```
 
-Apply equivalent variables to Explorer and GraphiQL with Dockerfiles at `${REPO_ROOT}/app/explorer/Dockerfile` and `${REPO_ROOT}/app/graphiql/Dockerfile`, and build contexts `${REPO_ROOT}/app/explorer` and `${REPO_ROOT}/app/graphiql`. Preserve registry `localhost:5000`, namespace `petclinic` and tag derived from `VERSION`.
+Apply equivalent variables to Explorer and GraphiQL with Dockerfiles at `${BASE_DIR}/app/explorer/Dockerfile` and `${BASE_DIR}/app/graphiql/Dockerfile`, and build contexts `${BASE_DIR}/app/explorer` and `${BASE_DIR}/app/graphiql`. Preserve registry `localhost:5000`, namespace `petclinic` and tag derived from `VERSION`.
 
 ### setup.sh and unsetup.sh
 
