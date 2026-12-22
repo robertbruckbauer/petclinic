@@ -1,4 +1,4 @@
-# CRT-2 — Gateway Retail API
+# Gateway Retail API
 
 Add the retail API described by the provided [retail.yaml](../openapi/retail.yaml) to the existing gateway and forward its operations to the backend.
 Each specification is processed for DTOs by OpenAPI Generator.
@@ -50,18 +50,24 @@ The retail specification is also processed for server interfaces in the retail g
   Modules apply it without a version.
   Do not put the patch version in OpenSpec.
 - **Generator options:** generator `spring`, library `spring-boot`, `useSpringBoot4=true`, `useJackson3=true`, `useJakartaEe=true`, `useJspecify=true`, `openApiNullable=false`, `annotationLibrary=none`, `documentationProvider=none` (no swagger-annotations dependency).
+  Also set `generateJsonIncludeAnnotations=false` and `generateJsonSetterNullsAnnotations=false`.
   Nullable schema properties use plain nullable Java references; omitted and explicit `null` are treated identically.
 - **Two passes per specification, same generator settings:**
 
   | Pass | Module | Generates | `globalProperties` | Extra options |
   |---|---|---|---|---|
-  | 1 DTOs | `lib:backend-api` | models only | `models=""`, `supportingFiles=false` | — |
-  | 2 server | `lib:gateway-retail` | API interfaces only | `apis=""`, `supportingFiles=false` | `interfaceOnly=true`, `skipDefaultInterface=true` |
+  | 1 DTOs | `lib:backend-api` | models only | `models=""`, `apis="false"` | — |
+  | 2 server | `lib:gateway-retail` | API interfaces only | `apis=""`, `models="false"` | `interfaceOnly=true`, `skipDefaultInterface=true` |
 
   Both passes use the same `inputSpec`, `modelPackage` and `configOptions` (except the pass-2 extras), so the generated API interfaces import exactly the DTO classes pass 1 placed in `backend-api`.
   Pass 2 does **not** generate models; there is a single copy of every DTO.
-- **Shared generator configuration:** defined once in the root `build.gradle` (an `ext` map plus a small helper registering a `GenerateTask` for selected spec files), mirroring `ext.VERSION`.
-  A buildSrc plugin only if the root script gets unwieldy.
+- **Shared generator configuration:** implemented by the `OpenApiGenerator` utility class in `buildSrc/src/main/java/OpenApiGenerator.java`, not an `ext` map or a custom Gradle plugin.
+  The OpenAPI Generator Gradle plugin dependency is declared in `buildSrc/build.gradle`; the root `build.gradle` declares `org.openapi.generator` with `apply false`, and the modules that generate sources apply it without a version.
+  `registerDto(project)` selects YAML specs under the root `openapi/` directory; `registerApi(project, specPattern)` selects the API-pass specs explicitly.
+  For each selected spec, the helper registers a `generateOpenapi{Dto|Api}{Domain}` task and an aggregate `generateOpenapi{Dto|Api}` task.
+  It configures the `spring` generator with the `spring-boot` library, process worker isolation, output cleanup, shared config options and the pass-specific global properties above.
+  The helper attaches generated `src/main/java` to the main source set and makes `compileJava` depend on the per-spec generation task.
+  Its ignore list excludes `src/main/java/org/openapitools/**`, `src/main/resources/**`, `src/test/**`, `pom.xml` and `README.md`; it does not set `supportingFiles=false`.
 - **DTO packages:** base package **`esy.dto`**, one sub-package per spec: `esy.dto.{domain}` (here `esy.dto.retail`).
   Entities stay under `esy.api.*`; the package boundary is the only separation between OpenAPI DTOs and JPA entities.
   No DTO extends or references an entity and vice versa; no `schemaMappings`/`importMappings` onto entity types.
@@ -75,7 +81,7 @@ The retail specification is also processed for server interfaces in the retail g
   The backend and gateway `attachInvoice` response uses `AttachInvoicePayload`, with the sale identifier in `saleId` and the recipient contact identifier in `recipientId`.
   Update the corresponding response schemas and tests to expose the contract-aligned shape while preserving the existing persistence and query behavior.
 - **API packages:** generated interfaces in `esy.gateway.api.{domain}`; handwritten controllers in `esy.gateway.{domain}`.
-- **Generated sources:** written to `build/generated/openapi/{pass}` per module, added to `sourceSets.main.java`, `compileJava` depends on the generate task.
+- **Generated sources:** written to `build/generated/openapi/{dto|api}/{domain}/src/main/java` under each module's build directory, added to `sourceSets.main.java` by `OpenApiGenerator`, with `compileJava` depending on the corresponding generation task.
   Never committed.
   Spotless targets only `src/**`, so generated code is not formatted or linted.
   Exclude `esy/dto/**` from the JaCoCo report in `backend-api`.
@@ -102,6 +108,7 @@ The retail specification is also processed for server interfaces in the retail g
 ```mermaid
 flowchart LR
   Spec[openapi/retail.yaml]
+  Generator[buildSrc OpenApiGenerator]
   P1[Pass 1: DTOs]
   P2[Pass 2: server interfaces]
   Dto[lib/backend-api esy.dto.retail]
@@ -109,8 +116,9 @@ flowchart LR
   Ctrl[Handwritten RetailController]
   Ext[External HTTP client]
   Rest[Existing Backend GraphQL and REST APIs]
-  Spec --> P1 --> Dto
-  Spec --> P2 --> Api
+  Spec --> Generator
+  Generator --> P1 --> Dto
+  Generator --> P2 --> Api
   Api -.imports.-> Dto
   Ext --> Api
   Api --> Ctrl
@@ -143,15 +151,18 @@ Use the `openspec-maintainer` skill. Create or update `openspec/specs/gateway/{c
 
 ### Phase 3 — Build wiring
 
-9. [x] **`buildSrc/build.gradle`**: declare the OpenAPI Generator Gradle plugin dependency.
+9. [x] **`buildSrc/build.gradle`**: declare the OpenAPI Generator Gradle plugin dependency; retain the root `build.gradle` plugin declaration with `apply false`.
    Do not change the Spring Boot plugin version.
-10. [x] **`buildSrc/src/main/java/OpenApiGenerator.java`**: shared options and helper that registers a `GenerateTask` for selected `openapi/*.yaml` files and pass (`generateOpenapiDtoRetail`, `generateOpenapiApiRetail`).
-11. [x] **Pass 1 in `lib:backend-api`**: apply plugin, register DTO task, add output dir to `sourceSets.main.java`, `compileJava.dependsOn`, exclude `esy/dto/**` from JaCoCo.
-12. [x] **`lib/gateway-retail/build.gradle`**: configure pass-2 generation; the existing gateway integrates the library.
+10. [x] **`buildSrc/src/main/java/OpenApiGenerator.java`**: centralize the generator options and register per-spec `GenerateTask`s plus aggregate `generateOpenapiDto` and `generateOpenapiApi` tasks.
+    `registerDto(project)` selects YAML files from the root `openapi/`; `registerApi(project, 'retail.yaml')` selects the retail API pass.
+    Per-spec tasks use the spec basename suffix (`generateOpenapiDtoRetail`, `generateOpenapiApiRetail`), store output under `build/generated/openapi/{dto|api}/{domain}`, attach generated Java to the main source set and wire it to `compileJava`.
+11. [x] **Pass 1 in `lib:backend-api`**: apply `org.openapi.generator` without a version, call `OpenApiGenerator.registerDto(project)`, and exclude `esy/dto/**` from JaCoCo.
+12. [x] **Pass 2 in `lib/gateway-retail/build.gradle`**: apply `org.openapi.generator` without a version and call `OpenApiGenerator.registerApi(project, 'retail.yaml')`; the existing gateway integrates the library.
 13. [x] **Generate and compile smoke**: `./gradlew :app:gateway:clean :app:gateway:compileJava`.
-    - DTOs only under `lib/backend-api/build/generated/openapi` (`esy.dto.retail`).
-    - API interfaces only under `lib/gateway-retail/build/generated/openapi` (`esy.gateway.api.retail`), importing the `esy.dto.retail` classes.
+    - DTOs only under `lib/backend-api/build/generated/openapi/dto/retail/src/main/java` (`esy.dto.retail`).
+    - API interfaces only under `lib/gateway-retail/build/generated/openapi/api/retail/src/main/java` (`esy.gateway.api.retail`), importing the `esy.dto.retail` classes.
     - Confirm nullable schema properties generate as plain nullable Java references, without `JsonNullable` wrappers or a nullable-module runtime dependency.
+    - `./gradlew generateOpenapiDto` and `./gradlew generateOpenapiApi` invoke the aggregate generation tasks.
     - `./gradlew :app:gateway:dependencies --configuration runtimeClasspath` shows **no** `backend-data`.
     - Boot version resolved in `backend`, `migrate` and `gateway` is identical (4.2.1).
 
@@ -192,16 +203,7 @@ Gateway-local generated types would instead require the gateway to map serialize
 Generating the shared types once into `backend-api` makes `esy.dto.*` a reusable library, and the interface pass only needs the identical `modelPackage` to reference them.
 Identical settings matter: a differing option (nullable handling, Jackson 3, annotation library) would change generated signatures and break the import.
 
-## Suggested commits (optional split)
-
-1. OpenSpec `gateway-*`
-2. Generator plugin + pass 1 in `backend-api` using `openapi/retail.yaml`
-3. Pass 2 in `lib:gateway-retail`, green compile
-4. Retail controller + tests
-
-Message style: `CRT-2: …` (match existing subjects).
-
-## Done when
+## Definition of done
 
 - [x] OpenSpec `gateway-api-order`, `gateway-build`, `gateway-container`, `gateway-language`, `gateway-platform`, and `gateway-generator` requirements and scenarios are satisfied
 - [x] `openapi/retail.yaml` is used as the contract for all gateway operations
