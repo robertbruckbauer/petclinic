@@ -1,13 +1,12 @@
 == Spec-driven development and delivery
 
-Normative OpenSpec requirements and scenarios drive development and delivery: behavior and technical platform choices (container delivery, programming language, build management) are specified first and verified against those scenarios, so delivery artifacts and the toolchain stay as deliberate and testable as the domain.
+Normative OpenSpec requirements and scenarios capture domain behavior and technical choices, including platform, container delivery, programming language and build management; agents use them as the basis for implementation and verification.
+OpenAPI specifications define the external gateway contract, including its operations and data shapes, and generate shared contract DTOs and gateway server interfaces.
+Implementation guides describe established approaches for code and tests, while implementation skills direct agents in applying those guardrails to a change.
+AI agents support implementation and verification across these artifacts within an agile process with human review breakpoints, allowing people to steer delivery and take responsibility for the resulting code.
 
 Backend server::
-Implemented with AI agents that apply skills and implementation guides largely autonomously, inside an agile process that defines breakpoints for human review so people can steer production and take responsibility for the code those agents produce.
-Normative OpenSpec requirements and scenarios cover backend behavior and the shared platform aspects above.
+AI agents implement and verify backend behavior against applicable OpenSpec requirements and scenarios, following the relevant implementation guides and skills.
 
 Gateway server::
-OpenAPI specifications define the external gateway contracts and generate shared contract types and gateway server interfaces.
-The hand-written gateway layer exchanges the shared contract DTO types with the backend server.
-Shared contract types are inbound input DDTO types and outbound payload DTO types.
-The mapping between backend domain objects and shared contract DTO types is completely handled by the backend server before returning responses to the gateway.
+AI agents assist with the handwritten gateway controller that implements generated server interfaces and forwards operations to the backend.

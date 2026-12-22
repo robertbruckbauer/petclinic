@@ -28,6 +28,11 @@ They MAY hard-code product-specific names, packages, modules or other classifier
 Implementation guides for the backend resource server — proven patterns down to code, class, and annotation level, applied primarily through a skill.
 Edited primarily by a human with AI support; source edits as examples are allowed.
 
+### gateway
+
+Implementation guides for gateway servers and their external API adapters.
+Edited primarily by a human with AI support; source edits as examples are allowed.
+
 ### migrate
 
 Implementation guides for the database migration job.
