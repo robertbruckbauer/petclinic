@@ -87,12 +87,6 @@ paths:
           schema:
             type: string
             format: uuid
-        - name: If-Match
-          in: header
-          description: Current ETag for optimistic concurrency; the gateway forwards it unchanged.
-          required: true
-          schema:
-            type: string
       responses:
         '200':
           description: Sale cancelled
@@ -102,8 +96,6 @@ paths:
                 $ref: '#/components/schemas/CancelSalePayload'
         '404':
           description: Sale not found
-        '412':
-          description: Optimistic locking precondition failed on the backend
   /retail/sale/by-point-of-sale:
     post:
       operationId: queryAllSaleByPointOfSale

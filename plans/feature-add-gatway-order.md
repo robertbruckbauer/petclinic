@@ -14,7 +14,7 @@ The retail specification is also processed for server interfaces in the retail g
 - **One consistent Spring Boot version for `app:backend`, `app:migrate` and `app:gateway`,** managed centrally in `settings.gradle` (`pluginManagement` plugin version).
   No module declares its own Boot version, BOM import or version property.
 - **OpenAPI Generator is 7.27**, version configured centrally in `buildSrc/build.gradle`.
-- **The OpenAPI specification is provided in `openapi/retail.yaml`; do not create a replacement contract. Treat it as authoritative for DTO fields and constraints. Add `If-Match` as a header parameter for `cancelSale`.**
+- **The OpenAPI specification is provided in `openapi/retail.yaml`; do not create a replacement contract. Treat it as authoritative for DTO fields and constraints.**
 
 ## Ticket outcomes (checklist)
 
@@ -45,7 +45,6 @@ The retail specification is also processed for server interfaces in the retail g
 ## Locked decisions
 
 - **Contract location:** use the provided top-level `openapi/retail.yaml`, shared by `lib:backend-api` for DTOs and `lib:gateway-retail` for server interfaces.
-  Add `If-Match` as a `cancelSale` header parameter.
 - **Operations:** implement `createSale`, `attachInvoice`, `cancelSale`, and `queryAllSaleByPointOfSale` exactly as defined in `openapi/retail.yaml`; the backend create-sale and by-point-of-sale responses use the corresponding generated payload DTOs.
 - **Generator version:** Gradle plugin `org.openapi.generator` is provided by the OpenAPI Generator dependency declared once in `buildSrc/build.gradle`.
   Modules apply it without a version.
@@ -91,7 +90,7 @@ The retail specification is also processed for server interfaces in the retail g
 - **Backend call mapping:**
   - `createSale` → backend GraphQL mutation `createSale`
   - `attachInvoice` → existing backend GraphQL mutation `attachInvoice`, using the route's sale identifier as `orderId`
-  - `cancelSale` → backend `PATCH /api/sale/{id}` with `{"cancelled": true}` and `application/merge-patch+json`; pass the incoming `If-Match` header through unchanged, then return the cancelled sale's identifier
+  - `cancelSale` → backend `PATCH /api/sale/{id}` with `{"cancelled": true}` and `application/merge-patch+json`, then return the cancelled sale's identifier
   - `queryAllSaleByPointOfSale` → backend `POST /api/sale/by-point-of-sale`
   - For GraphQL mutations, inspect the response's `errors` array before reading `data`; map the first error's integral `extensions.status` to the gateway response status, and fail explicitly if that status is missing or invalid.
 - **Auth:** none.
@@ -128,7 +127,6 @@ Use the `openspec-maintainer` skill. Create or update `openspec/specs/gateway/{c
    - the contract file is YAML
    - `createSale` is exposed as `POST /retail/sale`
    - `cancelSale` is exposed as `POST /retail/sale/{saleId}/cancel`
-   - `cancelSale` uses and forwards the `If-Match` header unchanged
    - `by-point-of-sale` is exposed as `POST /retail/sale/by-point-of-sale`
    Use [backend-api-sale](../openspec/specs/backend/backend-api-sale/spec.md) as the API scenario example; keep DTO field definitions in the OpenAPI contract.
 2. [x] **`gateway-build`** — Define gateway build requirements and scenarios for Gradle, the root `VERSION`, and Spotless, following [backend-build](../openspec/specs/backend/backend-build/spec.md).
@@ -140,7 +138,7 @@ Use the `openspec-maintainer` skill. Create or update `openspec/specs/gateway/{c
 
 ### Phase 2 — Contract
 
-8. [x] Update `openapi/retail.yaml` to include `If-Match` as a `cancelSale` header parameter.
+8. [x] Update `openapi/retail.yaml` with the retail gateway routes and schemas.
    Validate that the contract's operations and schemas align with the gateway behavior and backend input shapes without duplicating its field definitions here.
 
 ### Phase 3 — Build wiring
@@ -159,7 +157,7 @@ Use the `openspec-maintainer` skill. Create or update `openspec/specs/gateway/{c
 
 ### Phase 4 — Gateway operations
 
-14. [x] Add a retail controller to the gateway library, implementing the generated API and using `RestClient` for backend calls; delegate `attachInvoice` to the existing backend mutation and forward `cancelSale`'s `If-Match` header unchanged.
+14. [x] Add a retail controller to the gateway library, implementing the generated API and using `RestClient` for backend calls; delegate `attachInvoice` to the existing backend mutation.
 15. [x] Map backend GraphQL and REST responses to the response DTOs defined in `openapi/retail.yaml`, exposing only contract-defined fields; map GraphQL errors through `errors[0].extensions.status` and propagate backend error statuses.
 16. [x] Use shared generated DTOs for the backend `attachInvoice` mutation; pass the sale identifier as a separate GraphQL argument. Replace the app-package input and output value types for `createSale` and by-point-of-sale with their corresponding generated DTOs. Remove replaced classes when unused; update GraphQL/REST schema declarations and focused tests while preserving persistence and query behavior.
 17. [x] Use the generated Order input and response DTOs, including `AttachInvoiceInput` and `AttachInvoicePayload`, at the gateway boundary; do not map them back to app-package types.
@@ -175,7 +173,7 @@ After implementing the gateway operations, update the bird's-eye architecture do
 ### Phase 6 — Verification (no Playwright)
 
 21. [x] Test generated DTO binding at the backend `createSale` and by-point-of-sale inputs and at the gateway; retain existing behavior for omitted/null filters and contract defaults.
-22. [ ] Add gateway tests for `cancelSale` delegation and GraphQL error handling; verify backend calls and methods, contract-defined response fields, unchanged `If-Match` forwarding, propagation of `errors[0].extensions.status`, and explicit failure when the status is absent or invalid.
+22. [ ] Add gateway tests for `cancelSale` delegation and GraphQL error handling; verify backend calls and methods, contract-defined response fields, propagation of `errors[0].extensions.status`, and explicit failure when the status is absent or invalid.
 23. [ ] Manually check the retail endpoints through the running gateway against the backend.
 
 ### Phase 7 — README and verification

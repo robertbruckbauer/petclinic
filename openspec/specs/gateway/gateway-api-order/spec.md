@@ -33,11 +33,6 @@ The retail contract is maintained in `openapi/retail.yaml`. Its schema definitio
 - **WHEN** it invokes the cancellation operation for a sale id
 - **THEN** the contract exposes `POST /retail/sale/{saleId}/cancel`
 
-#### Scenario: cancelSale forwards the `If-Match` header
-- **GIVEN** an external client cancels a sale with an `If-Match` header
-- **WHEN** it invokes `POST /retail/sale/{saleId}/cancel`
-- **THEN** the contract declares the `If-Match` header and the gateway forwards its value unchanged to the backend `PATCH /api/sale/{id}`
-
 ### Requirement: The by-point-of-sale operation SHALL be exposed at `POST /retail/sale/by-point-of-sale`
 
 #### Scenario: by-point-of-sale is exposed as `POST /retail/sale/by-point-of-sale`

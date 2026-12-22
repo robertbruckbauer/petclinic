@@ -61,7 +61,6 @@ class RetailControllerTest {
         final var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         final var saleId = UUID.randomUUID();
         final var recipientId = UUID.randomUUID();
-        final var ifMatch = new AtomicReference<String>();
         final var graphqlRequest = new AtomicReference<String>();
         server.createContext("/graphql", exchange -> {
             final var requestBody = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
@@ -80,7 +79,6 @@ class RetailControllerTest {
             exchange.close();
         });
         server.createContext("/api/sale/" + saleId, exchange -> {
-            ifMatch.set(exchange.getRequestHeaders().getFirst("If-Match"));
             exchange.sendResponseHeaders(204, -1);
             exchange.close();
         });
@@ -120,10 +118,9 @@ class RetailControllerTest {
                     .andExpect(jsonPath("$.orderId").doesNotExist());
             assertTrue(graphqlRequest.get().contains("\"orderId\":\"" + saleId + "\""));
 
-            mvc.perform(post("/retail/sale/{saleId}/cancel", saleId).header("If-Match", "\"1\""))
+            mvc.perform(post("/retail/sale/{saleId}/cancel", saleId))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.id").value(saleId.toString()));
-            assertEquals("\"1\"", ifMatch.get());
 
             mvc.perform(post("/retail/sale/by-point-of-sale")
                             .contentType(MediaType.APPLICATION_JSON)

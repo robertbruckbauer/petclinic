@@ -70,10 +70,9 @@ public class RetailController implements RetailApi {
     }
 
     @Override
-    public ResponseEntity<CancelSalePayload> cancelSale(final UUID saleId, final String ifMatch) {
+    public ResponseEntity<CancelSalePayload> cancelSale(final UUID saleId) {
         backend.patch()
                 .uri(API_SALE_PATH + "/{id}", saleId)
-                .header("If-Match", ifMatch)
                 .contentType(MediaType.parseMediaType("application/merge-patch+json"))
                 .body(Map.of("cancelled", true))
                 .retrieve()
