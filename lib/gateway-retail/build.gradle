@@ -35,21 +35,7 @@ dependencies {
     testRuntimeOnly('org.junit.platform:junit-platform-launcher')
 }
 
-def openApiApiTasks = rootProject.registerOpenApiGenerationTasks(
-        project,
-        'Api',
-        [apis: '', models: 'false'],
-        [
-            interfaceOnly: 'true',
-            skipDefaultInterface: 'true'
-        ],
-        'retail.yaml')
-
-tasks.register('generateOpenapiApi') {
-    group = 'openapi tools'
-    description = 'Generates OpenAPI server API interfaces.'
-    dependsOn openApiApiTasks
-}
+OpenApiGenerator.registerApi(project, 'retail.yaml')
 
 test {
     filter {

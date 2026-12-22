@@ -13,7 +13,7 @@ The retail specification is also processed for server interfaces in the retail g
 - **The gateway skeleton already exists; do not recreate it.**
 - **One consistent Spring Boot version for `app:backend`, `app:migrate` and `app:gateway`,** managed centrally in `settings.gradle` (`pluginManagement` plugin version).
   No module declares its own Boot version, BOM import or version property.
-- **OpenAPI Generator is 7.27**, version configured centrally in `settings.gradle` (`pluginManagement` plugin version).
+- **OpenAPI Generator is 7.27**, version configured centrally in `buildSrc/build.gradle`.
 - **The OpenAPI specification is provided in `openapi/retail.yaml`; do not create a replacement contract. Treat it as authoritative for DTO fields and constraints. Add `If-Match` as a header parameter for `cancelSale`.**
 
 ## Ticket outcomes (checklist)
@@ -47,7 +47,7 @@ The retail specification is also processed for server interfaces in the retail g
 - **Contract location:** use the provided top-level `openapi/retail.yaml`, shared by `lib:backend-api` for DTOs and `lib:gateway-retail` for server interfaces.
   Add `If-Match` as a `cancelSale` header parameter.
 - **Operations:** implement `createSale`, `attachInvoice`, `cancelSale`, and `queryAllSaleByPointOfSale` exactly as defined in `openapi/retail.yaml`; the backend create-sale and by-point-of-sale responses use the corresponding generated payload DTOs.
-- **Generator version:** Gradle plugin `org.openapi.generator` declared once in `settings.gradle` `pluginManagement { plugins { … version '7.27.0' } }`, next to the Spring Boot and Spotless plugins.
+- **Generator version:** Gradle plugin `org.openapi.generator` is provided by the OpenAPI Generator dependency declared once in `buildSrc/build.gradle`.
   Modules apply it without a version.
   Do not put the patch version in OpenSpec.
 - **Generator options:** generator `spring`, library `spring-boot`, `useSpringBoot4=true`, `useJackson3=true`, `useJakartaEe=true`, `useJspecify=true`, `openApiNullable=false`, `annotationLibrary=none`, `documentationProvider=none` (no swagger-annotations dependency).
@@ -145,9 +145,9 @@ Use the `openspec-maintainer` skill. Create or update `openspec/specs/gateway/{c
 
 ### Phase 3 — Build wiring
 
-9. [x] **`settings.gradle`**: add `id 'org.openapi.generator' version '7.27.0'` to `pluginManagement.plugins`.
+9. [x] **`buildSrc/build.gradle`**: declare the OpenAPI Generator Gradle plugin dependency.
    Do not change the Spring Boot plugin version.
-10. [x] **Root `build.gradle`**: shared option map and helper that registers a `GenerateTask` for selected `openapi/*.yaml` files and pass (`generateOpenapiDtoRetail`, `generateOpenapiApiRetail`).
+10. [x] **`buildSrc/src/main/java/OpenApiGenerator.java`**: shared options and helper that registers a `GenerateTask` for selected `openapi/*.yaml` files and pass (`generateOpenapiDtoRetail`, `generateOpenapiApiRetail`).
 11. [x] **Pass 1 in `lib:backend-api`**: apply plugin, register DTO task, add output dir to `sourceSets.main.java`, `compileJava.dependsOn`, exclude `esy/dto/**` from JaCoCo.
 12. [x] **`lib/gateway-retail/build.gradle`**: configure pass-2 generation; the existing gateway integrates the library.
 13. [x] **Generate and compile smoke**: `./gradlew :app:gateway:clean :app:gateway:compileJava`.
@@ -212,7 +212,7 @@ Message style: `CRT-2: …` (match existing subjects).
 - [x] Arc42 goal, strategy, and ADR updated after implementation
 - [x] `./gradlew :app:gateway:clean :app:gateway:compileJava` succeeds with both generator passes
 - [x] DTOs exist only in `backend-api` (`esy.dto.retail`); gateway API interfaces import them
-- [x] Spring Boot and OpenAPI Generator versions are declared only in `settings.gradle`; one Boot version across `backend`, `migrate`, `gateway`
+- [x] Spring Boot is declared only in `settings.gradle`, with one Boot version across `backend`, `migrate`, and `gateway`; OpenAPI Generator is declared only in `buildSrc/build.gradle`
 - [x] Existing gateway forwards all four retail operations to the backend
 - [x] No `backend-data` on the gateway dependency tree; `backend-api` still has no Spring Boot starter
 - [x] README updated where new commands need documenting

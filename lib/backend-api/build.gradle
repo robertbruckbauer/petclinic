@@ -84,17 +84,7 @@ jacocoTestReport {
     }
 }
 
-def openApiDtoTasks = rootProject.registerOpenApiGenerationTasks(
-        project,
-        'Dto',
-        [models: '', apis: 'false'],
-        [:])
-
-tasks.register('generateOpenapiDto') {
-    group = 'openapi tools'
-    description = 'Generates OpenAPI DTO models.'
-    dependsOn openApiDtoTasks
-}
+OpenApiGenerator.registerDto(project)
 
 tasks.register('testReport', Copy) {
     group = 'verification'

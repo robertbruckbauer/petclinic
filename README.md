@@ -51,7 +51,14 @@ Run all checks including unit tests across modules.
 
 ```
 
-Generate shared OpenAPI DTO types and gateway API interfaces from the contracts in `openapi/`.
+Generate shared OpenAPI DTO types from the contracts in `openapi/`.
+
+```sh
+./gradlew generateOpenapiDto
+
+```
+
+Generate gateway API interfaces from the contracts in `openapi/`.
 
 ```sh
 ./gradlew generateOpenapiApi
