@@ -281,7 +281,7 @@ void mutationAttachInvoice() {
                     .writeJson())
             .execute();
     assertNotNull(data);
-    data.path("attachInvoice.orderId")
+    data.path("attachInvoice.saleId")
             .hasValue()
             .entity(String.class)
             .isEqualTo(sale.getId().toString());

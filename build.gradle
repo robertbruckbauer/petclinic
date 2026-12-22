@@ -73,6 +73,7 @@ ext.OPENAPI_GENERATOR_SETTINGS = [
         useSpringBoot4: 'true',
         useJackson3: 'true',
         useJakartaEe: 'true',
+        useJspecify: 'true',
         openApiNullable: 'false',
         annotationLibrary: 'none',
         documentationProvider: 'none'
@@ -99,6 +100,7 @@ ext.registerOpenApiGenerationTasks = { targetProject, passName, globalProperties
             library = OPENAPI_GENERATOR_SETTINGS.library
             inputSpec.set(targetProject.layout.file(targetProject.provider { specFile }))
             outputDir.set(generatedSources)
+            cleanupOutput = true
             modelPackage = "esy.dto.${domain}"
             if (passName == 'Api') {
                 apiPackage = "esy.gateway.api.${domain}"

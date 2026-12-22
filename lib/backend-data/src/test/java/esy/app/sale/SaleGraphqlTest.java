@@ -15,6 +15,7 @@ import org.springframework.test.context.jdbc.Sql;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -142,29 +143,30 @@ class SaleGraphqlTest {
                                 .setValue("price", new BigDecimal("5.50"))))
                 .execute();
         assertNotNull(data);
-        data.path("createSale.sale.externalId")
+        data.path("createSale.saleId")
                 .hasValue()
                 .entity(String.class)
-                .isEqualTo("SALE-X");
-        data.path("createSale.sale.priceTotal.value")
-                .hasValue()
-                .entity(BigDecimal.class)
-                .satisfies(value -> assertEquals(0, new BigDecimal("25.50").compareTo(value)));
-        data.path("createSale.sale.priceTotal.currency")
+                .satisfies(id -> assertEquals(
+                        saleRepository.findAll().getFirst().getId().toString(),
+                        id));
+        data.path("createSale.contactId")
                 .hasValue()
                 .entity(String.class)
-                .isEqualTo("EUR");
-        data.path("createSale.customer.name")
+                .satisfies(id -> assertEquals(
+                        contactRepository.findAll().getFirst().getId().toString(),
+                        id));
+        data.path("createSale.pointOfSaleId")
                 .hasValue()
                 .entity(String.class)
-                .isEqualTo("Max Mustermann");
-        data.path("createSale.pointOfSale.externalId")
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo("POS-X");
+                .satisfies(id -> assertEquals(
+                        locationRepository.findAll().getFirst().getId().toString(),
+                        id));
         assertEquals(1, saleRepository.count());
         assertEquals(1, contactRepository.count());
         assertEquals(1, locationRepository.count());
+        assertEquals("SALE-X", saleRepository.findAll().getFirst().getExternalId());
+        assertEquals(0, new BigDecimal("25.50").compareTo(
+                saleRepository.findAll().getFirst().getPriceTotal().getValue()));
         final var allProduct = productRepository.findAll().stream()
                 .sorted(Comparator.comparingInt(Product::getRank))
                 .toList();
@@ -181,16 +183,23 @@ class SaleGraphqlTest {
 
     @Test
     void mutationCreateSaleWithoutProduct() {
-        final var data = graphQlTester.document(createSale(
-                        "SALE-X",
-                        customer -> customer.setValue("name", "Max Mustermann"),
-                        pointOfSale -> pointOfSale.setValue("externalId", "POS-X")))
+        final var data = graphQlTester.document("""
+                        mutation CreateSale($input: CreateSaleInput!) {
+                          createSale(input: $input) {
+                            saleId
+                          }
+                        }
+                        """)
+                .variable("input", Map.of(
+                        "externalId", "SALE-X",
+                        "customer", Map.of("name", "Max Mustermann"),
+                        "pointOfSale", Map.of("externalId", "POS-X"),
+                        "allProduct", List.of()))
                 .execute();
         assertNotNull(data);
-        data.path("createSale.sale.priceTotal.value")
+        data.path("createSale.saleId")
                 .hasValue()
-                .entity(BigDecimal.class)
-                .satisfies(value -> assertEquals(0, BigDecimal.ZERO.compareTo(value)));
+                .entity(String.class);
         assertEquals(0, productRepository.count());
     }
 
@@ -209,18 +218,17 @@ class SaleGraphqlTest {
                                 .setValue("price", new BigDecimal("3.00"))))
                 .execute();
         assertNotNull(data);
-        data.path("createSale.customer.id")
+        data.path("createSale.contactId")
                 .hasValue()
                 .entity(String.class)
                 .isEqualTo(CUSTOMER_ID);
-        data.path("createSale.customer.name")
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo("Max Mustermann");
-        data.path("createSale.pointOfSale.id")
+        data.path("createSale.pointOfSaleId")
                 .hasValue()
                 .entity(String.class)
                 .isEqualTo(LOCATION_ID);
+        assertEquals(
+                "Max Mustermann",
+                contactRepository.findById(UUID.fromString(CUSTOMER_ID)).orElseThrow().getName());
         assertEquals(3, contactRepository.count());
         assertEquals(3, locationRepository.count());
     }
@@ -311,17 +319,9 @@ class SaleGraphqlTest {
                         .setObject("customer", customer)
                         .setObject("pointOfSale", pointOfSale)
                         .setArray("allProduct", array -> allProductConsumer.forEach(array::add)))
-                .addField("sale", sale -> sale
-                        .addField("externalId")
-                        .addField("priceTotal", price -> price
-                                .addField("value")
-                                .addField("currency")))
-                .addField("customer", customer1 -> customer1
-                        .addField("id")
-                        .addField("name"))
-                .addField("pointOfSale", location -> location
-                        .addField("id")
-                        .addField("externalId"))
+                .addField("saleId")
+                .addField("contactId")
+                .addField("pointOfSaleId")
                 .writeJson();
     }
 

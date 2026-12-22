@@ -1,23 +1,24 @@
 openapi: 3.0.3
 info:
-  title: Order
+  title: Retail
   version: 0.1.0
   description: |
-    External order contract for the gateway.
-    `createOrder` maps to the backend GraphQL mutation `createSale`.
-    `cancelOrder` maps to backend `PATCH /api/sale/{id}` with `cancelled: true`.
-    `queryAllOrderByPointOfSale` maps to the backend query endpoint `POST /api/sale/by-point-of-sale`.
+    External retail contract for the gateway.
+    `createSale` maps to the backend GraphQL mutation `createSale`.
+    `attachInvoice` maps to the backend GraphQL mutation `attachInvoice`.
+    `cancelSale` maps to backend `PATCH /api/sale/{id}` with `cancelled: true`.
+    `queryAllSaleByPointOfSale` maps to the backend query endpoint `POST /api/sale/by-point-of-sale`.
 servers:
   - url: /
     description: Same origin as the API client (e.g. Swagger UI)
 paths:
-  /order:
+  /retail/sale:
     post:
-      operationId: createOrder
-      summary: Create an order with customer, point of sale, and products
+      operationId: createSale
+      summary: Create a sale with customer, point of sale, and products
       description: |
         Gateway REST surface for the backend GraphQL mutation `createSale`.
-        Creates an order, resolves or creates customer and point of sale, and creates products in one backend transaction.
+        Creates a sale, resolves or creates customer and point of sale, and creates products in one backend transaction.
       tags:
         - Order
       requestBody:
@@ -25,28 +26,62 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateOrderInput'
+              $ref: '#/components/schemas/CreateSaleInput'
       responses:
         '200':
-          description: Order created
+          description: Sale created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CreateOrderPayload'
+                $ref: '#/components/schemas/CreateSalePayload'
         '400':
           description: Invalid input or domain constraint violation
         '404':
           description: Referenced customer or point of sale not found
-  /order/{id}/cancel:
+  /retail/sale/{saleId}/invoice:
     post:
-      operationId: cancelOrder
-      summary: Cancel an order
+      operationId: attachInvoice
+      summary: Attach an invoice to a sale
+      description: |
+        Gateway REST surface for the backend GraphQL mutation `attachInvoice`.
+        Attaches an invoice to an existing sale and resolves or creates its recipient contact.
+      tags:
+        - Order
+      parameters:
+        - name: saleId
+          in: path
+          required: true
+          description: Identifier of the sale to which the invoice is attached
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachInvoiceInput'
+      responses:
+        '200':
+          description: Invoice attached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachInvoicePayload'
+        '400':
+          description: Invalid input or the sale already has an invoice
+        '404':
+          description: Sale or referenced recipient not found
+  /retail/sale/{saleId}/cancel:
+    post:
+      operationId: cancelSale
+      summary: Cancel a sale
       description: |
         Gateway command that maps to backend `PATCH /api/sale/{id}` with body `{"cancelled": true}` and content type `application/merge-patch+json`.
       tags:
         - Order
       parameters:
-        - name: id
+        - name: saleId
           in: path
           required: true
           schema:
@@ -60,19 +95,19 @@ paths:
             type: string
       responses:
         '200':
-          description: Order cancelled
+          description: Sale cancelled
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CancelOrderPayload'
+                $ref: '#/components/schemas/CancelSalePayload'
         '404':
-          description: Order not found
+          description: Sale not found
         '412':
           description: Optimistic locking precondition failed on the backend
-  /order/by-point-of-sale:
+  /retail/sale/by-point-of-sale:
     post:
-      operationId: queryAllOrderByPointOfSale
-      summary: Summarize orders by point of sale and invoice presence
+      operationId: queryAllSaleByPointOfSale
+      summary: Summarize sales by point of sale and invoice presence
       description: |
         Gateway REST surface for the backend query `POST /api/sale/by-point-of-sale`.
       tags:
@@ -82,17 +117,61 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/QueryOrderByPointOfSaleInput'
+              $ref: '#/components/schemas/QuerySaleByPointOfSaleInput'
       responses:
         '200':
           description: Summary rows
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/QueryOrderByPointOfSalePayload'
+                $ref: '#/components/schemas/QuerySaleByPointOfSalePayload'
 components:
   schemas:
-    CreateOrderInput:
+    AttachInvoiceInput:
+      type: object
+      required:
+        - title
+        - recipient
+      properties:
+        title:
+          type: string
+          minLength: 1
+        recipient:
+          $ref: '#/components/schemas/AttachInvoiceRecipientInput'
+    AttachInvoiceRecipientInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Existing contact id; when set, other properties are ignored
+        name:
+          type: string
+          nullable: true
+          description: Required when creating a new recipient
+        title:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+          description: Pipe-delimited address used only when creating a recipient
+    AttachInvoicePayload:
+      type: object
+      required:
+        - saleId
+        - recipientId
+      properties:
+        saleId:
+          type: string
+          format: uuid
+          description: Identifier of the sale to which the invoice is attached
+        recipientId:
+          type: string
+          format: uuid
+          description: Identifier of the invoice recipient contact
+    CreateSaleInput:
       type: object
       required:
         - externalId
@@ -104,14 +183,14 @@ components:
           type: string
           minLength: 1
         customer:
-          $ref: '#/components/schemas/CreateOrderCustomerInput'
+          $ref: '#/components/schemas/CreateSaleCustomerInput'
         pointOfSale:
-          $ref: '#/components/schemas/CreateOrderPointOfSaleInput'
+          $ref: '#/components/schemas/CreateSalePointOfSaleInput'
         allProduct:
           type: array
           items:
-            $ref: '#/components/schemas/CreateOrderProductInput'
-    CreateOrderCustomerInput:
+            $ref: '#/components/schemas/CreateSaleProductInput'
+    CreateSaleCustomerInput:
       type: object
       properties:
         id:
@@ -129,7 +208,7 @@ components:
           type: string
           nullable: true
           description: Pipe-delimited address used only when creating a new contact
-    CreateOrderPointOfSaleInput:
+    CreateSalePointOfSaleInput:
       type: object
       properties:
         id:
@@ -141,7 +220,7 @@ components:
           type: string
           nullable: true
           description: Used when creating a new location
-    CreateOrderProductInput:
+    CreateSaleProductInput:
       type: object
       required:
         - externalId
@@ -157,50 +236,32 @@ components:
         price:
           type: number
           description: Unit price in EUR
-    CreateOrderPayload:
+    CreateSalePayload:
       type: object
       required:
-        - order
-        - customer
-        - pointOfSale
+        - saleId
+        - contactId
+        - pointOfSaleId
       properties:
-        order:
-          $ref: '#/components/schemas/Order'
-        customer:
-          $ref: '#/components/schemas/Contact'
-        pointOfSale:
-          $ref: '#/components/schemas/Location'
-    CancelOrderPayload:
-      type: object
-      required:
-        - order
-      properties:
-        order:
-          $ref: '#/components/schemas/Order'
-    Order:
+        saleId:
+          type: string
+          format: uuid
+        contactId:
+          type: string
+          format: uuid
+          description: Identifier of the customer's contact
+        pointOfSaleId:
+          type: string
+          format: uuid
+          description: Identifier of the sale's point of sale
+    CancelSalePayload:
       type: object
       required:
         - id
-        - version
       properties:
         id:
           type: string
           format: uuid
-        version:
-          type: integer
-          format: int64
-    Contact:
-      type: object
-      required:
-        - id
-        - version
-      properties:
-        id:
-          type: string
-          format: uuid
-        version:
-          type: integer
-          format: int64
     Address:
       type: object
       properties:
@@ -212,18 +273,6 @@ components:
           type: string
         country:
           type: string
-    Location:
-      type: object
-      required:
-        - id
-        - version
-      properties:
-        id:
-          type: string
-          format: uuid
-        version:
-          type: integer
-          format: int64
     Product:
       type: object
       required:
@@ -241,7 +290,7 @@ components:
           type: integer
         rank:
           type: integer
-    QueryOrderByPointOfSaleInput:
+    QuerySaleByPointOfSaleInput:
       type: object
       properties:
         pointOfSaleExternalId:
@@ -253,9 +302,9 @@ components:
           nullable: true
           enum: [0, 1]
           description: |
-            `0` = order has an invoice; `1` = order has no invoice.
+            `0` = sale has an invoice; `1` = sale has no invoice.
             When set, only groups with that status are returned.
-    QueryOrderByPointOfSalePayload:
+    QuerySaleByPointOfSalePayload:
       type: object
       required:
         - allRow
@@ -263,8 +312,8 @@ components:
         allRow:
           type: array
           items:
-            $ref: '#/components/schemas/QueryOrderByPointOfSaleRow'
-    QueryOrderByPointOfSaleRow:
+            $ref: '#/components/schemas/QuerySaleByPointOfSaleRow'
+    QuerySaleByPointOfSaleRow:
       type: object
       required:
         - pointOfSale
@@ -285,5 +334,5 @@ components:
           format: int64
 tags:
   - name: Order
-    description: Order operations exposed by the gateway
+    description: Sale operations exposed by the gateway
  

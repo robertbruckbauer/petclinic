@@ -71,6 +71,15 @@ Spring Boot Starter WebMVC provides Spring MVC for building REST controllers and
 - **WHEN** its declared dependencies are listed
 - **THEN** they include `org.springframework.boot:spring-boot-starter-webmvc`
 
+### Requirement: The gateway SHALL declare a dependency to Spring Boot Starter Validation
+
+Spring Boot Starter Validation provides request validation for the generated API interfaces and DTOs.
+
+#### Scenario: gateway declares `org.springframework.boot:spring-boot-starter-validation`
+- **GIVEN** the gateway build descriptor is inspected
+- **WHEN** its declared dependencies are listed
+- **THEN** they include `org.springframework.boot:spring-boot-starter-validation`
+
 ### Requirement: The gateway SHALL declare a dependency to Spring Boot Starter Actuator
 
 Spring Boot Starter Actuator exposes production-ready health, metrics, and operational endpoints.

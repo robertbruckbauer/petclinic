@@ -1,7 +1,9 @@
-# CRT-2 — Gateway Order API
+# CRT-2 — Gateway Retail API
 
-Add the Order API described by the provided [order.yaml](../openapi/order.yaml) to the existing gateway and forward its operations to the backend.
+Add the retail API described by the provided [retail.yaml](../openapi/retail.yaml) to the existing gateway and forward its operations to the backend.
 Each specification is processed twice by OpenAPI Generator: one pass for the DTOs, one pass for the server interfaces.
+
+**Status:** Implementation tasks are complete. Phase 6 retains two outstanding verification items.
 
 ## Constraints
 
@@ -11,28 +13,29 @@ Each specification is processed twice by OpenAPI Generator: one pass for the DTO
 - **One consistent Spring Boot version for `app:backend`, `app:migrate` and `app:gateway`,** managed centrally in `settings.gradle` (`pluginManagement` plugin version).
   No module declares its own Boot version, BOM import or version property.
 - **OpenAPI Generator is 7.27**, version configured centrally in `settings.gradle` (`pluginManagement` plugin version).
-- **The OpenAPI specification is provided in `openapi/order.yaml`; do not create a replacement contract. Treat it as authoritative for DTO fields and constraints. Add `If-Match` as a header parameter for `cancelOrder`.**
-- **Backend delegation constraint:** preserve the behavior of existing backend REST/GraphQL operations. The only permitted backend changes are replacing their app-package input value types with the corresponding OpenAPI-generated DTOs, plus the mechanical type, import, and accessor updates needed to use those DTOs.
+- **The OpenAPI specification is provided in `openapi/retail.yaml`; do not create a replacement contract. Treat it as authoritative for DTO fields and constraints. Add `If-Match` as a header parameter for `cancelSale`.**
 
 ## Ticket outcomes (checklist)
 
-- [ ] OpenSpec capabilities `gateway-api-order`, `gateway-build`, `gateway-container`, `gateway-language`, `gateway-platform`, and `gateway-generator` have requirements and scenarios
-- [ ] Decision: outward contracts are OpenAPI files in top-level `openapi/` (not OpenSpec `-api-*`)
-- [ ] `openapi/order.yaml` operations generated as DTOs and server interfaces
-- [ ] DTOs generated into `lib/backend-api` under base package `esy.dto`
-- [ ] Existing `app:gateway` wired to generator pass 2
-- [ ] Handwritten Order controller implementing the generated API and forwarding to the backend
-- [ ] Generated Order input DTOs are used by the gateway and replace corresponding input value types in the backend app packages
-- [ ] Existing backend REST/GraphQL behavior and schemas remain unchanged
-- [ ] Arc42 goal, solution strategy, and gateway contract/generation decision updated after implementation
-- [ ] README command register updated if new developer commands are added
+- [x] OpenSpec capabilities `gateway-api-order`, `gateway-build`, `gateway-container`, `gateway-language`, `gateway-platform`, and `gateway-generator` have requirements and scenarios
+- [x] Decision: outward contracts are OpenAPI files in top-level `openapi/` (not OpenSpec `-api-*`)
+- [x] `openapi/retail.yaml` operations generated as DTOs and server interfaces
+- [x] DTOs generated into `lib/backend-api` under base package `esy.dto`
+- [x] Existing `app:gateway` wired to generator pass 2
+- [x] Handwritten retail controller implementing the generated API and forwarding to the backend
+- [x] Generated Order input DTOs are used by the gateway and replace corresponding input value types in the backend app packages
+- [x] Existing backend persistence and query behavior remains unchanged; the `createSale` and by-point-of-sale response shapes use the generated DTOs
+- [x] `attachInvoice` is exposed as `POST /retail/sale/{saleId}/invoice` and delegates to the existing backend mutation
+- [x] Arc42 goal, solution strategy, and gateway contract/generation decision updated after implementation
+- [x] README command register updated if new developer commands are added
 
 ## Out of scope
 
 - Updating Spring Boot (constraint)
 - Playwright (or any browser e2e) against the gateway
 - mTLS gateway → backend
-- Changing backend REST/GraphQL behavior or schemas; replacing app-package input value types with generated DTOs and making only the mechanical changes needed to use them is allowed
+- Changing backend persistence or query behavior
+- Backend response-shape changes outside the `createSale` and `attachInvoice` GraphQL mutations and by-point-of-sale REST query
 - Duplicating OpenAPI schema field definitions in OpenSpec prose
 - Adding a new `app/deploy` composition entry for the gateway; retain its existing image build configuration
 - Custom Mustache templates / dual generator implementations
@@ -40,13 +43,13 @@ Each specification is processed twice by OpenAPI Generator: one pass for the DTO
 
 ## Locked decisions
 
-- **Contract location:** use the provided top-level `openapi/order.yaml`, shared by `lib:backend-api` for DTOs and `app:gateway` for server interfaces.
-  Add `If-Match` as a `cancelOrder` header parameter.
-- **Operations:** implement `createOrder`, `cancelOrder`, and `queryAllOrderByPointOfSale` exactly as defined in `openapi/order.yaml`.
+- **Contract location:** use the provided top-level `openapi/retail.yaml`, shared by `lib:backend-api` for DTOs and `app:gateway` for server interfaces.
+  Add `If-Match` as a `cancelSale` header parameter.
+- **Operations:** implement `createSale`, `attachInvoice`, `cancelSale`, and `queryAllSaleByPointOfSale` exactly as defined in `openapi/retail.yaml`; the backend create-sale and by-point-of-sale responses use the corresponding generated payload DTOs.
 - **Generator version:** Gradle plugin `org.openapi.generator` declared once in `settings.gradle` `pluginManagement { plugins { … version '7.27.0' } }`, next to the Spring Boot and Spotless plugins.
   Modules apply it without a version.
   Do not put the patch version in OpenSpec.
-- **Generator options:** generator `spring`, library `spring-boot`, `useSpringBoot4=true`, `useJackson3=true`, `useJakartaEe=true`, `openApiNullable=false`, `annotationLibrary=none`, `documentationProvider=none` (no swagger-annotations dependency).
+- **Generator options:** generator `spring`, library `spring-boot`, `useSpringBoot4=true`, `useJackson3=true`, `useJakartaEe=true`, `useJspecify=true`, `openApiNullable=false`, `annotationLibrary=none`, `documentationProvider=none` (no swagger-annotations dependency).
   Nullable schema properties use plain nullable Java references; omitted and explicit `null` are treated identically.
 - **Two passes per specification, same generator settings:**
 
@@ -59,13 +62,18 @@ Each specification is processed twice by OpenAPI Generator: one pass for the DTO
   Pass 2 does **not** generate models; there is a single copy of every DTO.
 - **Shared generator configuration:** defined once in the root `build.gradle` (an `ext` map plus a small helper registering a `GenerateTask` per spec file), mirroring `ext.VERSION`.
   A buildSrc plugin only if the root script gets unwieldy.
-- **DTO packages:** base package **`esy.dto`**, one sub-package per spec: `esy.dto.{domain}` (here `esy.dto.order`).
+- **DTO packages:** base package **`esy.dto`**, one sub-package per spec: `esy.dto.{domain}` (here `esy.dto.retail`).
   Entities stay under `esy.api.*`; the package boundary is the only separation between OpenAPI DTOs and JPA entities.
   No DTO extends or references an entity and vice versa; no `schemaMappings`/`importMappings` onto entity types.
-- **Generated input DTOs:** use the generated `esy.dto.order` input DTOs in the gateway and replace the matching app-package input value types for the backend `createSale` mutation and by-point-of-sale query, including the nested create-sale input types.
-  Replace `CreateSaleInput`, `CreateSaleCustomerInput`, `CreateSalePointOfSaleInput`, `CreateSaleProductInput`, and `QuerySaleByPointOfSaleInput` with `CreateOrderInput`, `CreateOrderCustomerInput`, `CreateOrderPointOfSaleInput`, `CreateOrderProductInput`, and `QueryOrderByPointOfSaleInput`, respectively.
-  Remove the replaced app-package classes when no longer referenced. Limit backend edits to the type, import, and accessor changes required for this replacement; preserve existing controller and service behavior and leave the GraphQL schema unchanged.
+- **Generated input DTOs:** use the generated `esy.dto.retail` input DTOs in the gateway and replace the matching app-package input value types for the backend `createSale` mutation and by-point-of-sale query, including the nested create-sale input types.
+  Replace the app-package input value types with the generated `CreateSaleInput`, `CreateSaleCustomerInput`, `CreateSalePointOfSaleInput`, `CreateSaleProductInput`, and `QuerySaleByPointOfSaleInput` types.
+  Remove the replaced app-package classes when no longer referenced. Align the GraphQL SDL input type names and the gateway's variable declaration with the generated DTO names; preserve the input fields and operation behavior.
+  Use the generated `AttachInvoiceInput` and `AttachInvoiceRecipientInput` DTOs in the backend mutation and at the gateway boundary. Keep `orderId` as a separate GraphQL argument because it comes from the REST path and is not part of the OpenAPI body DTO.
   Use plain nullable Java references, not `JsonNullable`; treat omitted and explicit `null` equivalently and apply contract defaults where required.
+- **Generated response DTOs:** use `CreateSalePayload` as the `createSale` GraphQL mutation response and `QuerySaleByPointOfSalePayload` as the by-point-of-sale REST response.
+  `CreateSalePayload` exposes `saleId`, `contactId`, and `pointOfSaleId`; `CancelSalePayload` exposes only its identifier. There is no separate `Order`, `Contact`, or `Location` DTO schema.
+  The backend and gateway `attachInvoice` response uses `AttachInvoicePayload`, with the sale identifier in `saleId` and the recipient contact identifier in `recipientId`.
+  Update the corresponding response schemas and tests to expose the contract-aligned shape while preserving the existing persistence and query behavior.
 - **API packages:** generated interfaces in `esy.gateway.api.{domain}`; handwritten controllers in `esy.gateway.{domain}`.
 - **Generated sources:** written to `build/generated/openapi/{pass}` per module, added to `sourceSets.main.java`, `compileJava` depends on the generate task.
   Never committed.
@@ -80,9 +88,11 @@ Each specification is processed twice by OpenAPI Generator: one pass for the DTO
 - **Architecture:** handwritten `@RestController` implements the generated API interface, calls the backend with Spring's `RestClient` (in the webmvc starter), and maps between DTO and backend JSON.
   No service layer for forwarding-only code.
 - **Backend call mapping:**
-  - `createOrder` → backend GraphQL mutation `createSale`
-  - `cancelOrder` → backend `PATCH /api/sale/{id}` with `{"cancelled": true}` and `application/merge-patch+json`; pass the incoming `If-Match` header through unchanged
-  - `queryAllOrderByPointOfSale` → backend `POST /api/sale/by-point-of-sale`
+  - `createSale` → backend GraphQL mutation `createSale`
+  - `attachInvoice` → existing backend GraphQL mutation `attachInvoice`, using the route's sale identifier as `orderId`
+  - `cancelSale` → backend `PATCH /api/sale/{id}` with `{"cancelled": true}` and `application/merge-patch+json`; pass the incoming `If-Match` header through unchanged, then return the cancelled sale's identifier
+  - `queryAllSaleByPointOfSale` → backend `POST /api/sale/by-point-of-sale`
+  - For GraphQL mutations, inspect the response's `errors` array before reading `data`; map the first error's integral `extensions.status` to the gateway response status, and fail explicitly if that status is missing or invalid.
 - **Auth:** none.
 - **Java conventions:** handwritten gateway code follows the AGENTS.md Java checklist (`final`/`var`, `@NullMarked` packages, `all` prefix for collections).
   Generated code is exempt.
@@ -91,12 +101,12 @@ Each specification is processed twice by OpenAPI Generator: one pass for the DTO
 
 ```mermaid
 flowchart LR
-  Spec[openapi/order.yaml]
+  Spec[openapi/retail.yaml]
   P1[Pass 1: DTOs]
   P2[Pass 2: server interfaces]
-  Dto[lib/backend-api esy.dto.order]
-  Api[app/gateway esy.gateway.api.order]
-  Ctrl[Handwritten OrderController]
+  Dto[lib/backend-api esy.dto.retail]
+  Api[app/gateway esy.gateway.api.retail]
+  Ctrl[Handwritten RetailController]
   Ext[External HTTP client]
   Rest[Existing Backend GraphQL and REST APIs]
   Spec --> P1 --> Dto
@@ -113,12 +123,12 @@ flowchart LR
 
 Use the `openspec-maintainer` skill. Create or update `openspec/specs/gateway/{capability}/spec.md` for each capability below before implementation:
 
-1. [x] **`gateway-api-order`** — Define `openapi/order.yaml` as the YAML OpenAPI contract. Add scenarios that verify:
+1. [x] **`gateway-api-order`** — Define `openapi/retail.yaml` as the YAML OpenAPI contract. Add scenarios that verify:
    - the contract file is YAML
-   - `createSale` is exposed as `POST /order`
-   - `cancelSale` is exposed as `POST /order/{id}/cancel`
+   - `createSale` is exposed as `POST /retail/sale`
+   - `cancelSale` is exposed as `POST /retail/sale/{saleId}/cancel`
    - `cancelSale` uses and forwards the `If-Match` header unchanged
-   - `by-point-of-sale` is exposed as `POST /order/by-point-of-sale`
+   - `by-point-of-sale` is exposed as `POST /retail/sale/by-point-of-sale`
    Use [backend-api-sale](../openspec/specs/backend/backend-api-sale/spec.md) as the API scenario example; keep DTO field definitions in the OpenAPI contract.
 2. [x] **`gateway-build`** — Define gateway build requirements and scenarios for Gradle, the root `VERSION`, and Spotless, following [backend-build](../openspec/specs/backend/backend-build/spec.md).
 3. [x] **`gateway-container`** — Define requirements and scenarios for the existing executable jar, Buildpacks, and Jib image paths, following [backend-container](../openspec/specs/backend/backend-container/spec.md). This documents the existing gateway build configuration.
@@ -129,48 +139,48 @@ Use the `openspec-maintainer` skill. Create or update `openspec/specs/gateway/{c
 
 ### Phase 2 — Contract
 
-8. [x] Update `openapi/order.yaml` to include `If-Match` as a `cancelOrder` header parameter.
+8. [x] Update `openapi/retail.yaml` to include `If-Match` as a `cancelSale` header parameter.
    Validate that the contract's operations and schemas align with the gateway behavior and backend input shapes without duplicating its field definitions here.
 
 ### Phase 3 — Build wiring
 
 9. [x] **`settings.gradle`**: add `id 'org.openapi.generator' version '7.27.0'` to `pluginManagement.plugins`.
    Do not change the Spring Boot plugin version.
-10. [x] **Root `build.gradle`**: shared option map and helper that registers a `GenerateTask` per `openapi/*.yaml` and pass (`generateOpenapiDtoOrder`, `generateOpenapiApiOrder`).
+10. [x] **Root `build.gradle`**: shared option map and helper that registers a `GenerateTask` per `openapi/*.yaml` and pass (`generateOpenapiDtoRetail`, `generateOpenapiApiRetail`).
 11. [x] **Pass 1 in `lib:backend-api`**: apply plugin, register DTO task, add output dir to `sourceSets.main.java`, `compileJava.dependsOn`, exclude `esy/dto/**` from JaCoCo.
 12. [x] **Existing `app/gateway/build.gradle`**: add pass-2 generation without replacing the existing module setup.
 13. [x] **Generate and compile smoke**: `./gradlew :app:gateway:clean :app:gateway:compileJava`.
-    - DTOs only under `lib/backend-api/build/generated/openapi` (`esy.dto.order`).
-    - API interfaces only under `app/gateway/build/generated/openapi` (`esy.gateway.api.order`), importing the `esy.dto.order` classes.
+    - DTOs only under `lib/backend-api/build/generated/openapi` (`esy.dto.retail`).
+    - API interfaces only under `app/gateway/build/generated/openapi` (`esy.gateway.api.retail`), importing the `esy.dto.retail` classes.
     - Confirm nullable schema properties generate as plain nullable Java references, without `JsonNullable` wrappers or a nullable-module runtime dependency.
     - `./gradlew :app:gateway:dependencies --configuration runtimeClasspath` shows **no** `backend-data`.
     - Boot version resolved in `backend`, `migrate` and `gateway` is identical (4.2.1).
 
 ### Phase 4 — Gateway operations
 
-14. [ ] Add an Order controller to the existing gateway, implementing the generated API and using `RestClient` for backend calls; forward `cancelOrder`'s `If-Match` header unchanged.
-15. [ ] Map backend GraphQL and REST responses to the response DTOs defined in `openapi/order.yaml`, exposing only contract-defined fields; propagate documented error statuses.
-16. [ ] Replace app-package `CreateSaleInput`, `CreateSaleCustomerInput`, `CreateSalePointOfSaleInput`, `CreateSaleProductInput`, and `QuerySaleByPointOfSaleInput` with their corresponding generated DTOs. Remove the replaced classes when unused; limit related backend edits to required type, import, accessor, and affected-test updates, preserving behavior and schemas.
-17. [ ] Use the generated Order input DTOs in the gateway controller when sending the backend GraphQL mutation variables and REST request bodies; do not map them back to the removed app-package input types.
+14. [x] Add a retail controller to the existing gateway, implementing the generated API and using `RestClient` for backend calls; delegate `attachInvoice` to the existing backend mutation and forward `cancelSale`'s `If-Match` header unchanged.
+15. [x] Map backend GraphQL and REST responses to the response DTOs defined in `openapi/retail.yaml`, exposing only contract-defined fields; map GraphQL errors through `errors[0].extensions.status` and propagate backend error statuses.
+16. [x] Use shared generated DTOs for the backend `attachInvoice` mutation; pass the sale identifier as a separate GraphQL argument. Replace the app-package input and output value types for `createSale` and by-point-of-sale with their corresponding generated DTOs. Remove replaced classes when unused; update GraphQL/REST schema declarations and focused tests while preserving persistence and query behavior.
+17. [x] Use the generated Order input and response DTOs, including `AttachInvoiceInput` and `AttachInvoicePayload`, at the gateway boundary; do not map them back to app-package types.
 
 ### Phase 5 — Arc42 documentation
 
 After implementing the gateway operations, update the bird's-eye architecture documentation. Keep it strategic; do not duplicate OpenAPI schema fields or add implementation-level detail.
 
-18. [ ] Add the goal in `arc42/01-introduction-and-goals/goals.adoc` that OpenAPI defines the contract for the surface to external systems, exposed through the gateway as an anti-corruption layer.
-19. [ ] Update `arc42/04-solution-strategy/spec-driven-development-and-delivery.adoc` and `arc42/04-solution-strategy/multi-module-repository.adoc` to reflect the contract-driven gateway and shared DTO/server-stub generation strategy.
-20. [ ] Create and accept `arc42/09-architecture-decisions/0015-gateway-openapi-contract-generation.adoc`, recording the architectural decision for the OpenAPI contract and shared DTO/server-stub generation, including alternatives and consequences; update `arc42/09-architecture-decisions/overview.adoc` and link the new goal to this ADR. Keep it at bird's-eye level and distinct from ADR 0007's broader gateway decision. Use `arc42-adr-maintainer` and `arc42-adr-decider`.
+18. [x] Add the goal in `arc42/01-introduction-and-goals/goals.adoc` that OpenAPI defines the contract for the surface to external systems, exposed through the gateway as an anti-corruption layer.
+19. [x] Update `arc42/04-solution-strategy/spec-driven-development-and-delivery.adoc` and `arc42/04-solution-strategy/multi-module-repository.adoc` to reflect the contract-driven gateway and shared DTO/server-stub strategy: the backend maps results to shared DTOs, while gateway-local DTOs would require mapping serialized backend domain objects in the gateway.
+20. [x] Create and accept `arc42/09-architecture-decisions/0015-gateway-openapi-contract-generation.adoc`, recording the architectural decision for the OpenAPI contract and shared DTO/server-stub generation, including alternatives and consequences; update `arc42/09-architecture-decisions/overview.adoc` and link the new goal to this ADR. Keep it at bird's-eye level and distinct from ADR 0007's broader gateway decision. Use `arc42-adr-maintainer` and `arc42-adr-decider`.
 
 ### Phase 6 — Verification (no Playwright)
 
-21. [ ] Test generated DTO binding at the backend `createSale` and by-point-of-sale inputs and at the gateway; retain existing behavior for omitted/null filters and contract defaults.
-22. [ ] Test with `MockRestServiceServer` (or MockWebServer) that all three gateway operations use the specified backend calls and methods, expose only contract-defined response fields, and forward `If-Match` unchanged for `cancelOrder`.
-23. [ ] Manual check the Order endpoints through the running gateway against the backend.
+21. [x] Test generated DTO binding at the backend `createSale` and by-point-of-sale inputs and at the gateway; retain existing behavior for omitted/null filters and contract defaults.
+22. [ ] Add gateway tests for `cancelSale` delegation and GraphQL error handling; verify backend calls and methods, contract-defined response fields, unchanged `If-Match` forwarding, propagation of `errors[0].extensions.status`, and explicit failure when the status is absent or invalid.
+23. [ ] Manually check the retail endpoints through the running gateway against the backend.
 
-### Phase 7 — Docs and hygiene
+### Phase 7 — README and verification
 
 24. [x] README command register: document any new source-generation command and the existing gateway run command if needed.
-25. [ ] `./gradlew format`, `./gradlew check`, then `obsidian-maintainer` and `consistency-checker`.
+25. [x] `./gradlew format` and `./gradlew check`.
     Do not reference this plan from openspec/obsidian/doc.
 
 ## Implementation notes
@@ -178,29 +188,33 @@ After implementing the gateway operations, update the bird's-eye architecture do
 ### Why two passes
 
 Generating models in the gateway would put DTOs inside a deployable app and force every future consumer to copy them.
-Generating them once into `backend-api` makes `esy.dto.*` a shared library, and the interface pass only needs the identical `modelPackage` to reference them.
+With shared generated types, the backend maps its results to the shared DTOs and the gateway can return those DTOs without another mapping.
+Gateway-local generated types would instead require the gateway to map serialized backend domain objects to its local DTOs.
+Generating the shared types once into `backend-api` makes `esy.dto.*` a reusable library, and the interface pass only needs the identical `modelPackage` to reference them.
 Identical settings matter: a differing option (nullable handling, Jackson 3, annotation library) would change generated signatures and break the import.
 
 ## Suggested commits (optional split)
 
 1. OpenSpec `gateway-*`
-2. Generator plugin + pass 1 in `backend-api` using `openapi/order.yaml`
+2. Generator plugin + pass 1 in `backend-api` using `openapi/retail.yaml`
 3. Pass 2 in the existing `app:gateway`, green compile
-4. Order controller + tests + documentation
+4. Retail controller + tests
 
 Message style: `CRT-2: …` (match existing subjects).
 
 ## Done when
 
-- [ ] OpenSpec `gateway-api-order`, `gateway-build`, `gateway-container`, `gateway-language`, `gateway-platform`, and `gateway-generator` requirements and scenarios are satisfied
-- [ ] `openapi/order.yaml` is used as the contract for all gateway operations
-- [ ] The gateway and backend app packages use the generated Order input DTOs; obsolete app-package input classes are removed
-- [ ] Existing backend REST/GraphQL behavior and schemas remain unchanged apart from the input-type replacement and required mechanical adaptations
-- [ ] Arc42 goal, strategy, and ADR updated after implementation
-- [ ] `./gradlew :app:gateway:clean :app:gateway:compileJava` succeeds with both generator passes
-- [ ] DTOs exist only in `backend-api` (`esy.dto.order`); gateway API interfaces import them
-- [ ] Spring Boot and OpenAPI Generator versions are declared only in `settings.gradle`; one Boot version across `backend`, `migrate`, `gateway`
-- [ ] Existing gateway forwards all three Order operations to the backend
-- [ ] No `backend-data` on the gateway dependency tree; `backend-api` still has no Spring Boot starter
-- [ ] README updated where new commands need documenting
-- [ ] `format`, `check`, obsidian and consistency passes completed
+- [x] OpenSpec `gateway-api-order`, `gateway-build`, `gateway-container`, `gateway-language`, `gateway-platform`, and `gateway-generator` requirements and scenarios are satisfied
+- [x] `openapi/retail.yaml` is used as the contract for all gateway operations
+- [x] The gateway and backend app packages use the generated Order input and response DTOs; obsolete app-package value classes are removed
+- [x] Backend persistence and query behavior is unchanged; the `createSale` and by-point-of-sale response schemas use the generated payload DTOs
+- [x] Arc42 goal, strategy, and ADR updated after implementation
+- [x] `./gradlew :app:gateway:clean :app:gateway:compileJava` succeeds with both generator passes
+- [x] DTOs exist only in `backend-api` (`esy.dto.retail`); gateway API interfaces import them
+- [x] Spring Boot and OpenAPI Generator versions are declared only in `settings.gradle`; one Boot version across `backend`, `migrate`, `gateway`
+- [x] Existing gateway forwards all four retail operations to the backend
+- [x] No `backend-data` on the gateway dependency tree; `backend-api` still has no Spring Boot starter
+- [x] README updated where new commands need documenting
+- [x] `format` and `check` pass
+- [ ] Gateway cancellation and GraphQL error-handling tests in Phase 6 pass
+- [ ] Manual gateway-to-backend retail endpoint check in Phase 6 is complete

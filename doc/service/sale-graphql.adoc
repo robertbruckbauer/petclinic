@@ -67,29 +67,29 @@ This mutation creates a sale with its customer, point of sale, and products in o
 .Mutation Definition
 [source,graphql,options="nowrap"]
 ----
-createSale(input: CreateOrderInput!): CreateOrderPayload!
+createSale(input: CreateSaleInput!): CreateSalePayload!
 ----
 
 *Arguments:*
 
-`input` (CreateOrderInput, required)::
+`input` (CreateSaleInput, required)::
 The sale to create.
 
 `input.externalId` (String, required)::
 The unique external identifier of the sale.
 
-`input.customer` (CreateOrderCustomerInput, required)::
+`input.customer` (CreateSaleCustomerInput, required)::
 The customer of the sale.
 If `id` is set, the existing contact is loaded and not updated, and all other properties are ignored.
 Otherwise, a new contact is created from `name`, `title`, and `address`.
 The property `address` is a string with the segments street, zip, city, and country delimited by `|`, e.g. "Hauptstrasse 1|5020|Salzburg|AT".
 
-`input.pointOfSale` (CreateOrderPointOfSaleInput, required)::
+`input.pointOfSale` (CreateSalePointOfSaleInput, required)::
 The point of sale of the sale.
 If `id` is set, the existing location is loaded and not updated.
 Otherwise, a new location is created from `externalId`.
 
-`input.allProduct` (list of CreateOrderProductInput, required)::
+`input.allProduct` (list of CreateSaleProductInput, required)::
 The products of the sale, which may be an empty list.
 Products are always created and never resolved by identifier.
 The `rank` of a product is its zero-based position in the list.
@@ -98,7 +98,7 @@ The property `price` is an amount in EUR and is stored as `price` and as `priceL
 
 *Returns:*
 
-The resolver returns the OpenAPI-generated `CreateOrderPayload` with `orderId`, `contactId`, and `pointOfSaleId`.
+The resolver returns the OpenAPI-generated `CreateSalePayload` with `saleId`, `contactId`, and `pointOfSaleId`.
 The `priceTotal` of the sale remains the derived total of all products and is `0.00` EUR if no products are given.
 
 *Errors:*
