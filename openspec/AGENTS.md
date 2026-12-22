@@ -2,7 +2,7 @@
 
 ## Role of this directory
 
-`openspec/` states normative requirements and scenarios as the problem to solve for the backend (REST, GraphQL) and migrate modules.
+`openspec/` states normative requirements and scenarios as the problem to solve and technical choices for the backend (REST, GraphQL), gateway APIs, and migrate modules.
 It describes the problem space and leaves the solution open — except for technical choices already decided by ADRs (for example build management such as Gradle).
 A significant behavior change must not land in code before its `specs/` update.
 

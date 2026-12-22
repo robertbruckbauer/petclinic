@@ -16,19 +16,8 @@ Use the include directive with variable `{projectdir}` to embed the asciidoc fra
 Add the schema definition from `resources/graphql` with a source block and title `Schema`.
 Use the include directive with path `{projectdir}/lib/backend-data/src/main/resources/graphql` to include the whole file in the source block.
 
-If the schema uses custom scalar types, mention each property or collection and its mapping to a Java type individually.
-Do not mention built-in scalar types.
-
-If the schema uses enum types, mention each property or collection individually.
-
-If the schema includes relationships that use batch loading (via @BatchMapping), mention the optimization strategy to avoid n+1 query problems.
-Explain how related entities are efficiently loaded in a single database query.
-Do not explain the n+1 query problem, just mention it.
-
-Create a level 2 section for each related enum with the enum name as title.
-
-Add the schema definition from `resources/graphql` with a source block and title `Schema`.
-Use the include directive with path `{projectdir}/lib/backend-data/src/main/resources/graphql` to include the whole file in the source block.
+Do not include `Query.gqls`.
+Do not include `Mutation.gqls`.
 
 Let included code fragments be a major part of the documentation.
 Do not repeat information from the schema in the text.
@@ -39,8 +28,12 @@ In this chapter describe the query operations of the API.
 There is a separate section for each query operation.
 The title consists of the query name.
 Briefly describe the purpose of the query, its arguments and return value.
+If no operation exist yet, the section body is exactly `None`.
 
 Create sections in the following order:
+
+Count queries::
+Queries that return a number of objects.
 
 Collection queries::
 Queries that return lists of objects.
@@ -49,6 +42,14 @@ Describe the purpose and any filtering arguments.
 Object queries::
 Queries that return a single object by identifier or unique property.
 Describe the lookup mechanism and what happens when no match is found.
+
+== Mutations
+
+In this chapter describe the mutation operations of the API.
+There is a separate section for each mutation operation.
+The title consists of the mutation name.
+Briefly describe the purpose of the mutation, its arguments and return value.
+If no operation exist yet, the section body is exactly `None`.
 
 ---
 

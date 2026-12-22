@@ -5,6 +5,7 @@ plugins {
     id 'io.spring.dependency-management'
     id 'org.springframework.boot'
     id 'com.diffplug.spotless'
+    id 'org.openapi.generator'
 }
 
 spotless {
@@ -26,6 +27,7 @@ dependencies {
     annotationProcessor('org.projectlombok:lombok')
     // https://jspecify.dev
     api('org.jspecify:jspecify')
+    compileOnly('jakarta.annotation:jakarta.annotation-api')
     // https://spring.io/projects/spring-framework
     api('org.springframework:spring-core')
     // https://spring.io/projects/spring-hateoas
@@ -73,7 +75,7 @@ test {
 jacocoTestReport {
     mustRunAfter test
     classDirectories.setFrom(files(classDirectories.files.collect {
-        fileTree(dir: it, exclude: ['**/Q*.class'])
+        fileTree(dir: it, exclude: ['**/Q*.class', '**/esy/dto/**'])
     }))
     reports {
         csv.required = false
@@ -81,6 +83,8 @@ jacocoTestReport {
         xml.required = true
     }
 }
+
+OpenApiGenerator.registerDto(project)
 
 tasks.register('testReport', Copy) {
     group = 'verification'

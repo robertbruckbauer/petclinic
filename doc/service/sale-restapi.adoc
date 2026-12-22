@@ -456,27 +456,22 @@ The response is a JSON object with the collection `allRow`.
 .Input
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/app/sale/QuerySaleByPointOfSaleInput.java[indent=0]
+include::{projectdir}/lib/backend-api/build/generated/openapi/dto/retail/src/main/java/esy/dto/retail/QuerySaleByPointOfSaleInput.java[indent=0]
+----
+
+.Payload
+[source,java,options="nowrap"]
+----
+include::{projectdir}/lib/backend-api/build/generated/openapi/dto/retail/src/main/java/esy/dto/retail/QuerySaleByPointOfSalePayload.java[indent=0]
 ----
 
 .Row
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/app/sale/QuerySaleByPointOfSaleRow.java[indent=0]
+include::{projectdir}/lib/backend-api/build/generated/openapi/dto/retail/src/main/java/esy/dto/retail/QuerySaleByPointOfSaleRow.java[indent=0]
 ----
 
-The optional property `pointOfSaleExternalId` narrows the summary to the point of sale with that external identifier.
-The optional property `invoiceStatus` narrows the summary to sales with an invoice (`0`) or without an invoice (`1`).
-Omitting both properties returns all groups.
-Each element of `allRow` represents one group of sales with the same point of sale and invoice status.
-The property `saleCount` counts the distinct sales of the group.
-The property `totalAmount` is the sum of the product amounts of the group.
-Rows are sorted by point of sale and invoice status.
-
-TIP: The implementation of a test with a REST documentation snippet for this operation is requested.
-The tests in `SaleQueryApiTest` cover the operation but do not generate snippets.
-
 This operation reports `Ok` or code 200 if the summary was successfully loaded.
-An empty `allRow` collection is returned if no sale matches the filters or if `invoiceStatus` is neither `0` nor `1`.
+An empty `allRow` collection is returned if no sale matches the filters.
 
 This operation reports `Bad Request` or code 400 if the request body was not processed.

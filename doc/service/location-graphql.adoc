@@ -10,8 +10,6 @@ It provides query operations to count locations and to find a location by identi
 
 include::{projectdir}/lib/backend-api/src/main/java/esy/api/location/Location.adoc[]
 
-The schema type `Location` defines properties, collections and relations.
-
 .Schema
 [source,graphql,options="nowrap"]
 ----
@@ -20,7 +18,7 @@ include::{projectdir}/lib/backend-data/src/main/resources/graphql/Location.gqls[
 
 == Queries
 
-=== Collection queries
+=== Count queries
 
 ==== `countLocation`
 
@@ -57,3 +55,7 @@ The unique identifier of the location (UUID format).
 *Returns:*
 
 A `Location` object if found, or null if no location exists with the given identifier.
+
+== Mutations
+
+None

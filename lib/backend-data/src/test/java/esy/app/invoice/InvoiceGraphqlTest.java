@@ -41,14 +41,11 @@ class InvoiceGraphqlTest {
                                 .setValue("address", "Hauptstrasse 1|5020|Salzburg|AT")))
                 .execute();
         assertNotNull(data);
-        data.path("attachInvoice.invoice.title")
+        data.path("attachInvoice.saleId")
                 .hasValue()
                 .entity(String.class)
-                .isEqualTo("2026-0003");
-        data.path("attachInvoice.recipient.name")
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo("Anna Neu");
+                .isEqualTo(SALE_EMPTY_ID);
+        data.path("attachInvoice.recipientId").hasValue();
         assertEquals(1, invoiceRepository.count());
         assertEquals(4, contactRepository.count());
     }
@@ -64,14 +61,14 @@ class InvoiceGraphqlTest {
                                 .setValue("name", "Ignored")))
                 .execute();
         assertNotNull(data);
-        data.path("attachInvoice.recipient.id")
+        data.path("attachInvoice.saleId")
+                .hasValue()
+                .entity(String.class)
+                .isEqualTo(SALE_ID);
+        data.path("attachInvoice.recipientId")
                 .hasValue()
                 .entity(String.class)
                 .isEqualTo(RECIPIENT_ID);
-        data.path("attachInvoice.recipient.name")
-                .hasValue()
-                .entity(String.class)
-                .isEqualTo("Max Mustermann");
         assertEquals(1, invoiceRepository.count());
         assertEquals(3, contactRepository.count());
     }
@@ -142,21 +139,17 @@ class InvoiceGraphqlTest {
     }
 
     private static String attachInvoice(
-            final String saleId,
+            final String orderId,
             final String title,
             final Consumer<GraphqlBuilder.InputBuilder> recipient) {
         return GraphqlBuilder
                 .mutation("attachInvoice")
+                .setArgument("orderId", UUID.fromString(orderId))
                 .setArgument("input", input -> input
-                        .setValue("saleId", UUID.fromString(saleId))
                         .setValue("title", title)
                         .setObject("recipient", recipient))
-                .addField("invoice", invoice -> invoice
-                        .addField("id")
-                        .addField("title"))
-                .addField("recipient", contact -> contact
-                        .addField("id")
-                        .addField("name"))
+                .addField("saleId")
+                .addField("recipientId")
                 .writeJson();
     }
 

@@ -13,8 +13,6 @@ NOTE: The `vet_skill` and `vet_species` database tables (see `vet_skill.xml` and
 Uniqueness is enforced at the application layer via `SortedSet<String>` in the Java entity.
 Consider adding a database-level unique constraint to prevent duplicate entries if data is ever inserted directly via SQL.
 
-The schema type `Vet` defines properties and collections.
-
 .Schema
 [source,graphql,options="nowrap"]
 ----
@@ -77,3 +75,7 @@ The name of the vet to retrieve (exact match).
 *Returns:*
 
 The `Vet` object with the specified name, or `null` if no vet with that name exists.
+
+== Mutations
+
+None

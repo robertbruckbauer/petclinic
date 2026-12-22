@@ -35,6 +35,8 @@ spec:
               value: {{ .Values.javaToolOptions | quote }}
             - name: SERVER_PORT
               value: "8081"
+            - name: SERVER_BACKEND_BASE_URL
+              value: {{ .Values.backendBaseUrl | quote }}
           readinessProbe:
             httpGet:
               path: /actuator/health/readiness

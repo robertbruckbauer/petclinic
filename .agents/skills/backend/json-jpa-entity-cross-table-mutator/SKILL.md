@@ -28,6 +28,12 @@ For each role, replace `{rolePackage}` with the app package that owns the relate
 Extract the mutation field name from the request, or default to `create{Entity}`.
 Replace placeholder `{mutation}` with that name (e.g. `createSale`).
 
+### Identify OpenAPI DTOs
+
+Locate the OpenAPI contract for the mutation and verify it defines the root input, each nested role input, and the payload schemas.
+Record the exact generated Java class names and package for `{InputDto}` and `{PayloadDto}`; do not infer them from `{Entity}`.
+If the contract or required schemas are missing, stop and request that the contract be added or updated before implementing the mutation.
+
 ## Task steps
 
 ### Determine mutation semantics
@@ -39,37 +45,20 @@ Start a relentless interview to sharpen the design with the `grilling` skill, e.
 Use `doc/backend/json-jpa-entity.adoc` and `doc/backend/json-jpa-graphql-controller.adoc` as the implementation baseline.
 
 Update `Mutation.gqls`.
-Add `{mutation}(input: Create{Entity}Input!): Create{Entity}Payload!` to `type Mutation`.
-Add `input Create{Entity}Input` with primary create fields and each `{role}: Create{Entity}{Role}Input!`.
-Add `input Create{Entity}{Role}Input` with optional `id: ID` and fields required when creating the related entity.
-Add `type Create{Entity}Payload` with `{entity}: {Entity}!` and `{role}: {RoleEntity}!` for each role.
-Name role input types with business context (e.g. `CreateSaleCustomerInput`).
+Define GraphQL input and payload types whose fields, nullability, and defaults match the corresponding OpenAPI contract for `{InputDto}` and `{PayloadDto}`.
+Do not create duplicate backend-local input or payload records.
 Do not add queries.
-Do not add other types.
-
-### Create input record Create{Entity}Input.java
-
-Use a record.
-Non-null GraphQL input fields need no nullability annotation under `@NullMarked`; mark nullable components with `@Nullable`.
-
-### Create input record Create{Entity}{Role}Input.java
-
-Use a record.
-Non-null GraphQL input fields need no nullability annotation under `@NullMarked`; mark nullable components with `@Nullable`.
-
-### Create payload record Create{Entity}Payload.java
-
-Use a record.
+Do not add unrelated types.
 
 ### Create service class {Entity}Service.java
 
 Annotate class with `@Service`.
 Annotate class with `@RequiredArgsConstructor`.
 Inject `{Entity}Repository` and each `{RoleEntity}Repository`.
-Add method `{mutation}(Create{Entity}Input input)`.
+Add method `{mutation}({InputDto} input)` that returns `{PayloadDto}`.
 Do not annotate the service method with `@Transactional` — the GraphQL controller owns the transaction boundary.
 Resolve or create each related entity before creating the primary entity.
-Return `Create{Entity}Payload`.
+Return the generated `{PayloadDto}`.
 Fail with exception when related entities are not found.
 Fail with exception when unique constraint would be violated.
 Fail with exception when not-null constraint would be violated.
@@ -85,7 +74,7 @@ Use mocked Repositories.
 Use `doc/backend/json-jpa-entity.adoc` and `doc/backend/json-jpa-graphql-controller.adoc` as the implementation baseline.
 
 Inject class `{Entity}Service`.
-Create method `{mutation}(@Argument("input") Create{Entity}Input input)` that delegates to `{entity}Service.{mutation}(input)`.
+Create method `{mutation}(@Argument("input") {InputDto} input)` that delegates to `{entity}Service.{mutation}(input)` and returns `{PayloadDto}`.
 Annotate method with `@MutationMapping`.
 Annotate method with `@Transactional` so the GraphQL surface steers the transaction boundary.
 
@@ -96,6 +85,7 @@ Use `doc/backend/json-jpa-entity.adoc` and `doc/backend/json-jpa-graphql-control
 Add `{Entity}Service` into the `@GraphQlTest` context.
 Use mocked Repositories.
 Add a test for the happy path of the mutation with all roles set.
+Use the GraphQL SDL shape and verify its values bind to the generated input DTOs and serialize through the generated payload DTO.
 Expect tests for edge cases and failures in {Entity}ServiceTest.java. 
 
 ### Update entity class {Entity}.java

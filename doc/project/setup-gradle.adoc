@@ -15,14 +15,6 @@ The `gradle-wrapper.properties` file sets the gradle version and other propertie
 include::{projectdir}/gradle/wrapper/gradle-wrapper.properties[]
 ----
 
-The `settings.gradle` file shows plugins and their version used in build scripts.
-
-.settings.gradle
-[source,gradle]
-----
-include::{projectdir}/settings.gradle[tags=plugins,indent=0]
-----
-
 The `settings.gradle` file shows repositories used to load dependencies.
 
 .settings.gradle
@@ -31,11 +23,29 @@ The `settings.gradle` file shows repositories used to load dependencies.
 include::{projectdir}/settings.gradle[tags=repositories,indent=0]
 ----
 
-gradlePluginPortal::
-Official repository for Gradle plugins.
+The `settings.gradle` file shows plugin versions managed for build scripts.
 
-mavenCentral::
-Public repository for Java dependencies.
+.settings.gradle
+[source,gradle]
+----
+include::{projectdir}/settings.gradle[tags=plugins,indent=0]
+----
+
+The `settings.gradle` file shows dependencies managed for build scripts.
+
+.settings.gradle
+[source,gradle]
+----
+include::{projectdir}/settings.gradle[tags=dependencies,indent=0]
+----
+
+The `buildSrc/build.gradle` file shows dependencies managed for build scripts.
+
+.buildSrc/build.gradle
+[source,gradle]
+----
+include::{projectdir}/buildSrc/build.gradle[tags=dependencies,indent=0]
+----
 
 == Github
 

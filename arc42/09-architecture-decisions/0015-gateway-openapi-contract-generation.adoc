@@ -1,0 +1,44 @@
+= ADR 0015: Gateway OpenAPI Contract Generation
+
+[cols="1,3"]
+|===
+|Status |accepted
+|Created at |2026-12-21
+|Updated at |2026-12-21
+|Decided by |Architect
+|===
+
+== Context and problem statement
+
+External systems need stable, use-case-specific contracts that do not expose the backend domain API directly.
+xref:0007-gateway-anti-corruption-layer.adoc[ADR 0007] establishes separately deployed gateways as anti-corruption adapters, but the contract source and reuse of generated types across gateway and backend also need a consistent choice.
+
+== Considered options
+
+=== OpenAPI contracts with shared generated types
+
+Define each external gateway surface in OpenAPI and generate its contract types once for shared use by the gateway and backend, along with gateway server interfaces.
+Mapping from database results into the shared DTOs is part of backend business logic.
+The backend  maps database results into shared DTOs before returning them to the gateway.
+The gateway returns the shared DTOs without further mapping to the external caller.
+
+=== OpenAPI contracts with gateway-local generated types
+
+Generate the contract types in the gateway only; the backend continues to return its serialized domain objects.
+The backend maps database results into backend domain objects before returning them to the gateway.
+The gateway maps those backend response objects to its local generated DTOs before returning them to the external caller.
+
+== Decision
+
+Use OpenAPI specifications as the source of truth for external gateway contracts.
+Generate shared contract types for gateway and backend use, and generate gateway server interfaces from the same specifications; keep handwritten gateway adapters responsible for mapping to the internal domain API.
+
+=== Consequences
+
+* External contract changes can be reviewed and versioned independently from backend domain changes.
+* The backend and gateway use the same generated contract types, so the backend does not need a separate gateway-local DTO mapping.
+* The build must keep generation settings and shared type packages consistent across the gateway and backend modules.
+
+=== Cross-cutting concepts
+
+* Microservice Anti-Corruption Layer

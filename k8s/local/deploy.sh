@@ -40,7 +40,7 @@ build_and_push() {
 
   echo "Building ${GRADLE_PROJECT} as ${IMAGE} ..."
   (
-    cd "${REPO_ROOT}"
+    cd "${BASE_DIR}"
     SERVER_IMAGE="${image_ref}" SERVER_TAG="${image_tag}" \
       ./gradlew "${GRADLE_PROJECT}:jibDockerBuild" --no-daemon
   )

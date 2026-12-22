@@ -1,5 +1,7 @@
 package esy.app.sale;
 
+import esy.dto.retail.QuerySaleByPointOfSaleInput;
+import esy.dto.retail.QuerySaleByPointOfSalePayload;
 import esy.rest.JsonJpaQueryControllerBase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.rest.webmvc.BasePathAwareController;

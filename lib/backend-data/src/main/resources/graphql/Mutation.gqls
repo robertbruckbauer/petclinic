@@ -1,10 +1,9 @@
 type Mutation {
-    attachInvoice(input: AttachInvoiceInput!): AttachInvoicePayload!
+    attachInvoice(orderId: ID!, input: AttachInvoiceInput!): AttachInvoicePayload!
     createSale(input: CreateSaleInput!): CreateSalePayload!
 }
 
 input AttachInvoiceInput {
-    saleId: ID!
     title: String!
     recipient: AttachInvoiceRecipientInput!
 }
@@ -17,8 +16,8 @@ input AttachInvoiceRecipientInput {
 }
 
 type AttachInvoicePayload {
-    invoice: Invoice!
-    recipient: Contact!
+    saleId: ID!
+    recipientId: ID!
 }
 
 input CreateSaleInput {
@@ -47,7 +46,7 @@ input CreateSaleProductInput {
 }
 
 type CreateSalePayload {
-    sale: Sale!
-    customer: Contact!
-    pointOfSale: Location!
+    saleId: ID!
+    contactId: ID!
+    pointOfSaleId: ID!
 }

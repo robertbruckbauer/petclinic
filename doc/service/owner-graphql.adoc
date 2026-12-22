@@ -14,8 +14,6 @@ The Java entity initializes `contact` to an empty string and `verify()` does not
 As a result, the API never returns `null` for `contact` — at a minimum it returns an empty string.
 If strict optionality semantics are needed, consider changing the schema to `contact: String!`.
 
-The schema type `Owner` defines properties and collections.
-
 .Schema
 [source,graphql,options="nowrap"]
 ----
@@ -38,7 +36,6 @@ countOwner: Int!
 
 *Returns:* The number of persisted owners.
 
-=== Object queries
 === Object queries
 
 ==== `ownerById`
@@ -78,3 +75,7 @@ The unique name of the owner (exact match, case-sensitive).
 *Returns:*
 
 An `Owner` object if found, or null if no owner exists with the given name.
+
+== Mutations
+
+None

@@ -15,13 +15,15 @@ Use it.
 
 ## Documentation
 
-This repository has seven documentation approaches with a clear separation of concerns:
+This repository has distinct documentation approaches with a clear separation of concerns:
 
 - **`arc42/`** — bird's-eye architecture facts for stakeholders, and staff new to the project.
 - **`doc/backend/`** — target design implementation guides for the backend resource server; shapes code and tests.
+- **`doc/gateway/`** — target design implementation guides for the gateway server; shapes code and tests.
 - **`doc/migrate/`** — target design implementation guides for the database migration job; shapes code and tests.
 - **`doc/project/`** — development and maintenance guides.
 - **`doc/service/`** — API reference documentation.
+- **`openapi/`** — authoritative contracts for externally exposed gateway APIs.
 - **`openspec/`** — normative requirements and scenarios as the problem space; solution open except where ADRs already decided (for example Gradle).
 - **`obsidian/`** — explanatory knowledge graph with focus on deviations from guides and workarounds maintained only by AI agents through its maintenance skills — never by direct human edit.
 
@@ -32,13 +34,14 @@ Update the command register on changes in the tooling.
 
 ## Truth model and precedence
 
-This repository has five artifacts that can describe the same current-state fact. When two of them disagree, resolve in this order:
+This repository has distinct artifacts that can describe the same current-state fact. When two of them disagree, resolve in this order:
 
 1. Code and tests — the ground truth.
 2. `arc42/` — the bird's-eye view.
 3. `doc/` — the target design that shapes code and tests.
-4. `openspec/` — the normative problem-space contract.
-5. `obsidian/` — explanatory knowledge graph.
+4. `openapi/` — authoritative external contracts.
+5. `openspec/` — the normative requirements and scenarios.
+6. `obsidian/` — explanatory knowledge graph.
 
 ## Instructions
 
@@ -105,11 +108,13 @@ For Liquibase script files (*.xml):
 ├── buildSrc           # Source for build management
 ├── doc                # Documentation
 │   ├── backend        # Implementation guides
+│   ├── gateway        # Gateway implementation guides
 │   ├── migrate        # Implementation guides
 │   ├── project        # Development and maintenance guides
 │   └── service        # Reference documentation
 ├── k8s                # Helm charts and local k3s scripts
 ├── obsidian           # Knowledge graph
+├── openapi            # Authoritative contracts
 ├── openspec           # Normative specifications
 ├── lib                # Shared libraries
 │   ├── backend-api    # Source for backend api types
@@ -125,6 +130,12 @@ For Liquibase script files (*.xml):
 ```
 
 ## Artifact locations
+
+### `openapi`
+
+| Artifact | Pattern | Location |
+|---|---|---|
+| OpenAPI contract | `{contract}.yaml` | `openapi/` |
 
 ### `openspec`
 

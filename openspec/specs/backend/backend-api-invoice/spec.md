@@ -52,6 +52,12 @@ An `Invoice` is an exclusive child of a `Sale`.
   - it is the owning side of a bi-directional association with `Sale.invoice`
   - each `Sale` has at most one `Invoice`
 
+#### Scenario: removing an invoice on a sale fails
+- **GIVEN** a `Sale` that has an `Invoice`
+- **WHEN** `Invoice.removeSale` is called
+- **THEN**
+  - an `UnsupportedOperationException` is thrown
+
 #### Scenario: relation `recipient`
 - **GIVEN** an `Invoice` entity
 - **WHEN** relation `recipient` is defined
@@ -137,11 +143,11 @@ There are no root GraphQL Query operations for Invoice (`allInvoice` list query,
 Invoices are attached to an existing `Sale` through the GraphQL mutation `attachInvoice` under `/api/graphql`.
 
 #### Scenario: `attachInvoice` creates an invoice for a sale with a recipient in one transaction
-- **GIVEN** an `AttachInvoiceInput` with `saleId`, mandatory non-blank `title`, and a `recipient` input
-- **WHEN** the GraphQL mutation `attachInvoice(input: …)` is executed
+- **GIVEN** an `orderId` and an `AttachInvoiceInput` with mandatory non-blank `title` and a `recipient` input
+- **WHEN** the GraphQL mutation `attachInvoice(orderId: …, input: …)` is executed
 - **THEN**
   - a new `Invoice` is created and attached to that `Sale`
-  - the mutation fails if no `Sale` exists for `saleId`
+  - the mutation fails if no `Sale` exists for `orderId`
   - the mutation fails if that `Sale` already has an `Invoice`
   - the mutation fails if `title` is blank or empty
   - if `recipient.id` is absent, a new `Contact` is created from the input properties
@@ -154,13 +160,7 @@ Invoices are attached to an existing `Sale` through the GraphQL mutation `attach
   - the sale load, the recipient resolve-or-create, and the invoice create run in one database transaction
   - the created `Invoice` references that `Sale` as its `sale`
   - the created `Invoice` references that resolved or created `Contact` as its `recipient`
-  - the response payload contains the created `invoice` and the resolved or created `recipient`
-
-#### Scenario: removing an invoice on a sale fails
-- **GIVEN** a `Sale` that has an `Invoice`
-- **WHEN** `Invoice.removeSale` is called
-- **THEN**
-  - an `UnsupportedOperationException` is thrown
+  - the response payload contains the sale identifier as `saleId` and the resolved or created contact identifier as `recipientId`
 
 ### Requirement: Invoice GraphQL API authentication
 

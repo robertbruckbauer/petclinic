@@ -7,12 +7,16 @@ import esy.api.invoice.QInvoice;
 import esy.api.shared.Address;
 import esy.app.contact.ContactRepository;
 import esy.app.sale.SaleRepository;
+import esy.dto.retail.AttachInvoiceInput;
+import esy.dto.retail.AttachInvoicePayload;
+import esy.dto.retail.AttachInvoiceRecipientInput;
 import esy.rest.JsonJpaBuilder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.NoSuchElementException;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -22,20 +26,20 @@ public class InvoiceService {
     private final SaleRepository saleRepository;
     private final ContactRepository contactRepository;
 
-    public AttachInvoicePayload attachInvoice(final AttachInvoiceInput input) {
-        final var sale = saleRepository.findById(input.saleId())
-                .orElseThrow(() -> new NoSuchElementException("Sale not found: " + input.saleId()));
+    public AttachInvoicePayload attachInvoice(final UUID orderId, final AttachInvoiceInput input) {
+        final var sale = saleRepository.findById(orderId)
+                .orElseThrow(() -> new NoSuchElementException("Sale not found: " + orderId));
         if (sale.getInvoice() != null) {
-            throw new IllegalStateException("Sale already has an invoice: " + input.saleId());
+            throw new IllegalStateException("Sale already has an invoice: " + orderId);
         }
-        final var recipient = resolveRecipient(input.recipient());
-        final var invoice = invoiceRepository.saveAndFlush(JsonJpaBuilder.of(Invoice.class)
-                .setValue(QInvoice.invoice.title, input.title())
+        final var recipient = resolveRecipient(input.getRecipient());
+        invoiceRepository.saveAndFlush(JsonJpaBuilder.of(Invoice.class)
+                .setValue(QInvoice.invoice.title, input.getTitle())
                 .build()
                 .setSale(sale)
                 .setRecipient(recipient)
                 .verify());
-        return new AttachInvoicePayload(invoice, recipient);
+        return new AttachInvoicePayload(sale.getId(), recipient.getId());
     }
 
     /**
@@ -50,15 +54,15 @@ public class InvoiceService {
         }
     }
     private Contact resolveRecipient(final AttachInvoiceRecipientInput input) {
-        if (input.id() != null) {
-            return contactRepository.findById(input.id())
-                    .orElseThrow(() -> new NoSuchElementException("Contact not found: " + input.id()));
+        if (input.getId() != null) {
+            return contactRepository.findById(input.getId())
+                    .orElseThrow(() -> new NoSuchElementException("Contact not found: " + input.getId()));
         }
         return contactRepository.saveAndFlush(JsonJpaBuilder.of(Contact.class)
-                .setValue(QContact.contact.name, input.name())
+                .setValue(QContact.contact.name, input.getName())
                 .build()
-                .setTitle(input.title())
-                .setAddress(Address.of(input.address(), '|'))
+                .setTitle(input.getTitle())
+                .setAddress(Address.of(input.getAddress(), '|'))
                 .verify());
     }
 }
