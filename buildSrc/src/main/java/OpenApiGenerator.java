@@ -3,11 +3,7 @@ import org.gradle.api.tasks.SourceSetContainer;
 import org.gradle.api.tasks.TaskProvider;
 import org.openapitools.generator.gradle.plugin.tasks.GenerateTask;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 
 public final class OpenApiGenerator {
 
@@ -26,11 +22,14 @@ public final class OpenApiGenerator {
     }
 
     public static void registerDto(final Project project) {
-        register(project, "Dto", "*.yaml", Map.of("models", "", "apis", "false"), Map.of());
+        register(project, "Dto", "*.yaml",
+                Map.of("apis", "false", "models", ""),
+                Map.of("generateBuilders", "true"));
     }
 
     public static void registerApi(final Project project, final String specPattern) {
-        register(project, "Api", specPattern, Map.of("apis", "", "models", "false"),
+        register(project, "Api", specPattern,
+                Map.of("apis", "", "models", "false"),
                 Map.of("interfaceOnly", "true", "skipDefaultInterface", "true"));
     }
 
@@ -65,7 +64,7 @@ public final class OpenApiGenerator {
                         task.getCleanupOutput().set(true);
                         task.getModelPackage().set("esy.dto." + domain);
                         if ("Api".equals(pass)) {
-                            task.getApiPackage().set("esy.gateway.api." + domain);
+                            task.getApiPackage().set("esy.gateway." + domain);
                         }
                         task.getGlobalProperties().set(globalProperties);
                         task.getConfigOptions().set(allConfigOption);

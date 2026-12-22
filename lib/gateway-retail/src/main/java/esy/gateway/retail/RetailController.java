@@ -1,7 +1,6 @@
 package esy.gateway.retail;
 
 import esy.dto.retail.*;
-import esy.gateway.api.retail.RetailApi;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -44,8 +43,11 @@ public class RetailController implements RetailApi {
     private final RestClient backend;
     private final ObjectMapper objectMapper;
 
-    public RetailController(@Value("${server.backend.base-url}") final String backendBaseUrl, final ObjectMapper objectMapper) {
-        this.backend = RestClient.create(backendBaseUrl);
+    public RetailController(
+            @Value("${server.backend.base-url}") final String backendBaseUrl,
+            final ObjectMapper objectMapper,
+            final RestClient.Builder restClientBuilder) {
+        this.backend = restClientBuilder.baseUrl(backendBaseUrl).build();
         this.objectMapper = objectMapper;
     }
 

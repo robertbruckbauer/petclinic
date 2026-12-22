@@ -2,8 +2,8 @@
 
 == Design story
 
-`GraphqlBuilder` builds a GraphQL query or mutation document string with inlined arguments.
-It does not emit GraphQL variables.
+`GraphqlBuilder` builds a GraphQL query or mutation document string with inline arguments or variable references.
+Variable values are supplied separately from the document.
 
 Use it in GraphQL controller tests.
 Pass `.writeJson()` to `GraphQlTester.document`.
@@ -16,7 +16,7 @@ None.
 == Properties
 
 None.
-The builder holds the operation kind, operation name, an ordered argument map, and a payload selection set while chaining calls.
+The builder holds the operation kind, root field, optional operation name, an ordered argument map, and a payload selection set while chaining calls.
 
 == Operations
 
@@ -34,6 +34,15 @@ Puts an operation argument under a String name.
 A nested `Consumer<InputBuilder>` builds an input object.
 `null` is allowed and serializes as GraphQL `null`.
 
+=== `operationName`
+
+Sets the optional GraphQL operation name.
+
+=== `setVariableArgument`
+
+Declares a variable with the supplied name and GraphQL type, and uses it as the argument of the same name.
+Replacing that argument with an inline value removes its variable declaration.
+
 === `addField`
 
 Adds a field to the response selection set.
@@ -45,6 +54,7 @@ A nested `Consumer<PayloadBuilder>` builds a nested selection for object or rela
 Materializes the document string.
 Queries use `{operation ...}`.
 Mutations use `mutation { operation ... }`.
+Named operations or operations with variables include the corresponding GraphQL operation header.
 
 .Example
 [source,java,options="nowrap"]

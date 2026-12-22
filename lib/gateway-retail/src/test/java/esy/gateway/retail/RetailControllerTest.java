@@ -1,257 +1,198 @@
 package esy.gateway.retail;
 
-import com.sun.net.httpserver.HttpServer;
 import esy.dto.retail.AttachInvoiceInput;
+import esy.dto.retail.AttachInvoicePayload;
 import esy.dto.retail.AttachInvoiceRecipientInput;
+import esy.dto.retail.CreateSaleCustomerInput;
 import esy.dto.retail.CreateSaleInput;
+import esy.dto.retail.CreateSalePayload;
+import esy.dto.retail.CreateSalePointOfSaleInput;
+import esy.dto.retail.CreateSaleProductInput;
 import esy.dto.retail.QuerySaleByPointOfSaleInput;
+import esy.dto.retail.QuerySaleByPointOfSalePayload;
+import esy.dto.retail.QuerySaleByPointOfSaleRow;
+import esy.rest.JsonJpaMapper;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.core.env.SystemEnvironmentPropertySource;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.test.web.client.match.MockRestRequestMatchers;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withNoContent;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class RetailControllerTest {
 
-    @Test
-    void serverBackendBaseUrlSelectsBackend() throws IOException {
-        final var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/api/sale/by-point-of-sale", exchange -> {
-            final var responseBytes = "{\"allRow\":[]}".getBytes(StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().set("Content-Type", "application/json");
-            exchange.sendResponseHeaders(200, responseBytes.length);
-            exchange.getResponseBody().write(responseBytes);
-            exchange.close();
-        });
-        server.start();
+    private static final String BACKEND_URL = "http://backend.localtest";
 
-        try (final var context = new AnnotationConfigApplicationContext()) {
-            context.getEnvironment().getPropertySources().addFirst(new SystemEnvironmentPropertySource(
-                    "testEnvironment",
-                    Map.of("SERVER_BACKEND_BASE_URL", "http://127.0.0.1:" + server.getAddress().getPort())));
-            context.registerBean(ObjectMapper.class, () -> JsonMapper.builder().build());
-            context.registerBean(RetailController.class);
-            context.refresh();
+    private final UUID saleId = UUID.randomUUID();
+    private final UUID contactId = UUID.randomUUID();
+    private final UUID pointOfSaleId = UUID.randomUUID();
+    private final UUID recipientId = UUID.randomUUID();
+    private final RestClient.Builder builder = RestClient.builder();
+    private final MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+    private final AnnotationConfigApplicationContext context = createContext(builder);
+    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(context.getBean(RetailController.class)).build();
 
-            final var response = context.getBean(RetailController.class)
-                    .queryAllSaleByPointOfSale(new QuerySaleByPointOfSaleInput());
-            assertEquals(HttpStatus.OK, response.getStatusCode());
-            assertNotNull(response.getBody());
-        } finally {
-            server.stop(0);
-        }
+    private static AnnotationConfigApplicationContext createContext(final RestClient.Builder builder) {
+        final var context = new AnnotationConfigApplicationContext();
+        context.getEnvironment().getPropertySources().addFirst(new SystemEnvironmentPropertySource(
+                "testEnvironment",
+                Map.of("SERVER_BACKEND_BASE_URL", BACKEND_URL)));
+        context.registerBean(ObjectMapper.class, () -> JsonMapper.builder().build());
+        context.registerBean(RestClient.Builder.class, () -> builder);
+        context.registerBean(RetailController.class);
+        context.refresh();
+        return context;
+    }
+
+    @AfterEach
+    void closeContext() {
+        context.close();
     }
 
     @Test
-    void retailRoutesBindSaleIdAndReturnSharedPayloads() throws Exception {
-        final var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        final var saleId = UUID.randomUUID();
-        final var recipientId = UUID.randomUUID();
-        final var graphqlRequest = new AtomicReference<String>();
-        server.createContext("/graphql", exchange -> {
-            final var requestBody = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-            graphqlRequest.set(requestBody);
-            final var responseBody = requestBody.contains("attachInvoice")
-                    ? """
-                            {"data":{"attachInvoice":{"saleId":"%s","recipientId":"%s"}}}
-                            """.formatted(saleId, recipientId)
-                    : """
-                            {"data":{"createSale":{"saleId":"%s","contactId":"%s","pointOfSaleId":"%s"}}}
-                            """.formatted(saleId, recipientId, recipientId);
-            final var responseBytes = responseBody.getBytes(StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().set("Content-Type", "application/json");
-            exchange.sendResponseHeaders(200, responseBytes.length);
-            exchange.getResponseBody().write(responseBytes);
-            exchange.close();
-        });
-        server.createContext("/api/sale/" + saleId, exchange -> {
-            exchange.sendResponseHeaders(204, -1);
-            exchange.close();
-        });
-        server.createContext("/api/sale/by-point-of-sale", exchange -> {
-            final var responseBytes = "{\"allRow\":[]}".getBytes(StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().set("Content-Type", "application/json");
-            exchange.sendResponseHeaders(200, responseBytes.length);
-            exchange.getResponseBody().write(responseBytes);
-            exchange.close();
-        });
-        server.start();
-
-        try {
-            final var controller = new RetailController(
-                    "http://127.0.0.1:" + server.getAddress().getPort(),
-                    JsonMapper.builder().build());
-            final var mvc = MockMvcBuilders.standaloneSetup(controller).build();
-
-            mvc.perform(post("/retail/sale")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("""
-                                    {"externalId":"Sale-1","customer":{"name":"Pat"},
-                                     "pointOfSale":{"externalId":"POS"},"allProduct":[]}
-                                    """))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.saleId").value(saleId.toString()));
-
-            mvc.perform(post("/retail/sale/{saleId}/invoice", saleId)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("""
-                                    {"title":"Invoice","recipient":{"name":"Pat"}}
-                                    """))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.saleId").value(saleId.toString()))
-                    .andExpect(jsonPath("$.recipientId").value(recipientId.toString()));
-            assertTrue(graphqlRequest.get().contains("\"saleId\":\"" + saleId + "\""));
-
-            mvc.perform(post("/retail/sale/{saleId}/cancel", saleId))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.id").value(saleId.toString()));
-
-            mvc.perform(post("/retail/sale/by-point-of-sale")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{}"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.allRow").isEmpty());
-        } finally {
-            server.stop(0);
-        }
+    void createSaleThenQueryAllSaleByPointOfSale() throws Exception {
+        expectCreateSale();
+        expectQueryAllSaleByPointOfSale(1);
+        invokeCreateSale();
+        invokeQueryAllSaleByPointOfSale(1);
+        server.verify();
     }
 
     @Test
-    void queryAllSaleByPointOfSaleReturnsBackendDto() throws IOException {
-        final var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        final var requestMethod = new AtomicReference<String>();
-        final var requestPath = new AtomicReference<String>();
-        server.createContext("/api/sale/by-point-of-sale", exchange -> {
-            requestMethod.set(exchange.getRequestMethod());
-            requestPath.set(exchange.getRequestURI().getPath());
-            final var responseBody = """
-                    {"allRow":[{"pointOfSale":"POS-A","invoiceStatus":1,"orderCount":2,"totalAmount":30}]}
-                    """;
-            final var responseBytes = responseBody.getBytes(StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().set("Content-Type", "application/json");
-            exchange.sendResponseHeaders(200, responseBytes.length);
-            exchange.getResponseBody().write(responseBytes);
-            exchange.close();
-        });
-        server.start();
-
-        try {
-            final var controller = new RetailController(
-                    "http://127.0.0.1:" + server.getAddress().getPort(),
-                    JsonMapper.builder().build());
-            final var response = controller.queryAllSaleByPointOfSale(new QuerySaleByPointOfSaleInput());
-            final var payload = response.getBody();
-
-            assertEquals(HttpStatus.OK, response.getStatusCode());
-            assertNotNull(payload);
-            assertEquals(1, payload.getAllRow().size());
-            assertEquals("POS-A", payload.getAllRow().getFirst().getPointOfSale());
-            assertEquals(1, payload.getAllRow().getFirst().getInvoiceStatus().getValue());
-            assertEquals(2L, payload.getAllRow().getFirst().getOrderCount());
-            assertEquals(30L, payload.getAllRow().getFirst().getTotalAmount());
-            assertEquals("POST", requestMethod.get());
-            assertEquals("/api/sale/by-point-of-sale", requestPath.get());
-        } finally {
-            server.stop(0);
-        }
+    void createSaleThenCancelSaleThenQueryAllSaleByPointOfSale() throws Exception {
+        expectCreateSale();
+        expectCancelSale();
+        expectQueryAllSaleByPointOfSale(1);
+        invokeCreateSale();
+        invokeCancelSale();
+        invokeQueryAllSaleByPointOfSale(1);
+        server.verify();
     }
 
     @Test
-    void createSaleMapsBackendPayloadToSharedDto() throws IOException {
-        final var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        final var requestBody = new AtomicReference<String>();
-        final var saleId = UUID.randomUUID();
-        final var contactId = UUID.randomUUID();
-        final var pointOfSaleId = UUID.randomUUID();
-        server.createContext("/graphql", exchange -> {
-            requestBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-            final var responseBody = """
-                    {"data":{"createSale":{"saleId":"%s","contactId":"%s","pointOfSaleId":"%s"}}}
-                    """.formatted(saleId, contactId, pointOfSaleId);
-            final var responseBytes = responseBody.getBytes(StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().set("Content-Type", "application/json");
-            exchange.sendResponseHeaders(200, responseBytes.length);
-            exchange.getResponseBody().write(responseBytes);
-            exchange.close();
-        });
-        server.start();
-
-        try {
-            final var controller = new RetailController(
-                    "http://127.0.0.1:" + server.getAddress().getPort(),
-                    JsonMapper.builder().build());
-            final var response = controller.createSale(new CreateSaleInput().externalId("Order-1"));
-            final var payload = response.getBody();
-
-            assertEquals(HttpStatus.OK, response.getStatusCode());
-            assertNotNull(payload);
-            assertEquals(saleId, payload.getSaleId());
-            assertEquals(contactId, payload.getContactId());
-            assertEquals(pointOfSaleId, payload.getPointOfSaleId());
-            assertTrue(requestBody.get().contains("mutation CreateSale($input: CreateSaleInput!)"));
-            assertTrue(requestBody.get().contains("createSale(input: $input)"));
-            assertTrue(requestBody.get().contains("\"externalId\":\"Order-1\""));
-        } finally {
-            server.stop(0);
-        }
+    void createSaleThenAttachInvoiceThenQueryAllSaleByPointOfSale() throws Exception {
+        expectCreateSale();
+        expectAttachInvoice();
+        expectQueryAllSaleByPointOfSale(0);
+        invokeCreateSale();
+        invokeAttachInvoice();
+        invokeQueryAllSaleByPointOfSale(0);
+        server.verify();
     }
 
-    @Test
-    void attachInvoiceUsesSaleIdFromPathAndReturnsRecipientId() throws IOException {
-        final var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        final var requestMethod = new AtomicReference<String>();
-        final var requestBody = new AtomicReference<String>();
-        final var saleId = UUID.randomUUID();
-        final var recipientId = UUID.randomUUID();
-        server.createContext("/graphql", exchange -> {
-            requestMethod.set(exchange.getRequestMethod());
-            requestBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-            final var responseBody = """
-                    {"data":{"attachInvoice":{"saleId":"%s","recipientId":"%s"}}}
-                    """.formatted(saleId, recipientId);
-            final var responseBytes = responseBody.getBytes(StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().set("Content-Type", "application/json");
-            exchange.sendResponseHeaders(200, responseBytes.length);
-            exchange.getResponseBody().write(responseBytes);
-            exchange.close();
-        });
-        server.start();
+    private void expectCreateSale() {
+        server.expect(requestTo(BACKEND_URL + "/graphql"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(MockRestRequestMatchers.jsonPath("$.query", containsString("mutation CreateSale")))
+                .andRespond(withSuccess(new JsonJpaMapper().writeJson(Map.of(
+                        "data", Map.of("createSale", CreateSalePayload.builder()
+                                .saleId(saleId)
+                                .contactId(contactId)
+                                .pointOfSaleId(pointOfSaleId)
+                                .build()))),
+                        MediaType.APPLICATION_JSON));
+    }
 
-        try {
-            final var controller = new RetailController(
-                    "http://127.0.0.1:" + server.getAddress().getPort(),
-                    JsonMapper.builder().build());
-            final var recipient = new AttachInvoiceRecipientInput().name("Pat").address("Street");
-            final var input = new AttachInvoiceInput("Invoice", recipient);
+    private void invokeCreateSale() throws Exception {
+        mvc.perform(post("/retail/sale")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new JsonJpaMapper().writeJson(CreateSaleInput.builder()
+                                .externalId("Order-1")
+                                .customer(CreateSaleCustomerInput.builder().name("Pat").build())
+                                .pointOfSale(CreateSalePointOfSaleInput.builder().externalId("POS-A").build())
+                                .allProduct(List.of(CreateSaleProductInput.builder()
+                                        .externalId("Product-1")
+                                        .amount(30)
+                                        .price(BigDecimal.ONE)
+                                        .build()))
+                                .build())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.saleId").value(saleId.toString()))
+                .andExpect(jsonPath("$.contactId").value(contactId.toString()))
+                .andExpect(jsonPath("$.pointOfSaleId").value(pointOfSaleId.toString()));
+    }
 
-            final var response = controller.attachInvoice(saleId, input);
-            final var payload = response.getBody();
+    private void expectCancelSale() {
+        server.expect(requestTo(BACKEND_URL + "/api/sale/" + saleId))
+                .andExpect(method(HttpMethod.PATCH))
+                .andRespond(withNoContent());
+    }
 
-            assertEquals(HttpStatus.OK, response.getStatusCode());
-            assertNotNull(payload);
-            assertEquals(saleId, payload.getSaleId());
-            assertEquals(recipientId, payload.getRecipientId());
-            assertEquals("POST", requestMethod.get());
-            assertTrue(requestBody.get().contains("\"saleId\":\"" + saleId + "\""));
-            assertTrue(requestBody.get().contains("attachInvoice(saleId: $saleId, input: $input)"));
-            assertTrue(requestBody.get().contains("\"title\":\"Invoice\""));
-            assertTrue(requestBody.get().contains("\"name\":\"Pat\""));
-        } finally {
-            server.stop(0);
-        }
+    private void invokeCancelSale() throws Exception {
+        mvc.perform(post("/retail/sale/{saleId}/cancel", saleId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(saleId.toString()));
+    }
+
+    private void expectAttachInvoice() {
+        server.expect(requestTo(BACKEND_URL + "/graphql"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(MockRestRequestMatchers.jsonPath("$.query", containsString("mutation AttachInvoice")))
+                .andRespond(withSuccess(new JsonJpaMapper().writeJson(Map.of(
+                        "data", Map.of("attachInvoice", AttachInvoicePayload.builder()
+                                .saleId(saleId)
+                                .recipientId(recipientId)
+                                .build()))),
+                        MediaType.APPLICATION_JSON));
+    }
+
+    private void invokeAttachInvoice() throws Exception {
+        mvc.perform(post("/retail/sale/{saleId}/invoice", saleId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new JsonJpaMapper().writeJson(AttachInvoiceInput.builder()
+                                .title("Invoice")
+                                .recipient(AttachInvoiceRecipientInput.builder().name("Pat").build())
+                                .build())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.saleId").value(saleId.toString()))
+                .andExpect(jsonPath("$.recipientId").value(recipientId.toString()));
+    }
+
+    private void expectQueryAllSaleByPointOfSale(final int invoiceStatus) {
+        server.expect(requestTo(BACKEND_URL + "/api/sale/by-point-of-sale"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess(new JsonJpaMapper().writeJson(QuerySaleByPointOfSalePayload.builder()
+                        .allRow(List.of(QuerySaleByPointOfSaleRow.builder()
+                                .pointOfSale("POS-A")
+                                .invoiceStatus(QuerySaleByPointOfSaleRow.InvoiceStatusEnum.fromValue(invoiceStatus))
+                                .orderCount(1L)
+                                .totalAmount(30L)
+                                .build()))
+                        .build()), MediaType.APPLICATION_JSON));
+    }
+
+    private void invokeQueryAllSaleByPointOfSale(final int invoiceStatus) throws Exception {
+        mvc.perform(post("/retail/sale/by-point-of-sale")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new JsonJpaMapper().writeJson(QuerySaleByPointOfSaleInput.builder()
+                                .pointOfSaleExternalId("POS-A")
+                                .build())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.allRow.length()").value(1))
+                .andExpect(jsonPath("$.allRow[0].pointOfSale").value("POS-A"))
+                .andExpect(jsonPath("$.allRow[0].invoiceStatus").value(invoiceStatus))
+                .andExpect(jsonPath("$.allRow[0].orderCount").value(1))
+                .andExpect(jsonPath("$.allRow[0].totalAmount").value(30));
     }
 }

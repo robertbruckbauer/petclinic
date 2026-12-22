@@ -73,6 +73,40 @@ class GraphqlBuilderTest {
                 json);
     }
 
+    @Test
+    void namedMutationWithVariableArguments() {
+        final var json = GraphqlBuilder.mutation("attachInvoice")
+                .operationName("AttachInvoice")
+                .setVariableArgument("saleId", "ID!")
+                .setVariableArgument("input", "AttachInvoiceInput!")
+                .addField("saleId")
+                .addField("recipientId")
+                .writeJson();
+        assertEquals("""
+                mutation AttachInvoice($saleId: ID!, $input: AttachInvoiceInput!) { attachInvoice(saleId: $saleId, input: $input) { saleId recipientId } }""", json);
+    }
+
+    @Test
+    void queryWithVariableArgument() {
+        final var json = GraphqlBuilder.query("contactByName")
+                .setVariableArgument("name", "String!")
+                .addField("id")
+                .writeJson();
+        assertEquals("""
+                query($name: String!) { contactByName(name: $name) { id } }""", json);
+    }
+
+    @Test
+    void replacingVariableArgumentRemovesItsDeclaration() {
+        final var json = GraphqlBuilder.query("contactByName")
+                .setVariableArgument("name", "String!")
+                .setArgument("name", "Pat")
+                .addField("id")
+                .writeJson();
+        assertEquals("""
+                {contactByName(name: "Pat") { id }}""", json);
+    }
+
     private static String escapeGraphqlString(final String value) {
         return value
                 .replace("\\", "\\\\")

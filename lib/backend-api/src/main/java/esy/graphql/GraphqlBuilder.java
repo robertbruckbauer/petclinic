@@ -7,9 +7,8 @@ import java.util.*;
 import java.util.function.Consumer;
 
 /**
- * Builds a GraphQL query or mutation document string with inlined arguments.
+ * Builds a GraphQL query or mutation document string with inline or variable arguments.
  * Operation and argument names are Strings; payload field names use Querydsl paths when available.
- * Does not emit GraphQL variables — values are written into the document by {@link #writeJson()}.
  */
 public final class GraphqlBuilder {
 
@@ -20,6 +19,7 @@ public final class GraphqlBuilder {
 
     private final Kind kind;
     private final String operation;
+    private @Nullable String operationName;
     private final Map<String, Object> allArgument = new LinkedHashMap<>();
     private final PayloadBuilder payload = new PayloadBuilder();
 
@@ -34,6 +34,15 @@ public final class GraphqlBuilder {
 
     public static GraphqlBuilder mutation(final String operation) {
         return new GraphqlBuilder(Kind.MUTATION, operation);
+    }
+
+    public GraphqlBuilder operationName(final String name) {
+        this.operationName = name;
+        return this;
+    }
+
+    public GraphqlBuilder setVariableArgument(final String name, final String type) {
+        return setArgument(name, new VariableReference(name, type));
     }
 
     public GraphqlBuilder setArgument(final String name, final @Nullable Object value) {
@@ -69,8 +78,27 @@ public final class GraphqlBuilder {
 
     public String writeJson() {
         final var document = new StringBuilder();
-        if (this.kind == Kind.MUTATION) {
-            document.append("mutation { ");
+        final var allVariable = this.allArgument.values().stream()
+                .filter(VariableReference.class::isInstance)
+                .map(VariableReference.class::cast)
+                .toList();
+        if (this.kind == Kind.MUTATION || this.operationName != null || !allVariable.isEmpty()) {
+            document.append(this.kind == Kind.MUTATION ? "mutation" : "query");
+            if (this.operationName != null) {
+                document.append(' ').append(this.operationName);
+            }
+            if (!allVariable.isEmpty()) {
+                document.append('(');
+                for (var index = 0; index < allVariable.size(); index++) {
+                    if (index > 0) {
+                        document.append(", ");
+                    }
+                    final var variable = allVariable.get(index);
+                    document.append('$').append(variable.name()).append(": ").append(variable.type());
+                }
+                document.append(')');
+            }
+            document.append(" { ");
             writeOperation(document);
             document.append(" }");
         } else {
@@ -106,6 +134,10 @@ public final class GraphqlBuilder {
     static void writeValue(final StringBuilder document, final @Nullable Object value) {
         if (value == null) {
             document.append("null");
+            return;
+        }
+        if (value instanceof VariableReference variable) {
+            document.append('$').append(variable.name());
             return;
         }
         if (value instanceof InputBuilder input) {
@@ -174,6 +206,9 @@ public final class GraphqlBuilder {
             }
         }
         return escaped.toString();
+    }
+
+    private record VariableReference(String name, String type) {
     }
 
     /**
