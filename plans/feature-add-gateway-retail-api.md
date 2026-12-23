@@ -24,7 +24,7 @@ The retail specification is also processed for server interfaces in the retail g
 - [x] DTOs generated into `lib/backend-api` under base package `esy.dto`
 - [x] Existing `app:gateway` integrates `lib:gateway-retail`, which runs generator pass 2
 - [x] Handwritten retail controller implementing the generated API and forwarding to the backend
-- [x] Generated Order input DTOs are used by the gateway and replace corresponding input value types in the backend app packages
+- [x] Generated Sale input DTOs are used by the gateway and replace corresponding input value types in the backend app packages
 - [x] Existing backend persistence and query behavior remains unchanged; the `createSale` and by-point-of-sale response shapes use the generated DTOs
 - [x] `attachInvoice` is exposed as `POST /retail/sale/{saleId}/invoice` and delegates to the existing backend mutation
 - [x] Arc42 goal, solution strategy, and gateway contract/generation decision updated after implementation
@@ -74,10 +74,10 @@ The retail specification is also processed for server interfaces in the retail g
 - **Generated input DTOs:** use the generated `esy.dto.retail` input DTOs in the gateway and replace the matching app-package input value types for the backend `createSale` mutation and by-point-of-sale query, including the nested create-sale input types.
   Replace the app-package input value types with the generated `CreateSaleInput`, `CreateSaleCustomerInput`, `CreateSalePointOfSaleInput`, `CreateSaleProductInput`, and `QuerySaleByPointOfSaleInput` types.
   Remove the replaced app-package classes when no longer referenced. Align the GraphQL SDL input type names and the gateway's variable declaration with the generated DTO names; preserve the input fields and operation behavior.
-  Use the generated `AttachInvoiceInput` and `AttachInvoiceRecipientInput` DTOs in the backend mutation and at the gateway boundary. Keep `orderId` as a separate GraphQL argument because it comes from the REST path and is not part of the OpenAPI body DTO.
+  Use the generated `AttachInvoiceInput` and `AttachInvoiceRecipientInput` DTOs in the backend mutation and at the gateway boundary. Keep `saleId` as a separate GraphQL argument because it comes from the REST path and is not part of the OpenAPI body DTO.
   Use plain nullable Java references, not `JsonNullable`; treat omitted and explicit `null` equivalently and apply contract defaults where required.
 - **Generated response DTOs:** use `CreateSalePayload` as the `createSale` GraphQL mutation response and `QuerySaleByPointOfSalePayload` as the by-point-of-sale REST response.
-  `CreateSalePayload` exposes `saleId`, `contactId`, and `pointOfSaleId`; `CancelSalePayload` exposes only its identifier. There is no separate `Order`, `Contact`, or `Location` DTO schema.
+  `CreateSalePayload` exposes `saleId`, `contactId`, and `pointOfSaleId`; `CancelSalePayload` exposes only its identifier. There is no separate `Sale`, `Contact`, or `Location` DTO schema.
   The backend and gateway `attachInvoice` response uses `AttachInvoicePayload`, with the sale identifier in `saleId` and the recipient contact identifier in `recipientId`.
   Update the corresponding response schemas and tests to expose the contract-aligned shape while preserving the existing persistence and query behavior.
 - **API packages:** generated interfaces in `esy.gateway.api.{domain}`; handwritten controllers in `esy.gateway.{domain}`.
@@ -95,7 +95,7 @@ The retail specification is also processed for server interfaces in the retail g
   No service layer for forwarding-only code.
 - **Backend call mapping:**
   - `createSale` → backend GraphQL mutation `createSale`
-  - `attachInvoice` → existing backend GraphQL mutation `attachInvoice`, using the route's sale identifier as `orderId`
+  - `attachInvoice` → existing backend GraphQL mutation `attachInvoice`, using the route's sale identifier as `saleId`
   - `cancelSale` → backend `PATCH /api/sale/{id}` with `{"cancelled": true}` and `application/merge-patch+json`, then return the cancelled sale's identifier
   - `queryAllSaleByPointOfSale` → backend `POST /api/sale/by-point-of-sale`
   - For GraphQL mutations, inspect the response's `errors` array before reading `data`; map the first error's integral `extensions.status` to the gateway response status, and fail explicitly if that status is missing or invalid.
@@ -171,7 +171,7 @@ Use the `openspec-maintainer` skill. Create or update `openspec/specs/gateway/{c
 14. [x] Add a retail controller to the gateway library, implementing the generated API and using `RestClient` for backend calls; delegate `attachInvoice` to the existing backend mutation.
 15. [x] Map backend GraphQL and REST responses to the response DTOs defined in `openapi/retail.yaml`, exposing only contract-defined fields; map GraphQL errors through `errors[0].extensions.status` and propagate backend error statuses.
 16. [x] Use shared generated DTOs for the backend `attachInvoice` mutation; pass the sale identifier as a separate GraphQL argument. Replace the app-package input and output value types for `createSale` and by-point-of-sale with their corresponding generated DTOs. Remove replaced classes when unused; update GraphQL/REST schema declarations and focused tests while preserving persistence and query behavior.
-17. [x] Use the generated Order input and response DTOs, including `AttachInvoiceInput` and `AttachInvoicePayload`, at the gateway boundary; do not map them back to app-package types.
+17. [x] Use the generated Sale input and response DTOs, including `AttachInvoiceInput` and `AttachInvoicePayload`, at the gateway boundary; do not map them back to app-package types.
 
 ### Phase 5 — Arc42 documentation
 
@@ -207,7 +207,7 @@ Identical settings matter: a differing option (nullable handling, Jackson 3, ann
 
 - [x] OpenSpec `gateway-api-order`, `gateway-build`, `gateway-container`, `gateway-language`, `gateway-platform`, and `gateway-generator` requirements and scenarios are satisfied
 - [x] `openapi/retail.yaml` is used as the contract for all gateway operations
-- [x] The gateway and backend app packages use the generated Order input and response DTOs; obsolete app-package value classes are removed
+- [x] The gateway and backend app packages use the generated Sale input and response DTOs; obsolete app-package value classes are removed
 - [x] Backend persistence and query behavior is unchanged; the `createSale` and by-point-of-sale response schemas use the generated payload DTOs
 - [x] Arc42 goal, strategy, and ADR updated after implementation
 - [x] `./gradlew :app:gateway:clean :app:gateway:compileJava` succeeds with both generator passes

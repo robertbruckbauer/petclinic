@@ -2,9 +2,8 @@
 
 == Design story
 
-`JsonJpaBuilder` builds a JSON property map keyed by Querydsl path names, then materializes an entity via `JsonJpaMapper`.
-
-Use it wherever an entity or JSON payload must be constructed without hard-coded property name strings — entity unit tests, REST API tests, and GraphQL services that create new instances.
+`JsonJpaBuilder` builds a JSON property map keyed by Querydsl path names, then materializes a `JsonJpaEntity` via `JsonJpaMapper`.
+Use it wherever an `JsonJpaEntity` must be constructed without hard-coded property name strings.
 
 Relations stay out of the builder map.
 Attach them with setters after `.build()`.

@@ -23,7 +23,7 @@ The retail contract is maintained in `openapi/retail.yaml`. Its schema definitio
 #### Scenario: `attachInvoice` attaches an invoice to a sale
 - **GIVEN** an external client attaches an invoice to a sale
 - **WHEN** it posts the invoice input to `/retail/sale/{saleId}/invoice`
-- **THEN** the gateway delegates to the existing backend `attachInvoice` GraphQL mutation, using the path `saleId` as its GraphQL `orderId`
+- **THEN** the gateway delegates to the existing backend `attachInvoice` GraphQL mutation, using the path `saleId` as its GraphQL `saleId`
 - **AND** the response identifies the sale with `saleId` and the recipient contact with `recipientId`
 
 ### Requirement: Sale cancellation SHALL be exposed at `POST /retail/sale/{saleId}/cancel`

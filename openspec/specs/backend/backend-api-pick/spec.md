@@ -10,10 +10,10 @@ Pick endpoints do not use `ETag` / `If-Match` concurrency control.
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.pick`
 
-#### Scenario: lib/backend-data Pick sources use package path esy.app.pick
+#### Scenario: lib/backend-data Pick sources use package path esy.backend.pick
 - **GIVEN** the Pick-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.pick`
+- **THEN** they use the package path `esy.backend.pick`
 
 ### Requirement: Pick entity
 

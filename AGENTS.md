@@ -186,13 +186,13 @@ For Liquibase script files (*.xml):
 | Artifact | Pattern | Location |
 |---|---|---|
 | Liquibase changeset | `{table}.xml` | `src/main/resources/liquibase/v2/` |
-| Repository interface | `{Entity}Repository.java` | `src/main/java/esy/app/{package}/` |
-| Repository test | `{Entity}RepositoryTest.java` | `src/test/java/esy/app/{package}/` |
-| REST API controller class | `{Entity}RestController.java` | `src/main/java/esy/app/{package}/` |
-| REST API test | `{Entity}RestApiTest.java` | `src/test/java/esy/app/{package}/` |
+| Repository interface | `{Entity}Repository.java` | `src/main/java/esy/backend/{package}/` |
+| Repository test | `{Entity}RepositoryTest.java` | `src/test/java/esy/backend/{package}/` |
+| REST API controller class | `{Entity}RestController.java` | `src/main/java/esy/backend/{package}/` |
+| REST API test | `{Entity}RestApiTest.java` | `src/test/java/esy/backend/{package}/` |
 | GraphQL schema | `{Entity}.gqls` | `src/main/resources/graphql/` |
-| GraphQL controller class | `{Entity}GraphqlController.java` | `src/main/java/esy/app/{package}/` |
-| GraphQL test | `{Entity}GraphqlTest.java` | `src/test/java/esy/app/{package}/` |
+| GraphQL controller class | `{Entity}GraphqlController.java` | `src/main/java/esy/backend/{package}/` |
+| GraphQL test | `{Entity}GraphqlTest.java` | `src/test/java/esy/backend/{package}/` |
 
 ### `app/backend`
 

@@ -1,5 +1,7 @@
 plugins {
     id 'java-library'
+    id 'eclipse'
+    id 'jacoco'
     id 'io.spring.dependency-management'
     id 'org.springframework.boot'
     id 'com.diffplug.spotless'
@@ -20,29 +22,50 @@ spotless {
 }
 
 dependencies {
-    api project(':lib:backend-api')
-    // https://spring.io/projects/spring-boot
-    api('org.springframework.boot:spring-boot-starter-tomcat')
-    api('org.springframework.boot:spring-boot-starter-jackson')
-    api('org.springframework.boot:spring-boot-starter-webmvc')
-    api('org.springframework.boot:spring-boot-starter-validation')
-    api('org.springframework.boot:spring-boot-starter-actuator')
+    api project(':lib:gateway-base')
+    // https://projectlombok.org
+    implementation('org.projectlombok:lombok')
+    annotationProcessor('org.projectlombok:lombok')
 }
 dependencies {
     // https://spring.io/projects/spring-boot
     testImplementation('org.springframework.boot:spring-boot-starter-test')
+    testImplementation('org.springframework.boot:spring-boot-starter-webmvc-test')
+    testImplementation('org.springframework:spring-webflux')
     testImplementation('org.junit.jupiter:junit-jupiter')
+    testImplementation('org.testcontainers:testcontainers')
     testRuntimeOnly('org.junit.platform:junit-platform-launcher')
 }
 
 OpenApiGenerator.registerApi(project, 'retail.yaml')
 
+evaluationDependsOn(':app:backend')
+
 test {
+    dependsOn ':app:backend:buildImage'
+    inputs.files(project(':app:backend').sourceSets.main.runtimeClasspath)
+    inputs.file(project(':app:backend').file('build.gradle'))
+    systemProperty 'server.backend.image', "${project(':app:backend').SERVER_IMAGE}:${project(':app:backend').SERVER_TAG}"
     filter {
         failOnNoMatchingTests = false
     }
     reports {
         html.required = true
+    }
+    jacoco {
+        enabled = true
+    }
+}
+
+jacocoTestReport {
+    mustRunAfter test
+    classDirectories.setFrom(files(classDirectories.files.collect {
+        fileTree(dir: it, exclude: ['**/Q*.class'])
+    }))
+    reports {
+        csv.required = false
+        html.required = true
+        xml.required = true
     }
 }
 
@@ -51,6 +74,13 @@ tasks.register('testReport', Copy) {
     mustRunAfter 'test'
     from layout.buildDirectory.dir('reports/tests/test')
     into rootProject.layout.projectDirectory.dir('pages/html/' + project.name + '/test')
+}
+
+tasks.register('coverageReport', Copy) {
+    group = 'verification'
+    dependsOn 'jacocoTestReport'
+    from layout.buildDirectory.dir('reports/jacoco/test/html')
+    into rootProject.layout.projectDirectory.dir('pages/html/' + project.name + '/coverage')
 }
 
 jar {

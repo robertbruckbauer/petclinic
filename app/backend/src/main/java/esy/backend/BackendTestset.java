@@ -10,20 +10,21 @@ import esy.api.invoice.Invoice;
 import esy.api.location.Location;
 import esy.api.product.Product;
 import esy.api.sale.Sale;
-import esy.app.owner.OwnerRepository;
-import esy.app.pet.PetRepository;
-import esy.app.vet.VetRepository;
-import esy.app.visit.VisitRepository;
-import esy.app.pick.PickRepository;
-import esy.app.contact.ContactRepository;
-import esy.app.invoice.InvoiceRepository;
-import esy.app.location.LocationRepository;
-import esy.app.product.ProductRepository;
-import esy.app.sale.SaleRepository;
+import esy.backend.owner.OwnerRepository;
+import esy.backend.pet.PetRepository;
+import esy.backend.vet.VetRepository;
+import esy.backend.visit.VisitRepository;
+import esy.backend.pick.PickRepository;
+import esy.backend.contact.ContactRepository;
+import esy.backend.invoice.InvoiceRepository;
+import esy.backend.location.LocationRepository;
+import esy.backend.product.ProductRepository;
+import esy.backend.sale.SaleRepository;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import jakarta.transaction.Transactional;
@@ -36,6 +37,7 @@ import static java.util.function.Function.identity;
 
 @Slf4j
 @Component
+@ConditionalOnProperty(name = "backend.testset.enabled", havingValue = "true", matchIfMissing = true)
 public class BackendTestset implements CommandLineRunner {
 
     static final List<String> allLoremIpsum = List.of(

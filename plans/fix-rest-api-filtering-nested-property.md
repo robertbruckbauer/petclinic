@@ -4,13 +4,13 @@
 
 Work around a Spring Data REST regression that silently drops nested QueryDSL filter query parameters (e.g. `?address.street=Haupt`), so Spring Data REST + QueryDSL collection filtering works for embedded paths the same way it already works for top-level string properties.
 
-**Status:** Keep this plan as a **ready solution** if product needs nested property filters **before** Spring Data REST ships an upstream fix. The codebase currently stays lean (stock SDR only) and pins the gap with failure-path tests in `FilteringRestApiTest` — implement this plan only when nested queries become necessary earlier than upstream support.
+**Status:** Keep this plan as a **ready solution** if product needs nested property filters **before** Spring Data REST ships an upstream fix. The codebase currently stays lean (stock SDR only) and pins the gap with failure-path tests in `ContactRestApiFilteringTest` — implement this plan only when nested queries become necessary earlier than upstream support.
 
 ## Goal
 
 - Restore nested filter parameters such as `GET /api/contact?address.street=…`, `address.zip`, `address.city`, `address.country` without changing the public query-param shape (keep dotted paths).
 - Keep the existing GH-2572 intent for **top-level** filters: only Jackson-visible properties are filterable; `@JsonProperty` renames still map to persistent names.
-- Prove behaviour with `FilteringRestApiTest` against `Contact` / embedded `Address` and shared `contact.sql` fixtures (move nested cases from the unsupported failure-path MethodSource into the happy path once this workaround is applied).
+- Prove behaviour with `ContactRestApiFilteringTest` against `Contact` / embedded `Address` and shared `contact.sql` fixtures (move nested cases from the unsupported failure-path MethodSource into the happy path once this workaround is applied).
 - Document the pitfall and workaround in the knowledge graph (agents only) so future sessions do not re-discover the silent “returns all rows” failure mode.
 
 ## Problem
@@ -144,7 +144,7 @@ Enrich the three shared contacts with distinct `address_*` (and titles as requir
 
 **File:** `lib/backend-data/src/test/java/esy/rest/FilteringRestApiTest.java`
 
-Same stack as `PagingRestApiTest` / `SortingRestApiTest`.
+Same stack as `ContactRestApiPagingTest` / `ContactRestApiSortingTest`.
 
 When applying this workaround:
 
@@ -176,7 +176,7 @@ mvn -pl lib/backend-data -am test "-Dtest=FilteringRestApiTest,ContactRestApiTes
 
 Expect:
 
-- All `FilteringRestApiTest` nested `address.*` cases green.
+- All `ContactRestApiFilteringTest` nested `address.*` cases green.
 - Top-level name/title and binder cases still green.
 - `ContactRestApiTest.getApiContactById` matches seeded fixture fields.
 
@@ -186,7 +186,7 @@ Optional regression check: temporarily disable the `@Primary` bean and confirm n
 
 - [ ] `NestedPathAwareQuerydslRootResourceInformationHandlerMethodArgumentResolver` present and documented against #2579
 - [ ] `@Primary` bean registered in `EndpointConfiguration`
-- [ ] `FilteringRestApiTest` covers nested `address.*` filters on the happy path and passes
+- [ ] `ContactRestApiFilteringTest` covers nested `address.*` filters on the happy path and passes
 - [ ] Shared `contact.sql` supports nested discrimination; dependent Contact assertions updated
 - [ ] Obsidian note describes the workaround (not “unsupported only”)
 - [ ] No durable documentation links into `plans/`

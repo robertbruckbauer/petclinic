@@ -72,7 +72,7 @@ java --version
 See [java](https://mise.jdx.dev/lang/java.html) for details.
 
 ```sh
-mise use --global gradle@9.4.1
+mise use --global gradle@9.8.2
 gradle --version
 ```
 

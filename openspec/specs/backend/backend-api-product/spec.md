@@ -9,10 +9,10 @@ The Product domain type and its REST and GraphQL APIs.
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.product`
 
-#### Scenario: lib/backend-data Product sources use package path esy.app.product
+#### Scenario: lib/backend-data Product sources use package path esy.backend.product
 - **GIVEN** the Product-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.product`
+- **THEN** they use the package path `esy.backend.product`
 
 ### Requirement: Product entity
 

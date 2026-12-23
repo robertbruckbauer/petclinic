@@ -20,7 +20,7 @@ paths:
         Gateway REST surface for the backend GraphQL mutation `createSale`.
         Creates a sale, resolves or creates customer and point of sale, and creates products in one backend transaction.
       tags:
-        - Order
+        - Sale
       requestBody:
         required: true
         content:
@@ -46,7 +46,7 @@ paths:
         Gateway REST surface for the backend GraphQL mutation `attachInvoice`.
         Attaches an invoice to an existing sale and resolves or creates its recipient contact.
       tags:
-        - Order
+        - Sale
       parameters:
         - name: saleId
           in: path
@@ -79,7 +79,7 @@ paths:
       description: |
         Gateway command that maps to backend `PATCH /api/sale/{id}` with body `{"cancelled": true}` and content type `application/merge-patch+json`.
       tags:
-        - Order
+        - Sale
       parameters:
         - name: saleId
           in: path
@@ -103,7 +103,7 @@ paths:
       description: |
         Gateway REST surface for the backend query `POST /api/sale/by-point-of-sale`.
       tags:
-        - Order
+        - Sale
       requestBody:
         required: true
         content:
@@ -276,13 +276,13 @@ components:
         allRow:
           type: array
           items:
-            $ref: '#/components/schemas/QuerySaleByPointOfSaleRow'
-    QuerySaleByPointOfSaleRow:
+            $ref: '#/components/schemas/QuerySaleByPointOfSalePayloadRow'
+    QuerySaleByPointOfSalePayloadRow:
       type: object
       required:
         - pointOfSale
         - invoiceStatus
-        - orderCount
+        - totalNumber
         - totalAmount
       properties:
         pointOfSale:
@@ -290,13 +290,13 @@ components:
         invoiceStatus:
           type: integer
           enum: [0, 1]
-        orderCount:
+        totalNumber:
           type: integer
           format: int64
         totalAmount:
           type: integer
           format: int64
 tags:
-  - name: Order
+  - name: Sale
     description: Sale operations exposed by the gateway
  

@@ -9,10 +9,10 @@ The Location domain type and its REST and GraphQL APIs.
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.location`
 
-#### Scenario: lib/backend-data Location sources use package path esy.app.location
+#### Scenario: lib/backend-data Location sources use package path esy.backend.location
 - **GIVEN** the Location-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.location`
+- **THEN** they use the package path `esy.backend.location`
 
 ### Requirement: Location entity
 

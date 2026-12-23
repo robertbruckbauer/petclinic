@@ -52,25 +52,22 @@ jobs:
       # tag::setup-gradle[]
       - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: "9.4.1"
+          gradle-version: "9.8.2"
       # end::setup-gradle[]
 
       - name: Check Version
         run: gradle versionTag versionCheck
 
-      - name: Build Java
+      - name: Build and Test
         run: |
           gradle spotlessCheck
-          gradle build --parallel
+          gradle build buildImage --parallel
 
       - name: Build Reports
         run: gradle testReport coverageReport --parallel
 
       - name: Build Pages
         run: gradle pages
-
-      - name: Build Images
-        run: gradle buildImage
 
       # tag::pages[]
       # https://github.com/actions/upload-artifact

@@ -9,10 +9,10 @@ The Invoice domain type and its REST and GraphQL APIs.
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.invoice`
 
-#### Scenario: lib/backend-data Invoice sources use package path esy.app.invoice
+#### Scenario: lib/backend-data Invoice sources use package path esy.backend.invoice
 - **GIVEN** the Invoice-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.invoice`
+- **THEN** they use the package path `esy.backend.invoice`
 
 ### Requirement: Invoice entity
 
@@ -143,11 +143,11 @@ There are no root GraphQL Query operations for Invoice (`allInvoice` list query,
 Invoices are attached to an existing `Sale` through the GraphQL mutation `attachInvoice` under `/api/graphql`.
 
 #### Scenario: `attachInvoice` creates an invoice for a sale with a recipient in one transaction
-- **GIVEN** an `orderId` and an `AttachInvoiceInput` with mandatory non-blank `title` and a `recipient` input
-- **WHEN** the GraphQL mutation `attachInvoice(orderId: …, input: …)` is executed
+- **GIVEN** a `saleId` and an `AttachInvoiceInput` with mandatory non-blank `title` and a `recipient` input
+- **WHEN** the GraphQL mutation `attachInvoice(saleId: …, input: …)` is executed
 - **THEN**
   - a new `Invoice` is created and attached to that `Sale`
-  - the mutation fails if no `Sale` exists for `orderId`
+  - the mutation fails if no `Sale` exists for `saleId`
   - the mutation fails if that `Sale` already has an `Invoice`
   - the mutation fails if `title` is blank or empty
   - if `recipient.id` is absent, a new `Contact` is created from the input properties

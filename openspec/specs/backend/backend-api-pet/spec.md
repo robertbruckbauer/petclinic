@@ -9,10 +9,10 @@ The Pet domain type and its REST and GraphQL APIs.
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.pet`
 
-#### Scenario: lib/backend-data Pet sources use package path esy.app.pet
+#### Scenario: lib/backend-data Pet sources use package path esy.backend.pet
 - **GIVEN** the Pet-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.pet`
+- **THEN** they use the package path `esy.backend.pet`
 
 ### Requirement: Pet entity
 

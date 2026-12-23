@@ -9,10 +9,10 @@ The Contact domain type and its REST and GraphQL APIs.
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.contact`
 
-#### Scenario: lib/backend-data Contact sources use package path esy.app.contact
+#### Scenario: lib/backend-data Contact sources use package path esy.backend.contact
 - **GIVEN** the Contact-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.contact`
+- **THEN** they use the package path `esy.backend.contact`
 
 ### Requirement: Contact entity
 

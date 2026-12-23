@@ -9,10 +9,10 @@ The Sale domain type and its REST and GraphQL APIs.
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.sale`
 
-#### Scenario: lib/backend-data Sale sources use package path esy.app.sale
+#### Scenario: lib/backend-data Sale sources use package path esy.backend.sale
 - **GIVEN** the Sale-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.sale`
+- **THEN** they use the package path `esy.backend.sale`
 
 ### Requirement: Sale entity
 
@@ -259,9 +259,9 @@ A sale summary by point of sale and invoice presence supports operational overvi
 - **THEN**
   - the request is handled by `POST /api/sale/by-point-of-sale`
   - the response is `200 OK` with a JSON body that contains a `allRow` collection
-  - each element of `allRow` has `pointOfSale`, `invoiceStatus`, `orderCount`, and `totalAmount`
+  - each element of `allRow` has `pointOfSale`, `invoiceStatus`, `totalNumber`, and `totalAmount`
   - rows are grouped by point of sale and invoice status
-  - `orderCount` is computed with `COUNT(DISTINCT sale.id)` so product lines do not inflate the count
+  - `totalNumber` is computed with `COUNT(DISTINCT sale.id)` so product lines do not inflate the count
   - `totalAmount` is the coalesced `SUM(product.amount)` for that group
 
 #### Scenario: `by-point-of-sale` classifies each group by invoice presence

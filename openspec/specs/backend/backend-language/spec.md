@@ -63,4 +63,4 @@ This matches the artifact naming in root `AGENTS.md` for `app/backend`.
 #### Scenario: backend entrypoint scans the esy base package
 - **GIVEN** `BackendRunner` is annotated as a Spring Boot application
 - **WHEN** component scanning is configured
-- **THEN** it includes the base package path `esy` so types under `esy.app` and sibling packages are loaded
+- **THEN** it includes the base package path `esy` so types under `esy.backend` and sibling packages are loaded
