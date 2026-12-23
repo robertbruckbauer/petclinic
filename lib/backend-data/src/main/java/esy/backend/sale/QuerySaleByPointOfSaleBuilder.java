@@ -7,7 +7,7 @@ import esy.api.location.QLocation;
 import esy.api.product.QProduct;
 import esy.api.sale.QSale;
 import esy.dto.retail.QuerySaleByPointOfSaleInput;
-import esy.dto.retail.QuerySaleByPointOfSaleRow;
+import esy.dto.retail.QuerySaleByPointOfSalePayloadRow;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -30,7 +30,7 @@ public class QuerySaleByPointOfSaleBuilder {
 
     private final EntityManager entityManager;
 
-    public List<QuerySaleByPointOfSaleRow> fetch(final QuerySaleByPointOfSaleInput input) {
+    public List<QuerySaleByPointOfSalePayloadRow> fetch(final QuerySaleByPointOfSaleInput input) {
         final var invoiceStatusInput = input.getInvoiceStatus();
         final var requestedInvoiceStatus = invoiceStatusInput == null ? null : invoiceStatusInput.getValue();
         if (requestedInvoiceStatus != null
@@ -44,16 +44,18 @@ public class QuerySaleByPointOfSaleBuilder {
         final var invoice = QInvoice.invoice;
         final var invoiceStatus = Expressions.numberTemplate(Integer.class,
                 "case when {0} is null then 1 else 0 end", invoice.id);
-        final var saleCount = sale.id.countDistinct();
+        final var totalNumber = sale.id.countDistinct();
         final var totalAmount = Expressions.numberTemplate(Long.class, "coalesce(sum({0}), 0L)", product.amount);
+        // tag::query[]
         final var query = new JPAQueryFactory(entityManager)
-                .select(location.externalId, invoiceStatus, saleCount, totalAmount)
+                .select(location.externalId, invoiceStatus, totalNumber, totalAmount)
                 .from(sale)
                 .join(sale.pointOfSale, location)
                 .leftJoin(sale.allProduct, product)
                 .leftJoin(invoice).on(invoice.sale.eq(sale))
                 .groupBy(location.externalId, invoiceStatus)
                 .orderBy(location.externalId.asc(), invoiceStatus.asc());
+        // end::query[]
         final var pointOfSaleExternalId = input.getPointOfSaleExternalId();
         if (pointOfSaleExternalId != null) {
             query.where(location.externalId.eq(pointOfSaleExternalId));
@@ -62,10 +64,10 @@ public class QuerySaleByPointOfSaleBuilder {
             query.where(requestedInvoiceStatus == INVOICE_STATUS_NONE ? invoice.id.isNull() : invoice.id.isNotNull());
         }
         return query.fetch().stream()
-                .map(tuple -> new QuerySaleByPointOfSaleRow(
+                .map(tuple -> new QuerySaleByPointOfSalePayloadRow(
                         tuple.get(location.externalId),
-                        QuerySaleByPointOfSaleRow.InvoiceStatusEnum.fromValue(tuple.get(invoiceStatus)),
-                        tuple.get(saleCount),
+                        QuerySaleByPointOfSalePayloadRow.InvoiceStatusEnum.fromValue(tuple.get(invoiceStatus)),
+                        tuple.get(totalNumber),
                         tuple.get(totalAmount)))
                 .toList();
     }

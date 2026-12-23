@@ -136,12 +136,12 @@ class RetailControllerTest {
 
     private void assertSummary(final QuerySaleByPointOfSalePayload payload, final long saleCount, final long invoiceCount) {
         final var allRowInvoiced = payload.getAllRow().stream()
-                .filter(row -> row.getInvoiceStatus() == QuerySaleByPointOfSaleRow.InvoiceStatusEnum.NUMBER_0)
-                .mapToLong(QuerySaleByPointOfSaleRow::getOrderCount)
+                .filter(row -> row.getInvoiceStatus() == QuerySaleByPointOfSalePayloadRow.InvoiceStatusEnum.NUMBER_0)
+                .mapToLong(QuerySaleByPointOfSalePayloadRow::getTotalNumber)
                 .sum();
         final var allRowNotInvoiced = payload.getAllRow().stream()
-                .filter(row -> row.getInvoiceStatus() == QuerySaleByPointOfSaleRow.InvoiceStatusEnum.NUMBER_1)
-                .mapToLong(QuerySaleByPointOfSaleRow::getOrderCount)
+                .filter(row -> row.getInvoiceStatus() == QuerySaleByPointOfSalePayloadRow.InvoiceStatusEnum.NUMBER_1)
+                .mapToLong(QuerySaleByPointOfSalePayloadRow::getTotalNumber)
                 .sum();
         assertEquals(invoiceCount, allRowInvoiced);
         assertEquals(saleCount - invoiceCount, allRowNotInvoiced);

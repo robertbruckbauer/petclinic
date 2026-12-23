@@ -453,22 +453,10 @@ It does not change any data.
 The request body is a JSON object with optional filters.
 The response is a JSON object with the collection `allRow`.
 
-.Input
+.Query
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-api/build/generated/openapi/dto/retail/src/main/java/esy/dto/retail/QuerySaleByPointOfSaleInput.java[indent=0]
-----
-
-.Payload
-[source,java,options="nowrap"]
-----
-include::{projectdir}/lib/backend-api/build/generated/openapi/dto/retail/src/main/java/esy/dto/retail/QuerySaleByPointOfSalePayload.java[indent=0]
-----
-
-.Row
-[source,java,options="nowrap"]
-----
-include::{projectdir}/lib/backend-api/build/generated/openapi/dto/retail/src/main/java/esy/dto/retail/QuerySaleByPointOfSaleRow.java[indent=0]
+include::{projectdir}/lib/backend-data/src/main/java/esy/backend/sale/QuerySaleByPointOfSaleBuilder.java[tags=query,indent=0]
 ----
 
 This operation reports `Ok` or code 200 if the summary was successfully loaded.
