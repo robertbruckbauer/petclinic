@@ -11,6 +11,8 @@ import esy.dto.retail.CreateSaleProductInput;
 import esy.dto.retail.QuerySaleByPointOfSaleInput;
 import esy.dto.retail.QuerySaleByPointOfSalePayload;
 import esy.dto.retail.QuerySaleByPointOfSaleRow;
+import esy.gateway.EndpointConfiguration;
+import esy.gateway.EndpointRestControllerAdvice;
 import esy.rest.JsonJpaMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -51,7 +53,9 @@ class RetailControllerTest {
     private final RestClient.Builder builder = RestClient.builder();
     private final MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
     private final AnnotationConfigApplicationContext context = createContext(builder);
-    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(context.getBean(RetailController.class)).build();
+    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(context.getBean(RetailController.class))
+            .setControllerAdvice(context.getBean(EndpointRestControllerAdvice.class))
+            .build();
 
     private static AnnotationConfigApplicationContext createContext(final RestClient.Builder builder) {
         final var context = new AnnotationConfigApplicationContext();
@@ -59,7 +63,9 @@ class RetailControllerTest {
                 "testEnvironment",
                 Map.of("SERVER_BACKEND_BASE_URL", BACKEND_URL)));
         context.registerBean(ObjectMapper.class, () -> JsonMapper.builder().build());
-        context.registerBean(RestClient.Builder.class, () -> builder);
+        context.registerBean("restClientBuilder", RestClient.Builder.class, () -> builder);
+        context.register(EndpointConfiguration.class);
+        context.registerBean(EndpointRestControllerAdvice.class);
         context.registerBean(RetailController.class);
         context.refresh();
         return context;

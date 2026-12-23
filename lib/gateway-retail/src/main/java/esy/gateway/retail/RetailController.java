@@ -1,27 +1,21 @@
 package esy.gateway.retail;
 
 import esy.dto.retail.*;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatusCode;
+import esy.rest.OpenApiRestControllerBase;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientResponseException;
-import org.springframework.web.server.ResponseStatusException;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.Map;
 import java.util.UUID;
 
 @RestController
-public class RetailController implements RetailApi {
+public class RetailController extends OpenApiRestControllerBase implements RetailApi {
 
     private static final String API_SALE_PATH = "/api/sale";
 
-    private static final String GRAPHQL_PATH = "/graphql";
     private static final String CREATE_SALE_MUTATION = """
             mutation CreateSale($input: CreateSaleInput!) {
               createSale(input: $input) {
@@ -40,15 +34,10 @@ public class RetailController implements RetailApi {
             }
             """;
 
-    private final RestClient backend;
-    private final ObjectMapper objectMapper;
-
     public RetailController(
-            @Value("${server.backend.base-url}") final String backendBaseUrl,
-            final ObjectMapper objectMapper,
-            final RestClient.Builder restClientBuilder) {
-        this.backend = restClientBuilder.baseUrl(backendBaseUrl).build();
-        this.objectMapper = objectMapper;
+            final RestClient backend,
+            final ObjectMapper objectMapper) {
+        super(backend, objectMapper);
     }
 
     @Override
@@ -73,65 +62,24 @@ public class RetailController implements RetailApi {
 
     @Override
     public ResponseEntity<CancelSalePayload> cancelSale(final UUID saleId) {
-        backend.patch()
+        executePatch(request -> request
                 .uri(API_SALE_PATH + "/{id}", saleId)
                 .contentType(MediaType.parseMediaType("application/merge-patch+json"))
                 .body(Map.of("cancelled", true))
                 .retrieve()
-                .toBodilessEntity();
+                .toBodilessEntity());
         return ResponseEntity.ok(new CancelSalePayload(saleId));
     }
 
     @Override
     public ResponseEntity<QuerySaleByPointOfSalePayload> queryAllSaleByPointOfSale(
             final QuerySaleByPointOfSaleInput querySaleByPointOfSaleInput) {
-        return ResponseEntity.ok(backend.post()
+        return ResponseEntity.ok(executePost(request -> request
                 .uri(API_SALE_PATH + "/by-point-of-sale")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(querySaleByPointOfSaleInput)
                 .retrieve()
-                .body(QuerySaleByPointOfSalePayload.class));
+                .body(QuerySaleByPointOfSalePayload.class)));
     }
 
-    @ExceptionHandler(RestClientResponseException.class)
-    public ResponseEntity<Void> forwardBackendStatus(final RestClientResponseException exception) {
-        return ResponseEntity.status(exception.getStatusCode()).build();
-    }
-
-    private <T> T executeGraphQlMutation(
-            final String query,
-            final Map<String, ?> variables,
-            final String fieldName,
-            final Class<T> payloadType) {
-        final var response = backend.post()
-                .uri(GRAPHQL_PATH)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("query", query, "variables", variables))
-                .retrieve()
-                .body(JsonNode.class);
-        if (response == null) {
-            throw new IllegalStateException("Backend GraphQL response is empty");
-        }
-        throwForGraphQlErrors(response);
-        final var payload = response.path("data").path(fieldName);
-        if (!payload.isObject()) {
-            throw new IllegalStateException("Backend GraphQL response is missing " + fieldName);
-        }
-        return objectMapper.treeToValue(payload, payloadType);
-    }
-
-    private static void throwForGraphQlErrors(final JsonNode response) {
-        final var errors = response.path("errors");
-        if (!errors.isArray() || errors.isEmpty()) {
-            return;
-        }
-        final var firstError = errors.get(0);
-        final var statusNode = firstError.path("extensions").path("status");
-        if (!statusNode.isIntegralNumber() || !statusNode.canConvertToInt()) {
-            throw new IllegalStateException("Backend GraphQL error has no HTTP status");
-        }
-        throw new ResponseStatusException(
-                HttpStatusCode.valueOf(statusNode.intValue()),
-                firstError.path("message").asString());
-    }
 }
