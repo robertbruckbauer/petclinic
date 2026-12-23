@@ -1,7 +1,6 @@
 package esy.backend;
 
 import com.microsoft.playwright.Playwright;
-import esy.ServerApiAssertion;
 import esy.rest.JsonJpaMapper;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Tag;
@@ -17,7 +16,8 @@ import java.util.Map;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("slow")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -71,7 +71,7 @@ public class BackendRunnerTest {
     @Test
     void restApi() {
         try (final var playwright = playwright()) {
-            final var assertion = new ServerApiAssertion(playwright, toBackendUrl(""));
+            final var assertion = new BackendTestsetAssertion(playwright, toBackendUrl(""));
             assertion.assertEnumSkill();
             assertion.assertEnumSpecies();
             assertion.assertOwner();

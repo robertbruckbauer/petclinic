@@ -9,10 +9,10 @@ The Vet domain type and its REST and GraphQL APIs.
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.vet`
 
-#### Scenario: lib/backend-data Vet sources use package path esy.app.vet
+#### Scenario: lib/backend-data Vet sources use package path esy.backend.vet
 - **GIVEN** the Vet-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.vet`
+- **THEN** they use the package path `esy.backend.vet`
 
 ### Requirement: Vet entity
 

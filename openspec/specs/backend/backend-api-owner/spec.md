@@ -9,10 +9,10 @@ The Owner domain type and its REST and GraphQL APIs.
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.owner`
 
-#### Scenario: lib/backend-data Owner sources use package path esy.app.owner
+#### Scenario: lib/backend-data Owner sources use package path esy.backend.owner
 - **GIVEN** the Owner-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.owner`
+- **THEN** they use the package path `esy.backend.owner`
 
 ### Requirement: Owner entity
 

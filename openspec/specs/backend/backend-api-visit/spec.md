@@ -9,10 +9,10 @@ The Visit domain type and its REST and GraphQL APIs.
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.visit`
 
-#### Scenario: lib/backend-data Visit sources use package path esy.app.visit
+#### Scenario: lib/backend-data Visit sources use package path esy.backend.visit
 - **GIVEN** the Visit-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.visit`
+- **THEN** they use the package path `esy.backend.visit`
 
 ### Requirement: Visit entity
 

@@ -1,5 +1,7 @@
 plugins {
     id 'java-library'
+    id 'eclipse'
+    id 'jacoco'
     id 'io.spring.dependency-management'
     id 'org.springframework.boot'
     id 'com.diffplug.spotless'
@@ -21,6 +23,9 @@ spotless {
 
 dependencies {
     api project(':lib:gateway-base')
+    // https://projectlombok.org
+    implementation('org.projectlombok:lombok')
+    annotationProcessor('org.projectlombok:lombok')
 }
 dependencies {
     // https://spring.io/projects/spring-boot
@@ -38,6 +43,21 @@ test {
     reports {
         html.required = true
     }
+    jacoco {
+        enabled = true
+    }
+}
+
+jacocoTestReport {
+    mustRunAfter test
+    classDirectories.setFrom(files(classDirectories.files.collect {
+        fileTree(dir: it, exclude: ['**/Q*.class'])
+    }))
+    reports {
+        csv.required = false
+        html.required = true
+        xml.required = true
+    }
 }
 
 tasks.register('testReport', Copy) {
@@ -45,6 +65,13 @@ tasks.register('testReport', Copy) {
     mustRunAfter 'test'
     from layout.buildDirectory.dir('reports/tests/test')
     into rootProject.layout.projectDirectory.dir('pages/html/' + project.name + '/test')
+}
+
+tasks.register('coverageReport', Copy) {
+    group = 'verification'
+    dependsOn 'jacocoTestReport'
+    from layout.buildDirectory.dir('reports/jacoco/test/html')
+    into rootProject.layout.projectDirectory.dir('pages/html/' + project.name + '/coverage')
 }
 
 jar {

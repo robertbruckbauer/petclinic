@@ -16,7 +16,7 @@ Backend services use the autoconfiguration capabilities provides by _Spring Boot
 .configuration
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/EndpointConfiguration.java[tags=configuration,indent=0]
+include::{projectdir}/lib/backend-data/src/main/java/esy/backend/EndpointConfiguration.java[tags=configuration,indent=0]
 ----
 
 A `@PropertySource` annotation tells Spring where to find the properties file.
@@ -28,7 +28,7 @@ A customizer bean configures `Jackson` for reading and writing JSON structures.
 .jacksonCustomizer
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/EndpointConfiguration.java[tags=jacksonCustomizer,indent=0]
+include::{projectdir}/lib/backend-data/src/main/java/esy/backend/EndpointConfiguration.java[tags=jacksonCustomizer,indent=0]
 ----
 
 A configurer bean configures message converters, argument resolvers, formatters, 
@@ -37,7 +37,7 @@ CORS, interceptors, path matching or content negotiation.
 .webMvcConfigurer
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/EndpointConfiguration.java[tags=webMvcConfigurer,indent=0]
+include::{projectdir}/lib/backend-data/src/main/java/esy/backend/EndpointConfiguration.java[tags=webMvcConfigurer,indent=0]
 ----
 
 A customizer bean configures security for static resources and actuator health endpoints for the REST endpoints.
@@ -45,7 +45,7 @@ A customizer bean configures security for static resources and actuator health e
 .securityCustomizer
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/SecurityConfiguration.java[tags=securityCustomizer,indent=0]
+include::{projectdir}/lib/backend-data/src/main/java/esy/backend/SecurityConfiguration.java[tags=securityCustomizer,indent=0]
 ----
 
 A customizer bean configures security filters for the REST endpoints.
@@ -53,7 +53,7 @@ A customizer bean configures security filters for the REST endpoints.
 .securityFilterChain
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/SecurityConfiguration.java[tags=securityFilterChain,indent=0]
+include::{projectdir}/lib/backend-data/src/main/java/esy/backend/SecurityConfiguration.java[tags=securityFilterChain,indent=0]
 ----
 
 A configurer bean configures the behavior of auto-exposed REST endpoints.
@@ -61,7 +61,7 @@ A configurer bean configures the behavior of auto-exposed REST endpoints.
 .repositoryRestConfigurer
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/EndpointConfiguration.java[tags=repositoryRestConfigurer,indent=0]
+include::{projectdir}/lib/backend-data/src/main/java/esy/backend/EndpointConfiguration.java[tags=repositoryRestConfigurer,indent=0]
 ----
 
 Stock Spring Data REST deep-merges nested `@Embeddable` JSON in place, so owner setters never run on merge-patch.
@@ -70,7 +70,7 @@ This project wires `JsonJpaDomainObjectReader` (fork of `DomainObjectReader` in 
 .domainObjectReader
 [source,java,options="nowrap"]
 ----
-include::{projectdir}/lib/backend-data/src/main/java/esy/EndpointConfiguration.java[tags=domainObjectReader,indent=0]
+include::{projectdir}/lib/backend-data/src/main/java/esy/backend/EndpointConfiguration.java[tags=domainObjectReader,indent=0]
 ----
 
 == Implementation

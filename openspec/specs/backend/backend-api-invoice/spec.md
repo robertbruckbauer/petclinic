@@ -9,10 +9,10 @@ The Invoice domain type and its REST and GraphQL APIs.
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.invoice`
 
-#### Scenario: lib/backend-data Invoice sources use package path esy.app.invoice
+#### Scenario: lib/backend-data Invoice sources use package path esy.backend.invoice
 - **GIVEN** the Invoice-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.invoice`
+- **THEN** they use the package path `esy.backend.invoice`
 
 ### Requirement: Invoice entity
 

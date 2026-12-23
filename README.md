@@ -70,11 +70,6 @@ Generate gateway API interfaces from the contracts in `openapi/`.
 
 ```
 
-```sh
-./gradlew pages
-
-```
-
 Copy JUnit HTML test reports into `pages/html/{module}/test` (run after `test`).
 
 ```sh
@@ -86,6 +81,11 @@ Copy JaCoCo HTML coverage reports into `pages/html/{module}/coverage` (run after
 
 ```sh
 ./gradlew coverageReport
+
+```
+
+```sh
+./gradlew pages
 
 ```
 

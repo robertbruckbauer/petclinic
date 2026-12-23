@@ -11,10 +11,10 @@ Ping endpoints do not use `ETag` / `If-Match` concurrency control and disable se
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.ping`
 
-#### Scenario: lib/backend-data Ping sources use package path esy.app.ping
+#### Scenario: lib/backend-data Ping sources use package path esy.backend.ping
 - **GIVEN** the Ping-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.ping`
+- **THEN** they use the package path `esy.backend.ping`
 
 ### Requirement: Ping entity
 

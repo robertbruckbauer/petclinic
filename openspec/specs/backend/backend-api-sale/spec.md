@@ -9,10 +9,10 @@ The Sale domain type and its REST and GraphQL APIs.
 - **WHEN** their package declarations are examined
 - **THEN** they use the package path `esy.api.sale`
 
-#### Scenario: lib/backend-data Sale sources use package path esy.app.sale
+#### Scenario: lib/backend-data Sale sources use package path esy.backend.sale
 - **GIVEN** the Sale-related Java sources in `lib/backend-data` are inspected
 - **WHEN** their package declarations are examined
-- **THEN** they use the package path `esy.app.sale`
+- **THEN** they use the package path `esy.backend.sale`
 
 ### Requirement: Sale entity
 
