@@ -86,7 +86,7 @@ java.exe --version
 See [java](https://mise.jdx.dev/lang/java.html) for details.
 
 ```powershell
-mise use --global gradle@9.4.1
+mise use --global gradle@9.8.2
 gradle.exe --version
 ```
 
