@@ -45,7 +45,7 @@ test {
     dependsOn ':app:backend:buildImage'
     inputs.files(project(':app:backend').sourceSets.main.runtimeClasspath)
     inputs.file(project(':app:backend').file('build.gradle'))
-    systemProperty 'backend.image', "${project(':app:backend').SERVER_IMAGE}:${project(':app:backend').SERVER_TAG}"
+    systemProperty 'server.backend.image', "${project(':app:backend').SERVER_IMAGE}:${project(':app:backend').SERVER_TAG}"
     filter {
         failOnNoMatchingTests = false
     }

@@ -58,19 +58,16 @@ jobs:
       - name: Check Version
         run: gradle versionTag versionCheck
 
-      - name: Build Java
+      - name: Build and Test
         run: |
           gradle spotlessCheck
-          gradle build --parallel
+          gradle build buildImage --parallel
 
       - name: Build Reports
         run: gradle testReport coverageReport --parallel
 
       - name: Build Pages
         run: gradle pages
-
-      - name: Build Images
-        run: gradle buildImage
 
       # tag::pages[]
       # https://github.com/actions/upload-artifact

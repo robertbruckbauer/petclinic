@@ -27,7 +27,7 @@ public @interface OpenApiTest {
 
         @Bean(initMethod = "start", destroyMethod = "stop")
         GenericContainer<?> backendContainer() {
-            return new GenericContainer<>(DockerImageName.parse(System.getProperty("backend.image")))
+            return new GenericContainer<>(DockerImageName.parse(System.getProperty("server.backend.image")))
                     .withExposedPorts(8080)
                     .withEnv("SPRING_DATASOURCE_URL", "jdbc:hsqldb:mem:db")
                     .waitingFor(Wait.forHttp("/actuator/health/readiness").forStatusCode(200)
