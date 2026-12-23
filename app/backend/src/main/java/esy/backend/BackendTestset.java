@@ -24,6 +24,7 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import jakarta.transaction.Transactional;
@@ -36,6 +37,7 @@ import static java.util.function.Function.identity;
 
 @Slf4j
 @Component
+@ConditionalOnProperty(name = "backend.testset.enabled", havingValue = "true", matchIfMissing = true)
 public class BackendTestset implements CommandLineRunner {
 
     static final List<String> allLoremIpsum = List.of(

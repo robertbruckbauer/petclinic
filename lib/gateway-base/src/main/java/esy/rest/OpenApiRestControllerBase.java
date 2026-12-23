@@ -16,7 +16,7 @@ import java.util.function.Function;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class OpenApiRestControllerBase {
 
-    private static final String GRAPHQL_PATH = "/graphql";
+    private static final String GRAPHQL_PATH = "/api/graphql";
 
     private final RestClient backend;
     private final ObjectMapper objectMapper;
