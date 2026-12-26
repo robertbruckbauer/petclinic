@@ -9,28 +9,26 @@ You MUST NOT create or rebuild a pitch if even one of the preconditions is not m
 
 ### Confirm the slide master is available locally
 
-The normative slide master is described on the Confluence page [PowerPoint & Word templates](https://gofore.atlassian.net/wiki/x/t1ToNQ).
-Expect a local copy of the `.potx` (typically under the user's Downloads or another path the user names).
-Locate the `.potx` on disk before any COM work.
+Use `pitch/slide-master.potx` in this repository as the slide master.
+Confirm that the file exists before any COM work.
 Refuse to invent a blank presentation.
-Ask for the slide master.
+If the master is missing, stop and ask the user for guidance.
 
-### Obtain pitch title and planned date
+### Obtain pitch title
 
-Ask for a **pitch title** (short, human-readable) and a **planned date** for the presentation (calendar date of the talk or release).
-Do not invent either value.
-From the answers, derive:
+Ask for a **pitch title** (short, human-readable).
+Do not invent a title or require a presentation date.
+From the title, derive:
 
 | Placeholder | Rule | Example |
 |---|---|---|
 | `{PitchTitle}` | Title as given (may include spaces) | `first look` |
 | `{PitchSlug}` | Lower-case kebab-case of the title (letters/digits only; spaces → `-`) | `first-look` |
-| `{PitchDate}` | `yyyyMMdd` from the planned date | `20261123` |
-| `{PitchDir}` | `pitch/{PitchDate}-{PitchSlug}` relative to the pitch-hosting repo root | `pitch/20261123-first-look-architecture` |
+| `{PitchDir}` | `pitch/{PitchSlug}` relative to the pitch-hosting repo root | `pitch/first-look-architecture` |
 | `{DeckName}` | `{PitchSlug}.pptx` | `first-look-architecture.pptx` |
-| `{TemplatePath}` | Absolute path to the local `.potx` | `C:\Users\…\Downloads\template_2026_V1.potx` |
+| `{TemplatePath}` | Absolute path to `pitch/slide-master.potx` in the pitch-hosting repository | `C:\repo\pitch\slide-master.potx` |
 
-Refuse to proceed if title or date is ambiguous.
+Refuse to proceed if the title is ambiguous.
 
 ### Confirm PowerPoint COM can run
 
@@ -54,7 +52,8 @@ Do not write the `.pptx` outside `{PitchDir}`.
 
 ### Scaffold `build-pptx.ps1`
 
-Baseline approach: PowerShell drives PowerPoint via COM (`PowerPoint.Application`), opens `{TemplatePath}`, builds slides from custom layouts, saves `{DeckName}` beside the script (`Join-Path $PSScriptRoot '{DeckName}'`).
+Baseline approach: PowerShell drives PowerPoint via COM (`PowerPoint.Application`), applies `{TemplatePath}`, builds slides from custom layouts, and saves `{DeckName}` beside the script (`Join-Path $PSScriptRoot '{DeckName}'`).
+Resolve the shared template relative to the script directory (`Join-Path (Split-Path $PSScriptRoot -Parent) 'slide-master.potx'`), rather than using a user-specific absolute path.
 
 Use the palette and typography from the slide master.
 

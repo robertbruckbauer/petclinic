@@ -1,0 +1,75 @@
+﻿= Petclinic entity model
+:plantuml-format: png
+
+Simple UML class diagram of the Petclinic domain.
+Sale is the central aggregate.
+Laid out left-to-right (landscape) to fit the 16:9 slide.
+Option sits to the left of Sale.
+
+[plantuml, entities, png]
+----
+@startuml
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #3B3F41
+  FontName Tahoma
+  FontColor #3B3F41
+  HeaderBackgroundColor #F5F5F5
+}
+skinparam stereotype {
+  CBackgroundColor #FFF3C4
+}
+
+class Sale <<entity>> #FFD631 {
+  + externalId : String
+  + allLabel : SortedSet<String>
+}
+
+class Product <<entity>> {
+  + rank : int
+  + amount : int
+  + externalId : String
+}
+
+class Invoice <<entity>> {
+  + title : String
+}
+
+class Contact <<entity>> {
+  + name : String
+  + title : String
+}
+
+class Location <<entity>> {
+  + externalId : String
+}
+
+class Address <<embeddable>> #FFF3C4 {
+  + street : String
+  + zip : String
+  + city : String
+  + country : String
+}
+
+class Option <<embeddable>> #FFF3C4 {
+  + key : String
+  + value : String
+}
+
+' Rank Option left of Sale; composition diamond stays on Sale
+Option "*" --* "1" Sale : allOption
+
+Sale "1" *-- "*" Product : allProduct
+Sale "1" *-- "0..1" Invoice : invoice
+Sale "*" --> "1" Contact : customer
+Sale "*" --> "1" Location : pointOfSale
+
+Invoice "*" --> "1" Contact : recipient
+
+Contact "1" *-- "0..1" Address : address
+
+@enduml
+----
