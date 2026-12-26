@@ -1,0 +1,321 @@
+﻿---
+name: Petclinic architecture deep-dive PPTX
+overview: Current-state plan for the English Petclinic prototype architecture deep-dive deck, matching pitch/first-look-architecture/build-pptx.ps1.
+status: implemented
+updated: 2026-12-24
+---
+
+# Petclinic architecture deep-dive — presentation plan
+
+This plan describes the **current** slide deck and generator. It stays in sync with [build-pptx.ps1](build-pptx.ps1); it is not a changelog.
+
+## Purpose and framing
+
+- **Use:** Technical architecture deep-dive for the Petclinic prototype (decision support for patterns and delivery model).
+- **Slide language:** English (titles, cards, quotes, body).
+- **Speaker notes:** German — speaker-only extras (gaps, ADR ids, timing, honesty cues). Do not restate the English face. Prefer full words over casual abbreviations; keep established technical acronyms.
+- **Look ahead:** Slide faces sketch the **target** architecture; prototype/documentation gaps live in **speaker notes** only (except the explicit status slides “Working now” / “Comming soon”).
+- **Framing:** Petclinic is the prototype — no legacy-system cutover narrative.
+
+### Sources
+
+| Role | Path |
+|---|---|
+| Slide master | [`../slide-master.potx`](../slide-master.potx) |
+| Architecture | [`arc42/`](../../arc42/) in this repository |
+| Generator | [build-pptx.ps1](build-pptx.ps1) |
+| Output | [first-look-architecture.pptx](first-look-architecture.pptx) |
+
+---
+
+## Architecture narrative
+
+```mermaid
+flowchart LR
+  Partners[Partners_and_Channels] --> Gateways[Gateways_OpenAPI_ISP]
+  Gateways -->|"mTLS_validated_mapping"| Backend[Monolithic_Resource_Server]
+  Backend --> DB[(PostgreSQL_memory_rich)]
+  Gateways -.->|"horizontal_auto_scale"| Gateways
+  Backend -.->|"few_fat_instances_vertical"| Backend
+```
+
+- **Backend:** Heavy Spring Boot resource server + memory-rich DB; **few instances (≥3)**; essentially **vertical** scale.
+- **Gateways:** Lightweight deployables that **implement the Adapter pattern** (anti-corruption). Contract-first OpenAPI, use-case-specific APIs (REST/SOAP/RabbitMQ…); validate + map to domain; **horizontal / auto scale** at partner peaks.
+- **Terminology:** Component = **Gateway**; pattern = **Adapter**.
+- **ISP outward = Gateways.** **Internal API triad:** REST (single-table) · GraphQL (cross-table) · jOOQ (optimized queries).
+
+### Goals (order used for slide sorting)
+
+1. Scalability by design
+2. Use-case ISP
+3. Modern delivery
+4. Debuggable & observable
+5. Security by design
+
+### Architecture drivers (starting point)
+
+1. **Scalability and resilience** — vertical-only, reporting load, peak/region growth
+2. **Avoid model debt** — cancel-correction graph; Sale/Permission mix; attribute/entity soup
+3. **External APIs with use-case semantics** — catch-all mutations; KeyValue/attribute bags
+
+### Narrative rules
+
+1. Claim **dual scaling**, not backend microservices as the scale story.
+2. Petclinic is the **prototype** — no legacy-system cutover narrative.
+3. Do not present Sale/Permission split as implemented.
+4. Say **Gateway**; explain it implements **Adapter**.
+
+---
+
+## Visual language and tooling
+
+### Keep it simple
+
+Prefer **title + few shapes/images**. Avoid chips, cards, and extra body text unless the slide needs them. Picture slides stay title + one image.
+
+### Template and file size
+
+- PowerPoint COM: `Presentations.Add` + `ApplyTemplate(../slide-master.potx)`.
+- Prune photo-heavy custom layouts (lean PPTX, ~115 KB).
+- Lean layouts only (primarily **Title only**).
+- Prefer editable Consolas code fragments (`Add-CodeFragment`) over screenshots for trees and short code; keep lean PNG/SVG only when a diagram cannot be text.
+- Card grids end at **≤ 6.60"** (footer clearance on 7.5" slide).
+- Coordinates via inch→point helper (`In`).
+
+### Palette and type
+
+| Token | Hex |
+|---|---|
+| Dark / charcoal | `#3B3F41` |
+| Yellow accent | `#FFD631` |
+| Mid / muted | `#71787D` |
+| Light / gray panel | `#F5F5F5` |
+| Pale yellow panel | `#FFF3C4` |
+| White | `#FFFFFF` |
+
+Font: **Tahoma**. Widescreen 16:9.
+
+### Helpers in `build-pptx.ps1`
+
+| Helper | Role |
+|---|---|
+| `Add-Card` / `Add-CardGrid` | Landscape cards: borderless `#F5F5F5` roundRect, **no** yellow discs; title 16 bold left, body 13 muted left; 3 columns; pad to 3 or 6 (empty slots stay empty) |
+| `Add-C4Box` / `Add-TrustBoundaryCard` | C4 stack in Trust card; Partner/Partner/Portal → three yellow `Gateway`s (REST|SOAP|REST, each mTLS) → Backend → PostgreSQL; connector labels right of arrows |
+| `Add-LabeledDownArrow` | Dark down-arrow with Mid label to the right |
+| `Set-HyperlinkRange` / `Set-HyperlinkByLabel` | Pattern links: underline + Mid `#71787D` |
+| `Add-Chip` | Yellow pill under title; width scales with label. On goal slides = **goal title** (not `G#`) |
+| `Add-JourneyTimeline` / `Add-TodaysJourneySlide` | Agenda chevrons; optional `highlightStep` paints that stop yellow (charcoal digit); others charcoal (yellow digit) |
+| `Add-NumberedGoalList` | Goals list (no chip): digit **inside** yellow disc; disc and body share Top/Height + middle vertical anchor; list starts at Y≈1.20 |
+| `Add-TwoColumnCompare` | Closing evidence: left gray / right pale yellow panels, equal columns, **no** middle arrow |
+| `Add-CodeBlock` / `Add-CodeFragment` / `Add-TwoColumnCode` | `Add-CodeFragment`: centered Consolas block, no title/frame/shadow (Repository structure template). `Add-TwoColumnCode` / `Add-CodeBlock`: editor chrome for side-by-side SQL/jOOQ |
+| `Add-QuoteCaption` | Quote strip under content: yellow gutter bar + italic muted Tahoma caption |
+| `Add-CenteredPicture` | Fit image into a content box (preserve aspect), center horizontally and vertically |
+
+### Builds and notes
+
+- Appear animations on content groups.
+- Editable COM shapes/text.
+- German speaker notes with evidence and honesty gaps (add-only).
+
+### Tooling
+
+- Scripts: `build-pptx.ps1`
+- Shared assets under [../images/](../images/)
+- Paths use `$ImagesRoot` → `pitch/images` (shared across pitches); save overwrites in place (falls back to `.new.pptx` if locked)
+
+---
+
+## Full slide spine (28)
+
+| # | Title | Yellow chip | Layout |
+|---|---|---|---|
+| 1 | Petclinic architecture deep-dive | — | Title + subtitle |
+| 2 | Today's journey | — | Chevron timeline (3 stops; step 1 yellow) |
+| 3 | Problem 1: Scalability and resilience | DRIVERS | 3 cards |
+| 4 | Problem 2: Avoid model debt | DRIVERS | 3 cards |
+| 5 | Problem 3: External APIs with use-case semantics | DRIVERS | 3 cards (catch-all; KeyValue bag; bent semantics) |
+| 6 | Today's journey | — | Chevron timeline reprise (step 2 yellow) |
+| 7 | Goals for Petclinic | — | Numbered list (5 goals), starts at former chip height; G5 Security by design |
+| 8 | Dual scaling model | Scalability by design | 3 cards L→R: Gateways & DbQueue (horizontal); Backend (vertical with high availability); Partners & channels |
+| 9 | Petclinic components | — | Title + [../images/components.svg](../images/components.svg) (centered, scaled) |
+| 10 | Scalability by design | Scalability by design | 3 cards — see § Slide 10 |
+| 11 | Closed resource server + Gateways | Scalability by design + Security by design | Col1 Trust topology + C4 stack (3 yellow Gateways: REST/SOAP/REST + per-GW mTLS); col2 Gateway & DbQueue as Adapter; col3 patchable |
+| 12 | Edge identity and zero trust | Scalability by design + Security by design | 3 cards — see § Slide 12 |
+| 13 | Use-case ISP — answer to partner APIs | Use-case ISP | 3 cards: outward contracts; inward surfaces; Partner blast radius (rate limit, back-pressure, partner-specific caching) |
+| 14 | Domain clarity — answer to model debt | Use-case ISP | 6 cards — see § Slide 14 |
+| 15 | Petclinic entity model | — | Title + [../images/entities.png](../images/entities.png) (centered, scaled) |
+| 16 | Internal API triad — same domain model | Use-case ISP + Scalability by design | 3 cards: REST (QueryDSL + footer Spring Data JPA/REST links); GraphQL (footer GraphQL + Spring GraphQL); jOOQ (footer jOOQ → jooq.org) |
+| 17 | Explore the CRUD operations | — | Title + [../images/explorer.png](../images/explorer.png) (centered, scaled) |
+| 18 | Explore GraphQL queries and mutations | — | Title + [../images/graphiql.png](../images/graphiql.png) (centered, scaled) |
+| 19 | Craft a complex query with jOOQ | — | Two-column code (SQL \| jOOQ) |
+| 20 | Monorepo building blocks | Modern delivery | 6 cards — see § Slide 20 |
+| 21 | Repository structure | — | Title + centered `Add-CodeFragment` ASCII tree (no frame/title chrome) |
+| 22 | Lean code & extension points | Modern delivery | 3 cards: Clear extension points; Cross-cutting concerns (short Spring Security → Edge identity and zero trust); Fast startup at the edge |
+| 23 | Spec-driven delivery — AI as colleague | Modern delivery | 6 cards (1 empty) |
+| 24 | Debuggable & observable | Debuggable & observable | 3 cards: Lifecycle logging; Central exception mapping; Extension points |
+| 25 | Today's journey | — | Chevron timeline reprise (step 3 yellow) |
+| 26 | Working now | — | Title-only small card grid (6) + PR !N footers — see § Slide 26 |
+| 27 | Comming soon | — | Title-only small card grid (12) — see § Slide 27 |
+| 28 | Performance — leave maximum room to tune | — | 3 cards — see § Slide 28 |
+
+Slides 8–24 follow goal order (slides 9, 15, 17–19 and 21 are lean evidence slides without a chip). Journey reprises sit before Goals and before closing evidence. Slide titles do **not** include `G#`. Slides 26–28 are unassigned to a goal.
+
+### Slides 2 / 6 / 25 — agenda stops
+
+1. Architecture drivers — Scalability and resilience, avoid model debt, external APIs with use-case semantics  
+2. Petclinic goals — Dual scale, ISP, resource server, monorepo, lean code, spec driven, debuggable, observable  
+3. Petclinic in practice — This repository, arc42, AI as a colleague, agile development  
+
+### Slide 10 — Scalability by design
+
+3 cards. Chip: Scalability by design. Problem 1 replies after Dual scaling.
+
+| Card | Body |
+|---|---|
+| Reporting & DB I/O | A cleaner domain means simpler queries — less OLTP/reporting tangle on the same fragile paths. Residual heavies use intentional jOOQ (plan-tuned SQL), not catch-all ORM graphs. |
+| Short transactions | Keep DB work short. Long work stays outside the lock window. Speaking bar: anything over about one second in a transaction is treated as a bug. |
+| Why the ceiling moves | Gateways take partner peaks; ≥3 resource-server pods are an HA floor, not infinite vertical scale. A refactorable model enables sharper queries and later caching — and avoids the “cannot change the model” trap. |
+
+Notes: I/O via model/query shape + jOOQ (no warehouse claim); >1s bar is speaking intent; caching look-ahead; cross-link Performance; rate limiting at gateway edge complements short TX / I/O (primary face claim on Use-case ISP Partner blast radius).
+
+### Slide 12 — Edge identity and zero trust
+
+3 cards. Chips: Scalability by design + Security by design. Normative security story (look-ahead).
+
+| Card | Body |
+|---|---|
+| Edge identity | Gateways own partner-facing identity (OAuth, OIDC, WebAuthn, SSO, partner mTLS); DbQueue owns outbound edge identity/credentials; dialects stop at the edge. |
+| Resource server JWT | Spring Security resource server; normalized JWT (tenant, roles); not every partner IdP protocol. |
+| Transport trust | Only Petclinic gateways reach RS; Gateway-only mTLS; Applied Zero trust ("never trust, always verify."); trust gateway certificates; Zero trust principles → MS Learn; X-Road Documentation → docs.x-road.global |
+
+Notes: ADR 0004 proposed; JWT propagation follow-up ADR open; prototype anonymous + gateway stub. Blast radius on Use-case ISP.
+
+### Slide 14 — Domain clarity — answer to model debt
+
+6 cards (2×3). Chip: Use-case ISP.
+
+| Card | Body |
+|---|---|
+| Ownership-bound concepts | Explicit entities and embeddings over a global attribute soup. JsonJpa entity = persistence + JSON + default REST. |
+| Validate at the edge of persist | verify() applies Bean Validation (and optional custom checks) before save, so invalid state fails in the domain, not in controllers or the DB. |
+| Separate identity from business equality | equals/hashCode use id + version for JPA; isEqual compares semantic fields for tests and domain logic. |
+| Mutate intentionally | Few chainable setters for optional/relation updates; merge / withId for copy and persistence without ad-hoc field plumbing. |
+| One type for JPA and API | The entity is the JPA map and the JSON contract (writeJson / builder / extraJson), so you avoid a parallel DTO layer for the core model. |
+| Uniform, lean subclasses | Lifecycle helpers (isNew, isPersisted) and cross-cutting behavior stay in the base; entity classes mainly declare fields, constraints, and the required operations. |
+
+### Slide 15 — Petclinic entity model
+
+- Title only + [../images/entities.png](../images/entities.png) (from [../images/entities.adoc](../images/entities.adoc) PlantUML with plain `left to right direction`; Option ranked left of Sale via reversed composition edge), centered and scaled.
+- No chip, no cards, no notes extras on the slide.
+
+### Slide 16 — Internal API triad
+
+| Card | Body highlights |
+|---|---|
+| REST | Spring Data REST/JPA; QueryDSL; relations out of default payload (lazy-load safe); footers Spring Data JPA/REST |
+| GraphQL | Schema-first cross-table use cases; N+1 under control vs chatty REST; footers GraphQL + Spring GraphQL |
+| jOOQ | Type-safe plan-sensitive SQL (vs hand-written strings); footer jOOQ |
+
+Notes cite ADR 0003 / 0004 accepted.
+
+### Slide 17 — Explore the CRUD operations
+
+- Title only + [../images/explorer.png](../images/explorer.png), centered and scaled to fit the content area.
+- No chip, no cards, no extra text on the slide.
+
+### Slide 18 — Explore GraphQL queries and mutations
+
+- Title only + [../images/graphiql.png](../images/graphiql.png), centered and scaled to fit the content area.
+- No chip, no cards, no extra text on the slide.
+
+### Slide 19 — Craft a complex query with jOOQ
+
+- Two equal columns: left **SQL**, right **jOOQ**.
+- Editor-window code blocks (not cards): yellow gutter + charcoal title line carrying the language label + white body; Consolas 10pt; no chip.
+- Quote caption under columns (yellow gutter + italic): execution-plan-tuned query implemented with type-safe jOOQ; controllers share JPA DataSource/transactions under `/api`. Source: `doc/backend/json-jpa-jooq-controller.adoc`.
+
+### Slide 20 — Monorepo building blocks
+
+Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-api` · `lib/backend-data` · empty.
+
+| Card | Body |
+|---|---|
+| `app/backend` | Resource server of the system. Delivered as a container image for deployment in a Kubernetes cluster. (Notes: no Dockerfile/K8s in prototype yet.) |
+| `app/gateway` | Gateway service for the prototype. In the final design, gateways may target different technologies: SOAP (partners with existing WSDL contracts), REST (preferred integration path with OpenAPI contracts), and RabbitMQ (synchronizing with other systems). (Notes: scaffold only.) |
+| `app/migrate` | One-shot job for a database migration. Applies schema changes once, on purpose. A failed migration fails the deploy step cleanly instead of crash-looping servers. Uses a privileged DB user while the backend stays least-privilege. (Notes: scaffold; Liquibase still in backend.) |
+| `lib/backend-api` | Thin shared library: domain entities and API types with only light dependencies. Other modules can depend on it alone and reuse the domain model without pulling complex dependencies — keeping the app classpath small. |
+| `lib/backend-data` | Owns the heavy runtime: Spring Boot starters for JPA and REST, GraphQL, jOOQ, Security, Liquibase, and the repositories, controllers, and services that implement them. Persistence and API wiring stay in one place. Builds on backend-api for the shared domain model. |
+
+### Slide 22 — Repository structure
+
+- Title only + centered editable Consolas ASCII tree (`Add-CodeFragment`): no fragment title, no border/frame; short same-line description per node.
+- Template for other code-fragment slides; jOOQ still uses editor chrome via `Add-TwoColumnCode`.
+- No chip, no cards, no extra text on the slide.
+
+### Slide 24 — Debuggable & observable cards
+
+1. Lifecycle logging — controller Before/After hooks; REST (by HTTP verb) / GraphQL breakpoints; Hibernate SQL + bind values  
+2. Central exception mapping — shared status + message mappers; breakpoints on expected exceptions; consistent log status/message  
+3. Extension points — API triad controllers; complex custom code in services with controller delegation  
+
+Notes: class names for hooks/mappers; OTel intended next, not on face.
+
+### Slide 26 — Working now
+
+Title-only small cards (3×2 grid, 6 filled). Status slide — strict vs implementation; accepted ADRs only. Multi-line titles; bare `!N` MR footers (speaker convenience). All closed MRs `!1`–`!14` linked at least once.
+
+Title-only cards with MR footers: stripped MR title + `(!N)` / `(!N&!M)` for identical titles (9pt Mid; `!N` hyperlinked). CRT-1 and “Initial backend implementation for/with” prefixes stripped.
+
+1. Multi-module Maven layout — Sale and Contact REST APIs (`!1`)  
+2. Sale-centric domain … with normative OpenSpec — relations with JPA (`!6&!7`); NullMarked (`!8`); Address embed (`!9`); Option collection (`!10`)  
+3. REST with full CRUD — Sale and Contact REST APIs (`!1`)  
+4. GraphQL … with normative OpenSpec — Sale and Contact GraphQL queries (`!2&!3`); cross-table mutation (`!4`); error mapping (`!5`); GraphqlBuilder (`!14`)  
+5. jOOQ … with normative OpenSpec — PostgreSQL/Testcontainers (`!12`); complex queries with jOOQ (`!13`)  
+6. Skills … with normative OpenSpec — Address (`!9`); Option (`!10`); README (`!11`)  
+
+### Slide 27 — Comming soon
+
+Title-only small cards (3×4 grid, 12 filled). Same status discipline as slide 26. Roadmap wording (no “is missing”).
+
+1. Implementation for app/gateway and app/migrate  
+2. Automated dependency updates with Renovate  
+3. Consistent code formatting with Spotless  
+4. OpenTelemetry not wired yet  
+5. Permission entity and cancel propagation (bubble down)  
+6. Domain slicing strategy, e.g. gateways by technology, gateways by partner system, gateways by contract, one single backend for the domain, backend by domain slice  
+7. Skills and implementation guides for JPA datatypes beyond String/int and for ManyToMany  
+8. Arc42 documentation (bird's eye view) as a draft, updated continuously  
+9. Agile development process applied in our team — learning to use it, fine-tuning the AI support  
+10. Tenant separation: Hibernate's `@TenantId` with tenant from JWT scopes queries and mutations (privacy by default)  
+11. Local Kubernetes with Rancher Desktop and k3s  
+12. Continuous integration: lint, compile, test with Testcontainers, build container images, Renovate  
+
+Notes: ADR 0001 already covers versioned DB migrations — do not say “no migration concept”. Gateway/migrate still scaffolds today; Renovate/Spotless planned.
+
+### Slide 28 — Performance — leave maximum room to tune
+
+3 cards, no chip:
+
+1. Clean model first — leave room to tune; prioritize clean domain and APIs (prototype deferral only in notes)  
+2. Still available in the real system — critical-path tuning (DB indexes; jOOQ plan-optimized REST, e.g. statistics)  
+3. Prove it under load — load tests; pays off most with a clean data model
+
+Notes: baseline load test on unoptimized prototype, then re-run after indexes; optional mTLS on/off; relative deltas on stable hardware/CI — not production-identical hardware.
+
+---
+
+## Evidence mapping (notes)
+
+- **Arc42:** solution strategy, building blocks, cross-cutting concepts (bird's-eye still draft).
+- **This repository:** multi-module build; Sale-centric domain + REST/GraphQL/jOOQ; OpenSpec/skills/guides; gateway/migrate scaffolds; no OTel; performance tuning deferred.
+
+---
+
+## How to rebuild
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build-pptx.ps1
+```
+
+Output: `first-look-architecture.pptx` next to the script.
+
