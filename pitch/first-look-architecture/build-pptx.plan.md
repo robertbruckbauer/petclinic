@@ -41,15 +41,16 @@ flowchart LR
 - **Backend:** Heavy Spring Boot resource server + memory-rich DB; **few instances (≥3)**; essentially **vertical** scale.
 - **Gateways:** Lightweight deployables that **implement the Adapter pattern** (anti-corruption). Contract-first OpenAPI, use-case-specific APIs (REST/SOAP/RabbitMQ…); validate + map to domain; **horizontal / auto scale** at partner peaks.
 - **Terminology:** Component = **Gateway**; pattern = **Adapter**.
-- **Use-case driven outward = Gateways.** **Internal API triad:** REST (single-table) · GraphQL (cross-table) · QueryDSL (optimized queries).
+- **Use-case driven contracts outward = Gateways.** **Internal API triad:** REST (single-table) · GraphQL (cross-table) · QueryDSL (optimized queries).
 
 ### Goals (order used for slide sorting)
 
 1. Scalability by design
-2. Use-case driven
-3. Modern delivery
-4. Debuggable & observable
-5. Security by design
+2. Use-case driven contracts
+3. Domain driven design
+4. Modern delivery
+5. Debuggable & observable
+6. Security by design
 
 ### Vision (basis for the challenges)
 
@@ -119,7 +120,7 @@ Prefer **title + few shapes/images**. Avoid chips, cards, and extra body text un
 | White | `#FFFFFF` |
 
 Font: **Tahoma**. Widescreen 16:9.
-Font sizes per element kind (identical in all pitch decks): slide title 28 bold, column title 16 bold, column text and links 13, small status card 12 bold, code 14, quote 18.
+Font sizes per element kind (identical in all pitch decks): slide title 28 bold, column title 16 bold, column text and links 13, small status card 12 bold, code 14 (full-slide fragments on slides 22 and 25: 24), quote 18.
 
 ### Helpers in `build-pptx.ps1`
 
@@ -127,12 +128,12 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 |---|---|
 | `Add-Card` / `Add-CardGrid` | Landscape cards: borderless `#F5F5F5` roundRect, **no** yellow discs; title 16 bold left, body 13 muted left; 3 columns; pad to 3 or 6 (empty slots stay empty) |
 | `Set-HyperlinkRange` / `Set-HyperlinkByLabel` | Pattern links: underline + Mid `#71787D` |
-| `Add-Chip` | Yellow pill under title; width scales with label. On goal slides = **goal title** (not `G#`) |
+| `Add-Chip` | Yellow label under title; width fits the label text plus fixed padding; several labels sit side by side with a fixed 0.15" gap. On goal slides = **goal title** (not `G#`) |
 | `Add-JourneyTimeline` / `Add-TodaysJourneySlide` | Agenda chevrons; optional `highlightStep` paints that stop yellow (charcoal digit); others charcoal (yellow digit) |
 | `Add-NumberedGoalList` | Goals list (no chip): digit **inside** yellow disc; disc and body share Top/Height + middle vertical anchor; list starts at Y≈1.20 |
 | `Add-TwoColumnCompare` | Closing evidence: left gray / right pale yellow panels, equal columns, **no** middle arrow |
 | `Add-CodeBlock` / `Add-CodeFragment` / `Add-TwoColumnCode` | `Add-CodeFragment`: centered Consolas block, no title/frame/shadow (Repository structure template). `Add-TwoColumnCode` / `Add-CodeBlock`: editor chrome for side-by-side SQL/QueryDSL |
-| `Add-QuoteCaption` | Quote strip under content: yellow gutter bar + italic muted Tahoma caption |
+| `Add-QuoteCaption` | Quote strip under content (above the cards on slides 3–5): yellow gutter bar + italic muted Tahoma caption |
 | `Add-CenteredPicture` | Fit image into a content box (preserve aspect), center horizontally and vertically |
 
 ### Builds
@@ -148,48 +149,50 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 
 ---
 
-## Full slide spine (29)
+## Full slide spine (31)
 
 | # | Title | Yellow chip | Layout |
 |---|---|---|---|
 | 1 | Petclinic architecture deep-dive | — | Title + subtitle |
 | 2 | Today's journey | — | Chevron timeline (3 stops; step 1 yellow) |
-| 3 | Challenge 1: Scalability and resilience | DRIVERS | 3 cards + quote |
-| 4 | Challenge 2: Consistent model, stable contracts | DRIVERS | 3 cards + quote |
-| 5 | Challenge 3: External APIs with use-case semantics | DRIVERS | 3 cards (exchange needs contracts; avoid catch-all mutations; avoid bent semantics) + quote |
+| 3 | Challenge 1: Scalability and resilience | — | quote above 3 cards |
+| 4 | Challenge 2: Consistent model, stable contracts | — | quote above 3 cards |
+| 5 | Challenge 3: External APIs with use-case semantics | — | quote above 3 cards (exchange needs contracts; avoid catch-all mutations; avoid bent semantics) |
 | 6 | Today's journey | — | Chevron timeline reprise (step 2 yellow) |
-| 7 | Goals for Petclinic | — | Numbered list (5 goals), starts at former chip height; G5 Security by design |
+| 7 | Goals for Petclinic | — | Numbered list (6 goals), starts at former chip height; G6 Security by design |
 | 8 | Dual scaling model | Scalability by design | 3 cards L→R: Gateways & DbQueue (horizontal); Backend (vertical with high availability); Partners & channels |
 | 9 | Petclinic components | — | Title + [../images/components.svg](../images/components.svg) (centered, scaled) |
 | 10 | Scalability by design | Scalability by design | 3 cards — see § Slide 10 |
 | 11 | Closed resource server + Gateways | Scalability by design + Security by design | Col1 Trust boundary (text: Gateway-only access, consumer protocols, caller identification, mTLS, database isolated); col2 Gateway & DbQueue as Adapter; col3 patchable |
 | 12 | Edge identity and zero trust | Scalability by design + Security by design | 3 cards — see § Slide 12 |
-| 13 | Use-case driven — answer to partner APIs | Use-case driven | 3 cards: outward contracts; inward surfaces; Partner blast radius (rate limit, back-pressure, partner-specific caching) |
-| 14 | Domain clarity — answer to model debt | Use-case driven | 6 cards — see § Slide 14 |
-| 15 | Petclinic entity model | — | Title + [../images/entities.png](../images/entities.png) (centered, scaled) |
-| 16 | Internal API triad — same domain model | Use-case driven + Scalability by design | 3 cards: REST (QueryDSL + footer Spring Data JPA/REST links); GraphQL (footer GraphQL + Spring GraphQL); QueryDSL (footer QueryDSL → github.com/OpenFeign/querydsl) |
-| 17 | Explore the CRUD operations | — | Title + [../images/explorer.png](../images/explorer.png) (centered, scaled) |
-| 18 | Explore GraphQL queries and mutations | — | Title + [../images/graphiql.png](../images/graphiql.png) (centered, scaled) |
-| 19 | Craft a complex query with QueryDSL | — | Two-column code (SQL \| QueryDSL) |
-| 20 | Monorepo building blocks | Modern delivery | 6 cards — see § Slide 20 |
-| 21 | Repository structure | — | Title + centered `Add-CodeFragment` ASCII tree (no frame/title chrome) |
-| 22 | Lean code & extension points | Modern delivery | 3 cards: Clear extension points; Cross-cutting concerns (short Spring Security → Edge identity and zero trust); Fast startup at the edge |
-| 23 | Spec-driven delivery — AI as colleague | Modern delivery | 6 cards: arc42/; openapi/ (external API contracts of the gateway); openspec/; doc/* (backend, gateway, migrate); .agents/skills; obsidian/ + quote with truth order (code/tests → arc42 → doc → openapi → openspec → obsidian) |
-| 24 | Debuggable & observable | Debuggable & observable | 3 cards: Lifecycle logging; Central exception mapping; Extension points |
-| 25 | Today's journey | — | Chevron timeline reprise (step 3 yellow) |
-| 26 | In practice: Multi-module repository | Modern delivery | 3 cards — see § Slide 26 |
-| 27 | In practice: Security and privacy | Security by design | 3 cards — see § Slide 27 |
-| 28 | In practice: Observability | Debuggable & observable | 3 cards — see § Slide 28 |
-| 29 | In practice: Leave maximum room to tune | — | 3 cards — see § Slide 29 |
+| 13 | Use-case driven contracts — answer to partner APIs | Use-case driven contracts | 3 cards: outward contracts; inward surfaces; Partner blast radius (rate limit, back-pressure, partner-specific caching) |
+| 14 | Domain driven design | Domain driven design | 3 cards — see § Slide 14 |
+| 15 | Domain clarity — answer to model debt | Domain driven design | 6 cards — see § Slide 15 |
+| 16 | Petclinic entity model | — | Title + [../images/entities.png](../images/entities.png) (centered, scaled) |
+| 17 | Internal API triad — same domain model | Domain driven design + Scalability by design | 3 cards: REST (QueryDSL + footer Spring Data JPA/REST links); GraphQL (footer GraphQL + Spring GraphQL); QueryDSL (footer QueryDSL → github.com/OpenFeign/querydsl) |
+| 18 | Explore the CRUD operations | — | Title + [../images/explorer.png](../images/explorer.png) (centered, scaled) |
+| 19 | Explore GraphQL queries and mutations | — | Title + [../images/graphiql.png](../images/graphiql.png) (centered, scaled) |
+| 20 | Craft a complex query with QueryDSL | — | Two-column code (SQL \| QueryDSL) |
+| 21 | Monorepo building blocks | Modern delivery | 6 cards — see § Slide 21 |
+| 22 | Repository structure | — | Title + centered `Add-CodeFragment` ASCII tree (no frame/title chrome) |
+| 23 | Lean code & extension points | Modern delivery | 3 cards: Clear extension points; Cross-cutting concerns (short Spring Security → Edge identity and zero trust); Fast startup at the edge |
+| 24 | Spec-driven delivery — AI as colleague | Modern delivery | 6 cards: arc42/; openapi/ (external API contracts of the gateway); openspec/; doc/* (backend, gateway, migrate); .agents/skills; obsidian/ |
+| 25 | Truth model and precedence | — | Title + centered `Add-CodeFragment` numbered list (layout of slide 22) |
+| 26 | Debuggable & observable | Debuggable & observable | 3 cards: Lifecycle logging; Central exception mapping; Extension points |
+| 27 | Today's journey | — | Chevron timeline reprise (step 3 yellow) |
+| 28 | In practice: Multi-module repository | Modern delivery | 3 cards — see § Slide 28 |
+| 29 | In practice: Security and privacy | Security by design | 3 cards — see § Slide 29 |
+| 30 | In practice: Observability | Debuggable & observable | 3 cards — see § Slide 30 |
+| 31 | In practice: Leave maximum room to tune | Domain driven design + Modern delivery | 3 cards — see § Slide 31 |
 
-Slides 8–24 follow goal order (slides 9, 15, 17–19 and 21 are lean evidence slides without a chip). Journey reprises sit before Goals and before closing evidence. Slide titles do **not** include `G#`. Slides 26–28 show the practice per topic; slide 29 is unassigned to a goal.
+Slides 8–26 follow goal order (slides 9, 16, 18–20, 22 and 25 are lean evidence slides without a chip). Journey reprises sit before Goals and before closing evidence. Slide titles do **not** include `G#`. Slides 28–30 show the practice per topic; slide 30 covers two goals.
 
-### Slides 2 / 6 / 25 — agenda stops
+### Slides 2 / 6 / 27 — agenda stops
 
 | # | Title | Subtitle |
 |---|---|---|
 | 1 | Architecture drivers | Scalability and resilience, avoid model debt, external APIs with use-case semantics |
-| 2 | Petclinic goals | Dual scale, use-case driven, resource server, monorepo, lean code, spec driven, debuggable, observable |
+| 2 | Petclinic goals | Dual scale, use-case driven contracts, domain driven design, resource server, monorepo, lean code, spec driven, debuggable, observable |
 | 3 | Petclinic in practice | This repository, arc42, AI as a colleague, agile development |
 
 ### Slide 10 — Scalability by design
@@ -212,9 +215,19 @@ Slides 8–24 follow goal order (slides 9, 15, 17–19 and 21 are lean evidence 
 | Resource server JWT | Spring Security resource server; normalized JWT (tenant, roles); not every partner IdP protocol. |
 | Transport trust | Only Petclinic gateways reach RS; Gateway-only mTLS; Applied Zero trust ("never trust, always verify."); trust gateway certificates; Zero trust principles → MS Learn; X-Road Documentation → docs.x-road.global |
 
-### Slide 14 — Domain clarity — answer to model debt
+### Slide 14 — Domain driven design
 
-6 cards (2×3). Chip: Use-case driven.
+3 cards. Chip: Domain driven design. Opens the goal.
+
+| Card | Body |
+|---|---|
+| Domain model first | The backend is built around the JsonJpa model in the ubiquitous language of the domain. One entity type serves persistence, JSON, and the internal API. Database and GraphQL schemas are written explicitly, not generated from code. |
+| Repositories with little code | Spring Data abstractions replace hand-written data access. A repository is an interface that brings CRUD, paging, sorting, and type-safe QueryDSL predicates. |
+| CRUD and GraphQL | Spring Data REST exposes CRUD directly from the repositories. GraphQL adds cross-table queries and mutations. Custom code is written only where the domain needs it. |
+
+### Slide 15 — Domain clarity — answer to model debt
+
+6 cards (2×3). Chip: Domain driven design.
 
 | Card | Body |
 |---|---|
@@ -225,12 +238,12 @@ Slides 8–24 follow goal order (slides 9, 15, 17–19 and 21 are lean evidence 
 | One type for JPA and API | The entity is the JPA map and the JSON contract (writeJson / builder / extraJson), so you avoid a parallel DTO layer for the core model. |
 | Uniform, lean subclasses | Lifecycle helpers (isNew, isPersisted) and cross-cutting behavior stay in the base; entity classes mainly declare fields, constraints, and the required operations. |
 
-### Slide 15 — Petclinic entity model
+### Slide 16 — Petclinic entity model
 
 - Title only + [../images/entities.png](../images/entities.png) (from [../images/entities.adoc](../images/entities.adoc) PlantUML with plain `left to right direction`; Option ranked left of Sale via reversed composition edge), centered and scaled.
 - No chip, no cards on the slide.
 
-### Slide 16 — Internal API triad
+### Slide 17 — Internal API triad
 
 | Card | Body highlights |
 |---|---|
@@ -238,23 +251,23 @@ Slides 8–24 follow goal order (slides 9, 15, 17–19 and 21 are lean evidence 
 | GraphQL | Schema-first cross-table use cases; N+1 under control vs chatty REST; footers GraphQL + Spring GraphQL |
 | QueryDSL | Type-safe plan-sensitive queries (vs hand-written strings); footer QueryDSL |
 
-### Slide 17 — Explore the CRUD operations
+### Slide 18 — Explore the CRUD operations
 
 - Title only + [../images/explorer.png](../images/explorer.png), centered and scaled to fit the content area.
 - No chip, no cards, no extra text on the slide.
 
-### Slide 18 — Explore GraphQL queries and mutations
+### Slide 19 — Explore GraphQL queries and mutations
 
 - Title only + [../images/graphiql.png](../images/graphiql.png), centered and scaled to fit the content area.
 - No chip, no cards, no extra text on the slide.
 
-### Slide 19 — Craft a complex query with QueryDSL
+### Slide 20 — Craft a complex query with QueryDSL
 
 - Two equal columns: left **SQL**, right **QueryDSL**.
 - Editor-window code blocks (not cards): yellow gutter + charcoal title line carrying the language label + white body; Consolas 14pt; no chip.
 - Quote caption under columns (yellow gutter + italic): execution-plan-tuned query implemented with type-safe QueryDSL; services run it in a read-only transaction under `/api`. Source: `doc/backend/json-jpa-query-controller.adoc`.
 
-### Slide 20 — Monorepo building blocks
+### Slide 21 — Monorepo building blocks
 
 Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-api` · `lib/backend-data` · `lib/gateway-retail`.
 
@@ -267,13 +280,19 @@ Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-a
 | `lib/backend-data` | The heavy runtime: Spring Boot starters for JPA, REST, GraphQL, QueryDSL, Security, and Liquibase, plus repositories, controllers, and services. Builds on backend-api. |
 | `lib/gateway-retail` | One example for the contract implementation in the gateway: implements the retail API from openapi/retail.yaml. Server interfaces are generated from the contract; builds on lib/gateway-base. |
 
-### Slide 21 — Repository structure
+### Slide 22 — Repository structure
 
 - Title only + centered editable Consolas ASCII tree (`Add-CodeFragment`): no fragment title, no border/frame; short same-line description per node.
 - Template for other code-fragment slides; QueryDSL still uses editor chrome via `Add-TwoColumnCode`.
 - No chip, no cards, no extra text on the slide.
 
-### Slide 24 — Debuggable & observable
+### Slide 25 — Truth model and precedence
+
+- Title only + centered editable Consolas list (`Add-CodeFragment`), same layout as Repository structure.
+- Six entries: code and tests, arc42, doc, openapi, openspec, obsidian.
+- No chip, no cards.
+
+### Slide 26 — Debuggable & observable
 
 3 cards. Chip: Debuggable & observable.
 
@@ -283,7 +302,7 @@ Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-a
 | Central exception mapping | Shared status + message mappers; breakpoints on expected exceptions; consistent log status/message |
 | Extension points | API triad controllers; complex custom code in services with controller delegation |
 
-### Slide 26 — In practice: Multi-module repository
+### Slide 28 — In practice: Multi-module repository
 
 3 cards. Chip: Modern delivery.
 
@@ -293,7 +312,7 @@ Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-a
 | Automated quality | Renovate keeps dependencies current. Spotless keeps the code format consistent. Continuous integration checks the format, builds, tests with Testcontainers, and builds container images. |
 | Local verification | Local Kubernetes with Rancher Desktop and k3s runs the whole system on a developer machine. Local load tests with k6 show how changes behave under load. |
 
-### Slide 27 — In practice: Security and privacy
+### Slide 29 — In practice: Security and privacy
 
 3 cards. Chip: Security by design.
 
@@ -303,7 +322,7 @@ Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-a
 | Token-based authorization | The backend is a Spring Security resource server. Security is a cross-cutting concern: configured once, not repeated in business code. Every request carries a JSON Web Token (JWT) with tenant id and roles, and the backend authorizes against it. |
 | Tenant separation | Hibernate @TenantId takes the tenant from the token and scopes every query and mutation. Privacy by default: no tenant sees data of another one. |
 
-### Slide 28 — In practice: Observability
+### Slide 30 — In practice: Observability
 
 3 cards. Chip: Debuggable & observable.
 
@@ -313,9 +332,9 @@ Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-a
 | Transparency | Structured JSON logging makes events searchable. A SIEM evaluates security-relevant events. |
 | Dashboards | Dashboards show technical and business facts together: response times, error rates, database load, and the use of business functions. Alerting reports failures and unusual load early. |
 
-### Slide 29 — Performance — leave maximum room to tune
+### Slide 31 — Performance — leave maximum room to tune
 
-3 cards, no chip:
+3 cards. Chips: Domain driven design + Modern delivery.
 
 | Card | Body highlights |
 |---|---|

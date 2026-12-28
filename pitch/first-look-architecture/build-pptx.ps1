@@ -165,13 +165,21 @@ function Add-TextBox($slide, $left, $top, $width, $height, [string]$text, $size 
     return $sh
 }
 
-function Add-Chip($slide, $left, $top, [string]$label) {
+# Yellow labels side by side: each as wide as its text plus a fixed padding, separated by a fixed gap.
+function Add-Chip($slide, $left, $top, [string[]]$allLabel) {
     if ($top -lt 1.35) { $top = 1.40 }
-    # Wide enough for goal titles such as "Debuggable & observable"
-    $width = [Math]::Max(2.8, [Math]::Min(8.0, ($label.Length * 0.12) + 0.6))
-    $chip = Add-Box $slide $left $top $width 0.30 $Yellow
-    $tb = Add-TextBox $slide ($left + 0.08) $top ($width - 0.16) 0.30 $label 11 $true $Dark $ppAlignLeft
-    $tb.TextFrame.VerticalAnchor = $msoAnchorMiddle
+    $pad = 0.10
+    $gap = 0.15
+    foreach ($label in $allLabel) {
+        $chip = Add-Box $slide $left $top 1.0 0.30 $Yellow
+        $tb = Add-TextBox $slide ($left + $pad) $top 1.0 0.30 $label 11 $true $Dark $ppAlignLeft
+        $tb.TextFrame.WordWrap = $msoFalse
+        $tb.TextFrame.VerticalAnchor = $msoAnchorMiddle
+        $textW = $tb.TextFrame.TextRange.BoundWidth / 72.0
+        $tb.Width = (In $textW)
+        $chip.Width = (In ($textW + 2 * $pad))
+        $left += $textW + 2 * $pad + $gap
+    }
 }
 
 function Add-Appear($slide, $shape, [bool]$withPrevious = $false) {
@@ -338,7 +346,7 @@ function Add-JourneyTimeline($slide, [array]$stops, [int]$highlightStep = 0) {
 function Get-JourneyStops {
     return @(
         @{ n = 1; title = 'Architecture drivers'; sub = 'Scalability and resilience, avoid model debt, external APIs with use-case semantics' },
-        @{ n = 2; title = 'Petclinic goals'; sub = 'Dual scale, use-case driven, resource server, monorepo, lean code, spec driven, debuggable, observable' },
+        @{ n = 2; title = 'Petclinic goals'; sub = 'Dual scale, use-case driven contracts, domain driven design, resource server, monorepo, lean code, spec driven, debuggable, observable' },
         @{ n = 3; title = 'Petclinic in practice'; sub = 'This repository, arc42, AI as a colleague, agile development' }
     )
 }
@@ -564,35 +572,32 @@ $s = Add-TodaysJourneySlide $pres 1
 # ========== Challenge 1 ==========
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Challenge 1: Scalability and resilience'
-Add-Chip $s 0.52 1.20 'DRIVERS'
+$null = Add-QuoteCaption $s 0.52 1.25 12.3 0.65 'Reliable digital processes arise from reliable data products.'
 $null = Add-CardGrid $s @(
     @{ t = 'Growing dependency'; d = 'A register is the single source of truth, so more and more registers and digital services depend on it. When it slows down or fails, the digital processes built on it slow down or stop as well.' },
     @{ t = 'Vertical ceiling'; d = 'A register manages information for the long term, so data volume and access keep growing. A classic monolith scales mainly by bigger boxes, and that ceiling shows under peak load and growth.' },
     @{ t = 'Reporting hurts operations'; d = 'As a register grows, digital services need more reports and analyses from it. Large queries then compete with daily transactions for the same database: response times can rise, locks can build up, and the register may become unavailable to the services that rely on it.' }
-) 2.05 5.90
-$null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 'Reliable digital processes arise from reliable data products.'
+) 2.15 6.60
 
 # ========== Challenge 2 ==========
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Challenge 2: Consistent model, stable contracts'
-Add-Chip $s 0.52 1.20 'DRIVERS'
+$null = Add-QuoteCaption $s 0.52 1.25 12.3 0.65 'The backend model follows the domain boundaries and ubiquitous language, which may differ from the API contracts. Refactor it as needed without breaking them.'
 $null = Add-CardGrid $s @(
     @{ t = 'Consistent truth'; d = 'A register must hold the truth consistently. Copies in spreadsheets, side systems, and redundant fields drift apart. Then nobody can say which value is valid, and every correction has to be repeated in several places.' },
     @{ t = 'Clear responsibility'; d = 'Each data product needs a clear domain responsibility. When one model serves several domains, ownership blurs: every change needs several parties, and data of other domains is kept as a second, outdated copy.' },
     @{ t = 'Bounded data products'; d = 'Reliable data needs clearly bounded data products. Without boundaries, generic structures absorb every new meaning: rules cannot be enforced, internals leak into interfaces, and the model becomes hard to change.' }
-) 2.05 5.90
-$null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 'The backend model follows the domain boundaries and ubiquitous language, which may differ from the API contracts. Refactor it as needed without breaking them.'
+) 2.15 6.60
 
 # ========== Challenge 3 ==========
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Challenge 3: External APIs with use-case semantics'
-Add-Chip $s 0.52 1.20 'DRIVERS'
+$null = Add-QuoteCaption $s 0.52 1.25 12.3 0.65 'Digital services combine data from several registers without taking away their data sovereignty.'
 $null = Add-CardGrid $s @(
     @{ t = 'Exchange needs contracts'; d = 'Data exchange between organizations needs explicit contracts. Each contract names the use case it serves, what the data means, who is responsible for it, and who may access it. It is versioned and verifiable, so both sides can evolve without relying on unwritten conventions.' },
     @{ t = 'Avoid catch-all mutations'; d = 'A contract should not offer one broad operation for everything. Consumers stretch it across several use cases, its rules become optional and unclear, and any change risks breaking one of them.' },
     @{ t = 'Avoid bent semantics'; d = 'A contract should not be used for something it only somehow fits. When a consumer needs use case A and is offered operation B, A is forced into B: data changes its meaning, and the owning register no longer knows what it is used for.' }
-) 2.05 5.90
-$null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 'Digital services combine data from several registers without taking away their data sovereignty.'
+) 2.15 6.60
 
 # ========== Journey reprise before Goals ==========
 $s = Add-TodaysJourneySlide $pres 2
@@ -602,13 +607,14 @@ $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Goals for Petclinic'
 Add-NumberedGoalList $s @(
     @{ label = 'Scalability by design'; body = 'Scale Gateways and DbQueue out; keep Backend and database few, fat, and highly available' },
-    @{ label = 'Use-case driven'; body = 'Contracts outward; intentional operations inward' },
+    @{ label = 'Use-case driven contracts'; body = 'Contracts outward; intentional operations inward' },
+    @{ label = 'Domain driven design'; body = 'Rich backend domain model with minimal code for internal CRUD and GraphQL API' },
     @{ label = 'Modern delivery'; body = 'Spec-driven, domain-driven, test-driven — AI as colleague' },
     @{ label = 'Debuggable & observable'; body = 'Logging, traces, health — make production diagnosable' },
     @{ label = 'Security by design'; body = 'Least privilege, assume breach, privacy by default — edge identity, JWT inward, mTLS transport' }
 )
 
-# ========== Goal slides in Goals-for-Petclinic order (G1 → G5) ==========
+# ========== Goal slides in Goals-for-Petclinic order (G1 → G6) ==========
 
 # --- G1 Scalability by design ---
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -651,8 +657,7 @@ $null = Add-CardGrid $s @(
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Closed resource server + Gateways'
-Add-Chip $s 0.52 1.20 'Scalability by design'
-Add-Chip $s 3.90 1.20 'Security by design'
+Add-Chip $s 0.52 1.20 'Scalability by design', 'Security by design'
 $layout3 = Get-ThreeColumnLayout
 $trustBody = 'Digital services and partner channels access the backend exclusively through Gateways. Gateways handle consumer-specific protocols (e.g. REST or SOAP), and identify callers. The resource server accepts only Gateways over mTLS, keeping the database isolated.'
 $trustCard = Add-Card $s $layout3.Lefts[0] $layout3.Top $layout3.CardW $layout3.CardH 'Trust boundary' $trustBody
@@ -682,8 +687,7 @@ Add-Appear $s $patchCard.Body $true | Out-Null
 # --- Edge identity and zero trust ---
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Edge identity and zero trust'
-Add-Chip $s 0.52 1.20 'Scalability by design'
-Add-Chip $s 3.90 1.20 'Security by design'
+Add-Chip $s 0.52 1.20 'Scalability by design', 'Security by design'
 $transportBody = @(
     'Only Petclinic-controlled gateways reach the resource server. Accepts only Gateway traffic over mTLS (HTTP over mutually authenticated TLS). Applied Zero trust, often summarized as "never trust, always verify.". Trust only parties that can prove themselves with gateway certificates.',
     '',
@@ -702,19 +706,29 @@ try {
     Write-Warning 'Could not attach Edge identity and zero trust Transport trust hyperlinks'
 }
 
-# --- G3 Use-case driven ---
+# --- G3 Use-case driven contracts ---
 $s = Add-SlideFromLayout $pres 'Title only'
-Set-TitleText $s 'Use-case driven — answer to partner APIs'
-Add-Chip $s 0.52 1.20 'Use-case driven'
+Set-TitleText $s 'Use-case driven contracts — answer to partner APIs'
+Add-Chip $s 0.52 1.20 'Use-case driven contracts'
 $null = Add-CardGrid $s @(
     @{ t = 'Outward: Gateway contracts'; d = 'Named use cases in OpenAPI. No UpdateXAttributes string-key bag as product API. Validate at the edge; map into the domain.' },
     @{ t = 'Inward: intentional surfaces'; d = 'REST for single-table. GraphQL for multi-aggregate use cases. QueryDSL for optimized reads. Gateways choose the call.' },
     @{ t = 'Partner blast radius'; d = 'Isolate noisy partners at the edge: gateway deployables can be split per partner or integration when needed. Rate limiting, back-pressure, and partner-specific caching stop one partner from starving the others — without pushing that complexity into the resource server.' }
 )
 
+# --- G3 Domain driven design ---
+$s = Add-SlideFromLayout $pres 'Title only'
+Set-TitleText $s 'Domain driven design'
+Add-Chip $s 0.52 1.20 'Domain driven design'
+$null = Add-CardGrid $s @(
+    @{ t = 'Domain model first'; d = 'The backend is built around the JsonJpa model in the ubiquitous language of the domain. One entity type serves persistence, JSON, and the internal API. Database and GraphQL schemas are written explicitly, not generated from code.' },
+    @{ t = 'Repositories with little code'; d = 'Spring Data abstractions replace hand-written data access. A repository is an interface that brings CRUD, paging, sorting, and type-safe QueryDSL predicates.' },
+    @{ t = 'CRUD and GraphQL'; d = 'Spring Data REST exposes CRUD directly from the repositories. GraphQL adds cross-table queries and mutations. Custom code is written only where the domain needs it.' }
+)
+
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Domain clarity — answer to model debt'
-Add-Chip $s 0.52 1.20 'Use-case driven'
+Add-Chip $s 0.52 1.20 'Domain driven design'
 $null = Add-CardGrid $s @(
     @{ t = 'Ownership-bound concepts'; d = 'Explicit entities and embeddings over a global attribute soup. JsonJpa entity = persistence + JSON + default REST.' },
     @{ t = 'Validate at the edge of persist'; d = 'verify() applies Bean Validation before save, so the domain never persists an invalid record. Checks on value ranges and across records sit in the REST controller callbacks.' },
@@ -731,8 +745,7 @@ $null = Add-CenteredPicture $s $entitiesPng 0.5 0.95 12.333 5.4
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Internal API triad — same domain model'
-Add-Chip $s 0.52 1.20 'Use-case driven'
-Add-Chip $s 3.50 1.20 'Scalability by design'
+Add-Chip $s 0.52 1.20 'Domain driven design', 'Scalability by design'
 $restBody = @(
     'Spring Data REST on Spring Data JPA — single-table CRUD, paging, filtering, and ETag concurrency, with thin Before/After hooks. QueryDSL Q-types bind GET query parameters to type-safe predicates and typed property paths for SQL-backed searches. Relations stay out of the default payload, so lazy loading is not accidentally broken; load related aggregates via follow-up calls or GraphQL.',
     '',
@@ -827,7 +840,7 @@ Add-TwoColumnCode $s 'SQL' $sqlSelect 'QueryDSL' $querydslImpl
 $querydslQuote = '"Craft a query tuned to the database execution plan — joins, aggregation, CASE — then implement it with type-safe QueryDSL. Services run it in a read-only Spring transaction under /api."'
 $null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 $querydslQuote
 
-# --- G4 Modern delivery ---
+# --- G5 Modern delivery ---
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Monorepo building blocks'
 Add-Chip $s 0.52 1.20 'Modern delivery'
@@ -855,7 +868,7 @@ $repoTree = @(
     '├── HUMANS.md           Human instructions',
     '└── README.md           Command register'
 ) -join "`r"
-$null = Add-CodeFragment $s $repoTree
+$null = Add-CodeFragment $s $repoTree 24
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Lean code & extension points'
@@ -876,10 +889,21 @@ $null = Add-CardGrid $s @(
     @{ t = 'doc/*'; d = 'Implementation guides for backend, gateway, and migrate — how to build' },
     @{ t = '.agents/skills'; d = 'Repeatable agent playbooks' },
     @{ t = 'obsidian/'; d = 'Agent-only knowledge graph' }
-) 2.05 5.90
-$null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 "When artifacts conflict, resolve discrepancies according to the truth order:`vcode and tests → arc42/ → doc/ → openapi/ → openspec/ → obsidian/."
+) 2.05 6.60
 
-# --- G5 Debuggable & observable ---
+$s = Add-SlideFromLayout $pres 'Title only'
+Set-TitleText $s 'Truth model and precedence'
+$truthOrder = @(
+    '1. Code and tests — the ground truth.',
+    '2. arc42/ — the bird''s-eye view.',
+    '3. doc/ — the target design that shapes code and tests.',
+    '4. openapi/ — authoritative external contracts.',
+    '5. openspec/ — the normative requirements and scenarios.',
+    '6. obsidian/ — explanatory knowledge graph.'
+) -join "`r"
+$null = Add-CodeFragment $s $truthOrder 24
+
+# --- G6 Debuggable & observable ---
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Debuggable & observable'
 Add-Chip $s 0.52 1.20 'Debuggable & observable'
@@ -922,6 +946,7 @@ $null = Add-CardGrid $s @(
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'In practice: Leave maximum room to tune'
+Add-Chip $s 0.52 1.20 'Domain driven design', 'Modern delivery'
 $null = Add-CardGrid $s @(
     @{ t = 'Clean model first'; d = 'Leave maximum room to tune: prioritize a clean domain and workable API surfaces before locking in performance shortcuts.' },
     @{ t = 'Optimization flexibility'; d = 'Performance-critical paths can be optimized in production without redesigning the architecture — for example, through database indexes, QueryDSL for execution-plan-optimized backend queries (e.g. statistics), Gateway-level caching for idempotency, or caching of picklist queries for rarely changing master data (e.g. contacts).' },
