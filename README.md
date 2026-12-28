@@ -4,7 +4,22 @@ cwd: .
 
 # README
 
-Self-contained pet clinic system with a Spring Boot backend, Spring Data JPA (including QueryDSL), Spring Data REST, Spring GraphQL, and Liquibase schema migration (HyperSQL or PostgreSQL).
+## Agent skills
+
+Link the skills in `.agents/skills` into `.claude/skills` with a flat directory structure for Claude Code.
+Run again after a skill is added, renamed or removed.
+
+Windows (directory junctions):
+
+```sh
+pwsh ./.claude/link-skills.ps1
+```
+
+Unix (symbolic links):
+
+```sh
+bash ./.claude/link-skills.sh
+```
 
 ## Versioning
 
