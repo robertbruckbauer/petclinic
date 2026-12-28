@@ -464,151 +464,6 @@ function Add-CardGrid($slide, [array]$items, [double]$top0 = 2.05, [double]$bott
     return $all
 }
 
-# MR catalog for Working now footers (CRT-1: stripped; "Initial backend implementation for/with" stripped)
-$script:MrCatalog = @{
-    1  = 'Sale and Contact REST APIs'
-    2  = 'Sale and Contact GraphQL queries'
-    3  = 'Sale and Contact GraphQL queries'
-    4  = 'Cross-table GraphQL mutation'
-    5  = 'GraphQL error mapping'
-    6  = 'Relations with JPA'
-    7  = 'Relations with JPA'
-    8  = 'Non-null by default with @NullMarked'
-    9  = 'Optional embedding Address on entity Contact'
-    10 = 'Embedding collection with Option elements on entity Sale'
-    11 = 'README with an executable command register'
-    12 = 'Replace HSQLDB with PostgreSQL and Testcontainers'
-    13 = 'Complex queries with QueryDSL'
-    14 = 'Add type-safe GraphqlBuilder'
-}
-$script:MrUrlBase = 'https://github.com/robertbruckbauer/petclinic/pull'
-
-# Build footer lines: "Title (!2&!3)" grouping identical titles; returns text + per-!N link targets
-function Format-MrFooter([int[]]$ids) {
-    $groups = [System.Collections.Generic.List[object]]::new()
-    foreach ($id in $ids) {
-        $mt = [string]$script:MrCatalog[$id]
-        if ([string]::IsNullOrEmpty($mt)) { $mt = "Merge request !$id" }
-        if ($mt.Length -gt 0) {
-            $mt = $mt.Substring(0, 1).ToUpperInvariant() + $mt.Substring(1)
-        }
-        $found = $null
-        foreach ($g in $groups) {
-            if ($g.title -eq $mt) { $found = $g; break }
-        }
-        if ($null -eq $found) {
-            $groups.Add([pscustomobject]@{ title = $mt; ids = [System.Collections.Generic.List[int]]::new() })
-            $found = $groups[$groups.Count - 1]
-        }
-        $found.ids.Add($id)
-    }
-    $lines = @()
-    $links = @()
-    foreach ($g in $groups) {
-        $refs = @($g.ids | ForEach-Object { "!$_" }) -join '&'
-        $lines += "$($g.title) ($refs)"
-        foreach ($id in $g.ids) {
-            $links += @{ l = "!$id"; u = "$($script:MrUrlBase)/$id" }
-        }
-    }
-    return @{ Text = ($lines -join "`r"); Links = $links }
-}
-
-# Small title-only cards (wrapping multi-line titles, no body). Pads to 3/6/9/12 slots.
-# Item: string, or @{ t = '...'; mrs = @(1,2,3) }  — mrs become titled footer lines with (!N) links
-function Add-TitleOnlyCardGrid($slide, [array]$items) {
-    $parsed = @()
-    foreach ($item in @($items)) {
-        $title = ''
-        $links = @()
-        $footerText = ''
-        if ($item -is [hashtable]) {
-            if ($item.ContainsKey('t')) { $title = [string]$item.t }
-            $mrIds = @()
-            if ($item.ContainsKey('mrs') -and $null -ne $item.mrs) {
-                foreach ($id in @($item.mrs)) { $mrIds += [int]$id }
-            } elseif ($item.ContainsKey('links') -and $null -ne $item.links) {
-                # legacy: @{ l = '!13'; u = '...' } → extract id
-                foreach ($lnk in @($item.links)) {
-                    if ($lnk -is [hashtable] -and $lnk.ContainsKey('l') -and ([string]$lnk.l) -match '^!(\d+)$') {
-                        $mrIds += [int]$Matches[1]
-                    }
-                }
-            }
-            if ($mrIds.Count -gt 0) {
-                $footer = Format-MrFooter $mrIds
-                $footerText = $footer.Text
-                $links = @($footer.Links)
-            }
-        } else {
-            $title = [string]$item
-        }
-        if ($footerText -ne '' -and $title -ne '') {
-            $title = $title + "`r`r" + $footerText
-        }
-        $parsed += @{ t = $title; links = $links; hasFooter = ($links.Count -gt 0) }
-    }
-    $n = $parsed.Count
-    $slots = if ($n -le 3) { 3 } elseif ($n -le 6) { 6 } elseif ($n -le 9) { 9 } else { 12 }
-    while ($parsed.Count -lt $slots) { $parsed += @{ t = ''; links = @(); hasFooter = $false } }
-
-    $cols = 3
-    $rows = [int]($slots / 3)
-    $marginL = 0.52
-    $gapX = 0.18
-    $gapY = 0.16
-    $cardW = (13.333 - (2 * $marginL) - (($cols - 1) * $gapX)) / $cols
-    $top0 = 1.55
-    $bottom = 6.60
-    $cardH = ($bottom - $top0 - (($rows - 1) * $gapY)) / $rows
-    $pad = 0.16
-    $fontSize = $SizeSmallCard
-    $footerFontSize = 9
-
-    $all = @()
-    for ($i = 0; $i -lt $slots; $i++) {
-        $col = $i % $cols
-        $row = [math]::Floor($i / $cols)
-        $left = $marginL + $col * ($cardW + $gapX)
-        $top = $top0 + $row * ($cardH + $gapY)
-        $entry = $parsed[$i]
-        $title = $entry.t
-        $card = Add-Box $slide $left $top $cardW $cardH $Light
-        $t = $null
-        if ($title -ne '') {
-            $t = Add-TextBox $slide ($left + $pad) ($top + $pad) ($cardW - 2 * $pad) ($cardH - 2 * $pad) $title $fontSize $true $Dark $ppAlignLeft
-            $t.TextFrame.WordWrap = $msoTrue
-            $t.TextFrame.VerticalAnchor = $msoAnchorTop
-            if ($entry.hasFooter) {
-                $tr = $t.TextFrame.TextRange
-                $paraCount = $tr.Paragraphs().Count
-                # First footer paragraph is after blank spacer; style all trailing footer paras
-                $footerStart = 2
-                for ($p = $footerStart; $p -le $paraCount; $p++) {
-                    $para = $tr.Paragraphs($p)
-                    if ($p -eq $footerStart) { $para.ParagraphFormat.SpaceBefore = 6 }
-                    $para.Font.Size = $footerFontSize
-                    $para.Font.Bold = $msoFalse
-                    $para.Font.Color.RGB = (RGB $Mid)
-                }
-                foreach ($lnk in @($entry.links)) {
-                    $null = Set-HyperlinkByLabel $tr $lnk.l $lnk.u -Last
-                    $idx = $tr.Text.LastIndexOf($lnk.l)
-                    if ($idx -ge 0) {
-                        $lr = $tr.Characters($idx + 1, $lnk.l.Length)
-                        $lr.Font.Size = $footerFontSize
-                        $lr.Font.Bold = $msoFalse
-                    }
-                }
-            }
-        }
-        Add-Appear $slide $card | Out-Null
-        if ($null -ne $t) { Add-Appear $slide $t $true | Out-Null }
-        $all += @{ Card = $card; Title = $t }
-    }
-    return $all
-}
-
 # Today's journey chevron timeline
 function Add-JourneyTimeline($slide, [array]$stops, [int]$highlightStep = 0) {
     $n = $stops.Count
@@ -885,7 +740,7 @@ Remove-HeavyLayouts $pres
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Petclinic architecture deep-dive'
 $null = Add-TextBox $s 1.0 2.6 11.3 0.55 'Technical architecture for decision support' 20 $false $Mid $ppAlignCenter
-$null = Add-TextBox $s 1.0 3.3 11.3 0.5 'Petclinic prototype — challenges, goals, and what already works' 16 $false $Dark $ppAlignCenter
+$null = Add-TextBox $s 1.0 3.3 11.3 0.5 'Petclinic prototype — challenges, goals, and Petclinic in practice' 16 $false $Dark $ppAlignCenter
 Set-Notes $s @"
 Meeting-Ziel: Petclinic-Architektur als Prototyp vorstellen (Entscheidungshilfe für Muster und Liefermodell).
 Technischer Deep-Dive. Folienfläche Englisch, Notizen Deutsch.
@@ -1300,48 +1155,42 @@ OpenTelemetry bleibt nächster Schritt (Spring Starter; Traces Gateway → Resou
 # --- Journey reprise before closing evidence ---
 $s = Add-TodaysJourneySlide $pres "Reprise vor der Praxis-Sektion — dieselben drei Stationen wie die Einstiegsagenda." 3
 
-# --- Closing evidence (no goal assignment) ---
+# --- Praxis: one slide per topic ---
 $s = Add-SlideFromLayout $pres 'Title only'
-Set-TitleText $s 'Working now'
-$null = Add-TitleOnlyCardGrid $s @(
-    @{ t = 'Multi-module Maven layout (app/backend, lib/backend-api, lib/backend-data)'; mrs = @(1) },
-    @{ t = 'Sale-centric domain with entities and embeddings and generic operations (verify, isEqual, merge, intentional setters) with normative OpenSpec'; mrs = @(6, 7, 8, 9, 10) },
-    @{ t = 'REST with full CRUD on domain entities'; mrs = @(1) },
-    @{ t = 'GraphQL queries and mutations on domain entities with normative OpenSpec'; mrs = @(2, 3, 4, 5, 14) },
-    @{ t = 'QueryDSL query path on Sale with normative OpenSpec'; mrs = @(12, 13) },
-    @{ t = 'Skills with mature implementation guides for the JPA entity model with normative OpenSpec'; mrs = @(9, 10, 11) }
+Set-TitleText $s 'In practice: Multi-module repository'
+Add-Chip $s 0.52 1.20 'Modern delivery'
+$null = Add-CardGrid $s @(
+    @{ t = 'Gradle multi-module'; d = 'One repository with apps (backend, gateway, migrate) and shared libraries. Gradle replaces Maven as the single build for compile, test, and container images.' },
+    @{ t = 'Automated quality'; d = 'Renovate keeps dependencies current. Spotless keeps the code format consistent. Continuous integration checks the format, builds, tests with Testcontainers, and builds container images.' },
+    @{ t = 'Local verification'; d = 'Local Kubernetes with Rancher Desktop and k3s runs the whole system on a developer machine. Local load tests with k6 show how changes behave under load.' }
 )
-Set-Notes $s @"
-Status-Folie — nur accepted ADRs und implementierter Code.
-PR-!N-Footer nur Sprecherhilfe.
-"@
+Set-Notes $s 'Heute vorhanden: Gradle-Multi-Module, Renovate, Spotless, CI mit GitHub Actions, Skripte unter k8s/local. Noch offen: k6-Lasttests.'
 
 $s = Add-SlideFromLayout $pres 'Title only'
-Set-TitleText $s 'Comming soon'
-$null = Add-TitleOnlyCardGrid $s @(
-    'Implementation for app/gateway and app/migrate',
-    'Automated dependency updates with Renovate',
-    'Consistent code formatting with Spotless',
-    'OpenTelemetry not wired yet',
-    'Permission entity and cancel propagation (bubble down)',
-    'Domain slicing strategy, e.g. gateways by technology, gateways by partner system, gateways by contract, one single backend for the domain, backend by domain slice',
-    'Skills and implementation guides for JPA datatypes beyond String/int and for ManyToMany',
-    'Arc42 documentation (bird''s eye view) as a draft, updated continuously',
-    'Agile development process applied in our team — learning to use it, fine-tuning the AI support',
-    'Tenant separation: Hibernate''s @TenantId with tenant from JWT scopes queries and mutations (privacy by default)',
-    'Local Kubernetes with Rancher Desktop and k3s',
-    'Continuous integration: lint, compile, test with Testcontainers, build container images, Renovate'
+Set-TitleText $s 'In practice: Security and privacy'
+Add-Chip $s 0.52 1.20 'Security by design'
+$null = Add-CardGrid $s @(
+    @{ t = 'External identity provider'; d = 'Keycloak is one option for managing user identities, authentication, and token issuance. The backend remains independent of the chosen identity provider by relying on a normalized JWT for authorization.' },
+    @{ t = 'Token-based authorization'; d = 'The backend is a Spring Security resource server. Security is a cross-cutting concern: configured once, not repeated in business code. Every request carries a JSON Web Token (JWT) with tenant id and roles, and the backend authorizes against it.' },
+    @{ t = 'Tenant separation'; d = 'Hibernate @TenantId takes the tenant from the token and scopes every query and mutation. Privacy by default: no tenant sees data of another one.' }
 )
-Set-Notes $s @"
-Status-Folie — nur accepted ADRs und implementierter Code.
-Nicht sagen „kein Migrationskonzept“: ADR 0001 accepted deckt versionierte DB-Migrationen ab. Gateway/migrate heute Scaffold.
-"@
+Set-Notes $s 'Heute vorhanden: Spring-Security-Starter und SecurityConfiguration, noch ohne Authentifizierung. Noch offen: JWT-Verdrahtung und @TenantId. Keycloak ist bisher nicht Teil des Repositorys.'
 
 $s = Add-SlideFromLayout $pres 'Title only'
-Set-TitleText $s 'Performance — leave maximum room to tune'
+Set-TitleText $s 'In practice: Observability'
+Add-Chip $s 0.52 1.20 'Debuggable & observable'
+$null = Add-CardGrid $s @(
+    @{ t = 'Telemetry'; d = 'OpenTelemetry through the Spring Boot starter: traces, metrics, and logs are correlated across gateway and backend without custom instrumentation code.' },
+    @{ t = 'Transparency'; d = 'Structured JSON logging makes events searchable. A SIEM evaluates security-relevant events.' },
+    @{ t = 'Dashboards'; d = 'Dashboards show technical and business facts together: response times, error rates, database load, and the use of business functions. Alerting reports failures and unusual load early.' }
+)
+Set-Notes $s 'Heute vorhanden: Spring Actuator Health. Noch offen: OpenTelemetry, JSON-Logging, Alerting, SIEM, Grafana.'
+
+$s = Add-SlideFromLayout $pres 'Title only'
+Set-TitleText $s 'In practice: Leave maximum room to tune'
 $null = Add-CardGrid $s @(
     @{ t = 'Clean model first'; d = 'Leave maximum room to tune: prioritize a clean domain and workable API surfaces before locking in performance shortcuts.' },
-    @{ t = 'Still available in the real system'; d = 'In production we can still add optimizations at critical paths — for example database indexes, or QueryDSL for execution-plan-optimized queries in the backend REST API (e.g. statistics) — without redesigning the whole stack.' },
+    @{ t = 'Optimization flexibility'; d = 'In production we can still add optimizations at critical paths — for example database indexes, or QueryDSL for execution-plan-optimized queries in the backend REST API (e.g. statistics) — without redesigning the whole stack.' },
     @{ t = 'Prove it under load'; d = 'Load tests will verify those measures. They pay off most when the data model is already clean.' }
 )
 Set-Notes $s @"

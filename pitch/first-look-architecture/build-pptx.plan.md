@@ -14,7 +14,7 @@ This plan describes the **current** slide deck and generator. It stays in sync w
 - **Use:** Technical architecture deep-dive for the Petclinic prototype (decision support for patterns and delivery model).
 - **Slide language:** English (titles, cards, quotes, body).
 - **Speaker notes:** German — speaker-only extras (gaps, ADR ids, timing, honesty cues). Do not restate the English face. Prefer full words over casual abbreviations; keep established technical acronyms.
-- **Look ahead:** Slide faces sketch the **target** architecture; prototype/documentation gaps live in **speaker notes** only (except the explicit status slides “Working now” / “Comming soon”).
+- **Look ahead:** Slide faces sketch the **target** architecture; prototype/documentation gaps live in **speaker notes** only.
 - **Framing:** Petclinic is the prototype — no legacy-system cutover narrative.
 
 ### Sources
@@ -152,7 +152,7 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 
 ---
 
-## Full slide spine (28)
+## Full slide spine (29)
 
 | # | Title | Yellow chip | Layout |
 |---|---|---|---|
@@ -181,11 +181,12 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 | 23 | Spec-driven delivery — AI as colleague | Modern delivery | 6 cards: arc42/; openapi/ (external API contracts of the gateway); openspec/; doc/* (backend, gateway, migrate); .agents/skills; obsidian/ + quote with truth order (code/tests → arc42 → doc → openapi → openspec → obsidian) |
 | 24 | Debuggable & observable | Debuggable & observable | 3 cards: Lifecycle logging; Central exception mapping; Extension points |
 | 25 | Today's journey | — | Chevron timeline reprise (step 3 yellow) |
-| 26 | Working now | — | Title-only small card grid (6) + PR !N footers — see § Slide 26 |
-| 27 | Comming soon | — | Title-only small card grid (12) — see § Slide 27 |
-| 28 | Performance — leave maximum room to tune | — | 3 cards — see § Slide 28 |
+| 26 | In practice: Multi-module repository | Modern delivery | 3 cards — see § Slide 26 |
+| 27 | In practice: Security and privacy | Security by design | 3 cards — see § Slide 27 |
+| 28 | In practice: Observability | Debuggable & observable | 3 cards — see § Slide 28 |
+| 29 | In practice: Leave maximum room to tune | — | 3 cards — see § Slide 29 |
 
-Slides 8–24 follow goal order (slides 9, 15, 17–19 and 21 are lean evidence slides without a chip). Journey reprises sit before Goals and before closing evidence. Slide titles do **not** include `G#`. Slides 26–28 are unassigned to a goal.
+Slides 8–24 follow goal order (slides 9, 15, 17–19 and 21 are lean evidence slides without a chip). Journey reprises sit before Goals and before closing evidence. Slide titles do **not** include `G#`. Slides 26–28 show the practice per topic; slide 29 is unassigned to a goal.
 
 ### Slides 2 / 6 / 25 — agenda stops
 
@@ -294,50 +295,50 @@ Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-a
 
 Notes: class names for hooks/mappers; OTel intended next, not on face.
 
-### Slide 26 — Working now
+### Slide 26 — In practice: Multi-module repository
 
-Title-only small cards (3×2 grid, 6 filled). Status slide — strict vs implementation; accepted ADRs only. Multi-line titles; bare `!N` MR footers (speaker convenience). All closed MRs `!1`–`!14` linked at least once.
+3 cards. Chip: Modern delivery.
 
-Title-only cards with MR footers: stripped MR title + `(!N)` / `(!N&!M)` for identical titles (9pt Mid; `!N` hyperlinked). CRT-1 and “Initial backend implementation for/with” prefixes stripped.
-
-| Card | Merge requests |
+| Card | Body |
 |---|---|
-| Multi-module Maven layout | Sale and Contact REST APIs (`!1`) |
-| Sale-centric domain … with normative OpenSpec | Relations with JPA (`!6&!7`); NullMarked (`!8`); Address embed (`!9`); Option collection (`!10`) |
-| REST with full CRUD | Sale and Contact REST APIs (`!1`) |
-| GraphQL … with normative OpenSpec | Sale and Contact GraphQL queries (`!2&!3`); cross-table mutation (`!4`); error mapping (`!5`); GraphqlBuilder (`!14`) |
-| QueryDSL … with normative OpenSpec | PostgreSQL/Testcontainers (`!12`); complex queries with QueryDSL (`!13`) |
-| Skills … with normative OpenSpec | Address (`!9`); Option (`!10`); README (`!11`) |
+| Gradle multi-module | One repository with apps (backend, gateway, migrate) and shared libraries. Gradle replaces Maven as the single build for compile, test, and container images. |
+| Automated quality | Renovate keeps dependencies current. Spotless keeps the code format consistent. Continuous integration checks the format, builds, tests with Testcontainers, and builds container images. |
+| Local verification | Local Kubernetes with Rancher Desktop and k3s runs the whole system on a developer machine. Local load tests with k6 show how changes behave under load. |
 
-### Slide 27 — Comming soon
+Notes: Heute vorhanden: Gradle-Multi-Module, Renovate, Spotless, CI mit GitHub Actions, Skripte unter k8s/local. Noch offen: k6-Lasttests.
 
-Title-only small cards (3×4 grid, 12 filled). Same status discipline as slide 26. Roadmap wording (no “is missing”).
+### Slide 27 — In practice: Security and privacy
 
-| # | Card |
+3 cards. Chip: Security by design.
+
+| Card | Body |
 |---|---|
-| 1 | Implementation for app/gateway and app/migrate |
-| 2 | Automated dependency updates with Renovate |
-| 3 | Consistent code formatting with Spotless |
-| 4 | OpenTelemetry not wired yet |
-| 5 | Permission entity and cancel propagation (bubble down) |
-| 6 | Domain slicing strategy, e.g. gateways by technology, gateways by partner system, gateways by contract, one single backend for the domain, backend by domain slice |
-| 7 | Skills and implementation guides for JPA datatypes beyond String/int and for ManyToMany |
-| 8 | Arc42 documentation (bird's eye view) as a draft, updated continuously |
-| 9 | Agile development process applied in our team — learning to use it, fine-tuning the AI support |
-| 10 | Tenant separation: Hibernate's `@TenantId` with tenant from JWT scopes queries and mutations (privacy by default) |
-| 11 | Local Kubernetes with Rancher Desktop and k3s |
-| 12 | Continuous integration: lint, compile, test with Testcontainers, build container images, Renovate |
+| External identity provider | Keycloak is one option for managing user identities, authentication, and token issuance. The backend remains independent of the chosen identity provider by relying on a normalized JWT for authorization. |
+| Token-based authorization | The backend is a Spring Security resource server. Security is a cross-cutting concern: configured once, not repeated in business code. Every request carries a JSON Web Token (JWT) with tenant id and roles, and the backend authorizes against it. |
+| Tenant separation | Hibernate @TenantId takes the tenant from the token and scopes every query and mutation. Privacy by default: no tenant sees data of another one. |
 
-Notes: ADR 0001 already covers versioned DB migrations — do not say “no migration concept”. Gateway/migrate still scaffolds today; Renovate/Spotless planned.
+Notes: Heute vorhanden: Spring-Security-Starter und SecurityConfiguration, noch ohne Authentifizierung. Noch offen: JWT-Verdrahtung und @TenantId. Keycloak ist bisher nicht Teil des Repositorys.
 
-### Slide 28 — Performance — leave maximum room to tune
+### Slide 28 — In practice: Observability
+
+3 cards. Chip: Debuggable & observable.
+
+| Card | Body |
+|---|---|
+| Telemetry | OpenTelemetry through the Spring Boot starter: traces, metrics, and logs are correlated across gateway and backend without custom instrumentation code. |
+| Transparency | Structured JSON logging makes events searchable. A SIEM evaluates security-relevant events. |
+| Dashboards | Dashboards show technical and business facts together: response times, error rates, database load, and the use of business functions. Alerting reports failures and unusual load early. |
+
+Notes: Heute vorhanden: Spring Actuator Health. Noch offen: OpenTelemetry, JSON-Logging, Alerting, SIEM, Dashboards.
+
+### Slide 29 — Performance — leave maximum room to tune
 
 3 cards, no chip:
 
 | Card | Body highlights |
 |---|---|
 | Clean model first | Leave room to tune; prioritize clean domain and APIs (prototype deferral only in notes) |
-| Still available in the real system | Critical-path tuning (DB indexes; QueryDSL plan-optimized REST, e.g. statistics) |
+| Optimization flexibility | Critical-path tuning (DB indexes; QueryDSL plan-optimized REST, e.g. statistics) |
 | Prove it under load | Load tests; pays off most with a clean data model |
 
 Notes: baseline load test on unoptimized prototype, then re-run after indexes; optional mTLS on/off; relative deltas on stable hardware/CI — not production-identical hardware.
