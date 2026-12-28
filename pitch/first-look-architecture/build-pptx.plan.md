@@ -42,7 +42,7 @@ flowchart LR
 - **Backend:** Heavy Spring Boot resource server + memory-rich DB; **few instances (≥3)**; essentially **vertical** scale.
 - **Gateways:** Lightweight deployables that **implement the Adapter pattern** (anti-corruption). Contract-first OpenAPI, use-case-specific APIs (REST/SOAP/RabbitMQ…); validate + map to domain; **horizontal / auto scale** at partner peaks.
 - **Terminology:** Component = **Gateway**; pattern = **Adapter**.
-- **ISP outward = Gateways.** **Internal API triad:** REST (single-table) · GraphQL (cross-table) · jOOQ (optimized queries).
+- **ISP outward = Gateways.** **Internal API triad:** REST (single-table) · GraphQL (cross-table) · QueryDSL (optimized queries).
 
 ### Goals (order used for slide sorting)
 
@@ -134,7 +134,7 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 | `Add-JourneyTimeline` / `Add-TodaysJourneySlide` | Agenda chevrons; optional `highlightStep` paints that stop yellow (charcoal digit); others charcoal (yellow digit) |
 | `Add-NumberedGoalList` | Goals list (no chip): digit **inside** yellow disc; disc and body share Top/Height + middle vertical anchor; list starts at Y≈1.20 |
 | `Add-TwoColumnCompare` | Closing evidence: left gray / right pale yellow panels, equal columns, **no** middle arrow |
-| `Add-CodeBlock` / `Add-CodeFragment` / `Add-TwoColumnCode` | `Add-CodeFragment`: centered Consolas block, no title/frame/shadow (Repository structure template). `Add-TwoColumnCode` / `Add-CodeBlock`: editor chrome for side-by-side SQL/jOOQ |
+| `Add-CodeBlock` / `Add-CodeFragment` / `Add-TwoColumnCode` | `Add-CodeFragment`: centered Consolas block, no title/frame/shadow (Repository structure template). `Add-TwoColumnCode` / `Add-CodeBlock`: editor chrome for side-by-side SQL/QueryDSL |
 | `Add-QuoteCaption` | Quote strip under content: yellow gutter bar + italic muted Tahoma caption |
 | `Add-CenteredPicture` | Fit image into a content box (preserve aspect), center horizontally and vertically |
 
@@ -171,10 +171,10 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 | 13 | Use-case ISP — answer to partner APIs | Use-case ISP | 3 cards: outward contracts; inward surfaces; Partner blast radius (rate limit, back-pressure, partner-specific caching) |
 | 14 | Domain clarity — answer to model debt | Use-case ISP | 6 cards — see § Slide 14 |
 | 15 | Petclinic entity model | — | Title + [../images/entities.png](../images/entities.png) (centered, scaled) |
-| 16 | Internal API triad — same domain model | Use-case ISP + Scalability by design | 3 cards: REST (QueryDSL + footer Spring Data JPA/REST links); GraphQL (footer GraphQL + Spring GraphQL); jOOQ (footer jOOQ → jooq.org) |
+| 16 | Internal API triad — same domain model | Use-case ISP + Scalability by design | 3 cards: REST (QueryDSL + footer Spring Data JPA/REST links); GraphQL (footer GraphQL + Spring GraphQL); QueryDSL (footer QueryDSL → github.com/OpenFeign/querydsl) |
 | 17 | Explore the CRUD operations | — | Title + [../images/explorer.png](../images/explorer.png) (centered, scaled) |
 | 18 | Explore GraphQL queries and mutations | — | Title + [../images/graphiql.png](../images/graphiql.png) (centered, scaled) |
-| 19 | Craft a complex query with jOOQ | — | Two-column code (SQL \| jOOQ) |
+| 19 | Craft a complex query with QueryDSL | — | Two-column code (SQL \| QueryDSL) |
 | 20 | Monorepo building blocks | Modern delivery | 6 cards — see § Slide 20 |
 | 21 | Repository structure | — | Title + centered `Add-CodeFragment` ASCII tree (no frame/title chrome) |
 | 22 | Lean code & extension points | Modern delivery | 3 cards: Clear extension points; Cross-cutting concerns (short Spring Security → Edge identity and zero trust); Fast startup at the edge |
@@ -201,11 +201,11 @@ Slides 8–24 follow goal order (slides 9, 15, 17–19 and 21 are lean evidence 
 
 | Card | Body |
 |---|---|
-| Reporting & DB I/O | A cleaner domain means simpler queries — less OLTP/reporting tangle on the same fragile paths. Residual heavies use intentional jOOQ (plan-tuned SQL), not catch-all ORM graphs. |
+| Reporting & DB I/O | A cleaner domain means simpler queries — less OLTP/reporting tangle on the same fragile paths. Residual heavies use intentional QueryDSL (plan-tuned queries), not catch-all ORM graphs. |
 | Short transactions | Keep DB work short. Long work stays outside the lock window. Speaking bar: anything over about one second in a transaction is treated as a bug. |
 | Why the ceiling moves | Gateways take partner peaks; ≥3 resource-server pods are an HA floor, not infinite vertical scale. A refactorable model enables sharper queries and later caching — and avoids the “cannot change the model” trap. |
 
-Notes: I/O via model/query shape + jOOQ (no warehouse claim); >1s bar is speaking intent; caching look-ahead; cross-link Performance; rate limiting at gateway edge complements short TX / I/O (primary face claim on Use-case ISP Partner blast radius).
+Notes: I/O via model/query shape + QueryDSL (no warehouse claim); >1s bar is speaking intent; caching look-ahead; cross-link Performance; rate limiting at gateway edge complements short TX / I/O (primary face claim on Use-case ISP Partner blast radius).
 
 ### Slide 12 — Edge identity and zero trust
 
@@ -243,7 +243,7 @@ Notes: ADR 0004 proposed; JWT propagation follow-up ADR open; prototype anonymou
 |---|---|
 | REST | Spring Data REST/JPA; QueryDSL; relations out of default payload (lazy-load safe); footers Spring Data JPA/REST |
 | GraphQL | Schema-first cross-table use cases; N+1 under control vs chatty REST; footers GraphQL + Spring GraphQL |
-| jOOQ | Type-safe plan-sensitive SQL (vs hand-written strings); footer jOOQ |
+| QueryDSL | Type-safe plan-sensitive queries (vs hand-written strings); footer QueryDSL |
 
 Notes cite ADR 0003 / 0004 accepted.
 
@@ -257,11 +257,11 @@ Notes cite ADR 0003 / 0004 accepted.
 - Title only + [../images/graphiql.png](../images/graphiql.png), centered and scaled to fit the content area.
 - No chip, no cards, no extra text on the slide.
 
-### Slide 19 — Craft a complex query with jOOQ
+### Slide 19 — Craft a complex query with QueryDSL
 
-- Two equal columns: left **SQL**, right **jOOQ**.
+- Two equal columns: left **SQL**, right **QueryDSL**.
 - Editor-window code blocks (not cards): yellow gutter + charcoal title line carrying the language label + white body; Consolas 14pt; no chip.
-- Quote caption under columns (yellow gutter + italic): execution-plan-tuned query implemented with type-safe jOOQ; controllers share JPA DataSource/transactions under `/api`. Source: `doc/backend/json-jpa-jooq-controller.adoc`.
+- Quote caption under columns (yellow gutter + italic): execution-plan-tuned query implemented with type-safe QueryDSL; services run it in a read-only transaction under `/api`. Source: `doc/backend/json-jpa-query-controller.adoc`.
 
 ### Slide 20 — Monorepo building blocks
 
@@ -273,12 +273,12 @@ Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-a
 | `app/gateway` | Gateway service for the prototype. In the final design, gateways may target different technologies: SOAP (partners with existing WSDL contracts), REST (preferred integration path with OpenAPI contracts), and RabbitMQ (synchronizing with other systems). (Notes: scaffold only.) |
 | `app/migrate` | One-shot job for a database migration. Applies schema changes once, on purpose. A failed migration fails the deploy step cleanly instead of crash-looping servers. Uses a privileged DB user while the backend stays least-privilege. (Notes: scaffold; Liquibase still in backend.) |
 | `lib/backend-api` | Thin shared library: domain entities and API types with only light dependencies. Other modules can depend on it alone and reuse the domain model without pulling complex dependencies — keeping the app classpath small. |
-| `lib/backend-data` | Owns the heavy runtime: Spring Boot starters for JPA and REST, GraphQL, jOOQ, Security, Liquibase, and the repositories, controllers, and services that implement them. Persistence and API wiring stay in one place. Builds on backend-api for the shared domain model. |
+| `lib/backend-data` | Owns the heavy runtime: Spring Boot starters for JPA and REST, GraphQL, QueryDSL, Security, Liquibase, and the repositories, controllers, and services that implement them. Persistence and API wiring stay in one place. Builds on backend-api for the shared domain model. |
 
 ### Slide 21 — Repository structure
 
 - Title only + centered editable Consolas ASCII tree (`Add-CodeFragment`): no fragment title, no border/frame; short same-line description per node.
-- Template for other code-fragment slides; jOOQ still uses editor chrome via `Add-TwoColumnCode`.
+- Template for other code-fragment slides; QueryDSL still uses editor chrome via `Add-TwoColumnCode`.
 - No chip, no cards, no extra text on the slide.
 
 ### Slide 24 — Debuggable & observable
@@ -305,7 +305,7 @@ Title-only cards with MR footers: stripped MR title + `(!N)` / `(!N&!M)` for ide
 | Sale-centric domain … with normative OpenSpec | Relations with JPA (`!6&!7`); NullMarked (`!8`); Address embed (`!9`); Option collection (`!10`) |
 | REST with full CRUD | Sale and Contact REST APIs (`!1`) |
 | GraphQL … with normative OpenSpec | Sale and Contact GraphQL queries (`!2&!3`); cross-table mutation (`!4`); error mapping (`!5`); GraphqlBuilder (`!14`) |
-| jOOQ … with normative OpenSpec | PostgreSQL/Testcontainers (`!12`); complex queries with jOOQ (`!13`) |
+| QueryDSL … with normative OpenSpec | PostgreSQL/Testcontainers (`!12`); complex queries with QueryDSL (`!13`) |
 | Skills … with normative OpenSpec | Address (`!9`); Option (`!10`); README (`!11`) |
 
 ### Slide 27 — Comming soon
@@ -336,7 +336,7 @@ Notes: ADR 0001 already covers versioned DB migrations — do not say “no migr
 | Card | Body highlights |
 |---|---|
 | Clean model first | Leave room to tune; prioritize clean domain and APIs (prototype deferral only in notes) |
-| Still available in the real system | Critical-path tuning (DB indexes; jOOQ plan-optimized REST, e.g. statistics) |
+| Still available in the real system | Critical-path tuning (DB indexes; QueryDSL plan-optimized REST, e.g. statistics) |
 | Prove it under load | Load tests; pays off most with a clean data model |
 
 Notes: baseline load test on unoptimized prototype, then re-run after indexes; optional mTLS on/off; relative deltas on stable hardware/CI — not production-identical hardware.
@@ -346,7 +346,7 @@ Notes: baseline load test on unoptimized prototype, then re-run after indexes; o
 ## Evidence mapping (notes)
 
 - **Arc42:** solution strategy, building blocks, cross-cutting concepts (bird's-eye still draft).
-- **This repository:** multi-module build; Sale-centric domain + REST/GraphQL/jOOQ; OpenSpec/skills/guides; gateway/migrate scaffolds; no OTel; performance tuning deferred.
+- **This repository:** multi-module build; Sale-centric domain + REST/GraphQL/QueryDSL; OpenSpec/skills/guides; gateway/migrate scaffolds; no OTel; performance tuning deferred.
 
 ---
 

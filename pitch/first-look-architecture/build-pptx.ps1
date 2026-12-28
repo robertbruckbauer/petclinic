@@ -478,7 +478,7 @@ $script:MrCatalog = @{
     10 = 'Embedding collection with Option elements on entity Sale'
     11 = 'README with an executable command register'
     12 = 'Replace HSQLDB with PostgreSQL and Testcontainers'
-    13 = 'Complex queries with jOOQ'
+    13 = 'Complex queries with QueryDSL'
     14 = 'Add type-safe GraphqlBuilder'
 }
 $script:MrUrlBase = 'https://github.com/robertbruckbauer/petclinic/pull'
@@ -1009,12 +1009,12 @@ $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Scalability by design'
 Add-Chip $s 0.52 1.20 'Scalability by design'
 $null = Add-CardGrid $s @(
-    @{ t = 'Reporting & DB I/O'; d = 'A cleaner domain means simpler queries — less OLTP/reporting tangle on the same fragile paths. Residual heavies use intentional jOOQ (plan-tuned SQL), not catch-all ORM graphs.' },
+    @{ t = 'Reporting & DB I/O'; d = 'A cleaner domain means simpler queries — less OLTP/reporting tangle on the same fragile paths. Residual heavies use intentional QueryDSL (plan-tuned queries), not catch-all ORM graphs.' },
     @{ t = 'Short transactions'; d = 'Keep DB work short. Long work stays outside the lock window. Speaking bar: anything over about one second in a transaction is treated as a bug.' },
     @{ t = 'Why the ceiling moves'; d = 'Gateways take partner peaks; ≥3 resource-server pods are an HA floor, not infinite vertical scale. A refactorable model enables sharper queries and later caching — and avoids the "cannot change the model" trap.' }
 )
 Set-Notes $s @"
-Kein Warehouse-/Read-Replica-Claim, solange nicht entschieden — Engpass über Query-Form, Modellklarheit und jOOQ-Escape-Hatch.
+Kein Warehouse-/Read-Replica-Claim, solange nicht entschieden — Engpass über Query-Form, Modellklarheit und QueryDSL-Escape-Hatch.
 Hausregel: >~1s in einer Transaktion gilt als Bug; lange Partner-Orchestrierung bleibt außerhalb des DB-Lock-Fensters. Prototyp erzwingt noch kein kodiertes Timeout.
 Indizes / Lasttests: Residual-Tuning nach sauberem Modell (Performance-Folie). Warm Hibernate caches bleiben Kapazitätsformulierung beim Dual Scaling.
 Rate limiting ergänzt kurze Transaktionen — Primärclaim Partner blast radius bleibt auf Use-case ISP.
@@ -1086,7 +1086,7 @@ Set-TitleText $s 'Use-case ISP — answer to partner APIs'
 Add-Chip $s 0.52 1.20 'Use-case ISP'
 $null = Add-CardGrid $s @(
     @{ t = 'Outward: Gateway contracts'; d = 'Named use cases in OpenAPI. No UpdateXAttributes string-key bag as product API. Validate at the edge; map into the domain.' },
-    @{ t = 'Inward: intentional surfaces'; d = 'REST for single-table. GraphQL for multi-aggregate use cases. jOOQ for optimized reads. Gateways choose the call.' },
+    @{ t = 'Inward: intentional surfaces'; d = 'REST for single-table. GraphQL for multi-aggregate use cases. QueryDSL for optimized reads. Gateways choose the call.' },
     @{ t = 'Partner blast radius'; d = 'Isolate noisy partners at the edge: gateway deployables can be split per partner or integration when needed. Rate limiting, back-pressure, and partner-specific caching stop one partner from starving the others — without pushing that complexity into the resource server.' }
 )
 Set-Notes $s @"
@@ -1130,15 +1130,15 @@ $gqlBody = @(
     'GraphQL',
     'Spring GraphQL'
 ) -join "`r"
-$jooqBody = @(
-    'Type-safe jOOQ for plan-sensitive SQL with multiple joins, aggregation, grouping and other sophisticated database operations, against the same JPA domain model — a typed alternative to hand-written SQL strings. Controllers use JPA datasource and Spring transactions.',
+$querydslBody = @(
+    'Type-safe QueryDSL for plan-sensitive queries with multiple joins, aggregation, grouping and other sophisticated database operations, against the same JPA domain model — a typed alternative to hand-written query strings. Controllers delegate to services within Spring transactions.',
     '',
-    'jOOQ'
+    'QueryDSL'
 ) -join "`r"
 $triadCards = Add-CardGrid $s @(
     @{ t = 'REST'; d = $restBody },
     @{ t = 'GraphQL'; d = $gqlBody },
-    @{ t = 'jOOQ'; d = $jooqBody }
+    @{ t = 'QueryDSL'; d = $querydslBody }
 )
 try {
     # Link the explicit footer references (last occurrence), not the in-prose mentions
@@ -1152,7 +1152,7 @@ try {
         Set-HyperlinkRange $gqlTr ($gqlFooter + 2) 'GraphQL'.Length 'https://graphql-java.com/'
     }
     $null = Set-HyperlinkByLabel $gqlTr 'Spring GraphQL' 'https://spring.io/projects/spring-graphql' -Last
-    $null = Set-HyperlinkByLabel $triadCards[2].Body.TextFrame.TextRange 'jOOQ' 'https://www.jooq.org/' -Last
+    $null = Set-HyperlinkByLabel $triadCards[2].Body.TextFrame.TextRange 'QueryDSL' 'https://github.com/OpenFeign/querydsl' -Last
 } catch {
     Write-Warning 'Could not attach Internal API triad hyperlinks'
 }
@@ -1174,50 +1174,50 @@ $null = Add-CenteredPicture $s $graphiqlPng 0.5 0.95 12.333 5.4
 Set-Notes $s ''
 
 $s = Add-SlideFromLayout $pres 'Title only'
-Set-TitleText $s 'Craft a complex query with jOOQ'
+Set-TitleText $s 'Craft a complex query with QueryDSL'
 $sqlSelect = @'
 SELECT
   l.external_id AS point_of_sale,
   CASE WHEN i.id IS NULL THEN 1 ELSE 0 END
     AS invoice_status,
-  COUNT(DISTINCT s.id) AS sale_count,
+  COUNT(DISTINCT s.id) AS total_number,
   COALESCE(SUM(p.amount), 0) AS total_amount
 FROM sale s
 JOIN location l ON l.id = s.point_of_sale_id
-JOIN contact c ON c.id = s.customer_id
-LEFT JOIN invoice i ON i.sale_id = s.id
 LEFT JOIN product p ON p.sale_id = s.id
-WHERE (:pointOfSale IS NULL
-    OR l.external_id = :pointOfSale)
-  AND (:invoiceStatus IS NULL
-    OR CASE WHEN i.id IS NULL THEN 1 ELSE 0 END
-      = :invoiceStatus)
+LEFT JOIN invoice i ON i.sale_id = s.id
+-- optional filters
+WHERE l.external_id = :pointOfSale
+  AND i.id IS NULL
 GROUP BY point_of_sale, invoice_status
-ORDER BY point_of_sale, invoice_status DESC
+ORDER BY point_of_sale, invoice_status
 '@
-$jooqImpl = @'
-dsl.select(
-    pointOfSale, invoiceStatus,
-    saleCount, totalAmount)
-  .from(s)
-  .join(l).on(l.ID.eq(s.POINT_OF_SALE_ID))
-  .join(c).on(c.ID.eq(s.CUSTOMER_ID))
-  .leftJoin(i).on(i.SALE_ID.eq(s.ID))
-  .leftJoin(p).on(p.SALE_ID.eq(s.ID))
-  .where(condition)
-  .groupBy(l.EXTERNAL_ID, invoiceStatusExpr)
-  .orderBy(
-    l.EXTERNAL_ID.asc(), invoiceStatusExpr.desc())
-  .fetch(record -> new QuerySaleByPointOfSaleRow(
-    record.get(pointOfSale),
-    record.get(invoiceStatus, Integer.class),
-    record.get(saleCount),
-    record.get(totalAmount, Long.class)));
+$querydslImpl = @'
+var query = new JPAQueryFactory(entityManager)
+  .select(location.externalId, invoiceStatus,
+    totalNumber, totalAmount)
+  .from(sale).join(sale.pointOfSale, location)
+  .leftJoin(sale.allProduct, product)
+  .leftJoin(invoice).on(invoice.sale.eq(sale))
+  .groupBy(location.externalId, invoiceStatus)
+  .orderBy(location.externalId.asc(),
+    invoiceStatus.asc());
+if (pointOfSaleExternalId != null) {
+  query.where(location.externalId
+    .eq(pointOfSaleExternalId));
+}
+if (requestedInvoiceStatus != null) {
+  query.where(requestedInvoiceStatus == 1
+    ? invoice.id.isNull()
+    : invoice.id.isNotNull());
+}
 '@
-Add-TwoColumnCode $s 'SQL' $sqlSelect 'jOOQ' $jooqImpl
-$jooqQuote = '"Craft a query tuned to the database execution plan — joins, aggregation, CASE — then implement it with type-safe jOOQ. Controllers share the JPA DataSource and Spring transactions under /api."'
-$null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 $jooqQuote
-Set-Notes $s "Evidence: SaleJooqController / QuerySaleByPointOfSale; Quelle json-jpa-jooq-controller.adoc."
+
+
+Add-TwoColumnCode $s 'SQL' $sqlSelect 'QueryDSL' $querydslImpl
+$querydslQuote = '"Craft a query tuned to the database execution plan — joins, aggregation, CASE — then implement it with type-safe QueryDSL. Services run it in a read-only Spring transaction under /api."'
+$null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 $querydslQuote
+Set-Notes $s "Evidence: SaleQueryController / QuerySaleByPointOfSaleBuilder; Quelle json-jpa-query-controller.adoc."
 
 # --- G4 Modern delivery ---
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -1228,7 +1228,7 @@ $null = Add-CardGrid $s @(
     @{ t = 'app/gateway'; d = 'Gateway service for the prototype. In the final design, gateways may target different technologies: SOAP (partners with existing WSDL contracts), REST (preferred integration path with OpenAPI contracts), and RabbitMQ (synchronizing with other systems).' },
     @{ t = 'app/migrate'; d = 'One-shot job for a database migration. Applies schema changes once, on purpose. A failed migration fails the deploy step cleanly instead of crash-looping servers. Uses a privileged DB user while the backend stays least-privilege.' },
     @{ t = 'lib/backend-api'; d = 'Thin shared library: domain entities and API types with only light dependencies. Other modules can depend on it alone and reuse the domain model without pulling complex dependencies — keeping the app classpath small.' },
-    @{ t = 'lib/backend-data'; d = 'Owns the heavy runtime: Spring Boot starters for JPA and REST, GraphQL, jOOQ, Security, Liquibase, and the repositories, controllers, and services that implement them. Persistence and API wiring stay in one place. Builds on backend-api for the shared domain model.' }
+    @{ t = 'lib/backend-data'; d = 'Owns the heavy runtime: Spring Boot starters for JPA and REST, GraphQL, QueryDSL, Security, Liquibase, and the repositories, controllers, and services that implement them. Persistence and API wiring stay in one place. Builds on backend-api for the shared domain model.' }
 )
 Set-Notes $s @"
 Folie beschreibt den Ziel-Modulschnitt (arc42 Kapitel 5).
@@ -1257,7 +1257,7 @@ $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Lean code & extension points'
 Add-Chip $s 0.52 1.20 'Modern delivery'
 $null = Add-CardGrid $s @(
-    @{ t = 'Clear extension points'; d = 'Base controllers, Before/After hooks, GraphQL ops, jOOQ queries. Cross-table logic in services. Entities: verify, merge, of.' },
+    @{ t = 'Clear extension points'; d = 'Base controllers, Before/After hooks, GraphQL ops, QueryDSL queries. Cross-table logic in services. Entities: verify, merge, of.' },
     @{ t = 'Cross-cutting concerns'; d = 'Stay Spring-native: prefer starter capabilities over custom frameworks. Spring OpenTelemetry integration. Spring Actuator for production-ready health operations. Logging observability-friendly with JSON. Spring Cache integration for future optimizations. Spring Security as a cross-cutting concern (see Edge identity and zero trust).' },
     @{ t = 'Fast startup at the edge'; d = 'Gateways stay thin and OpenAPI-generated so they start and patch quickly under partner load. The resource server stays few and fat; classpath split (backend-api vs backend-data) keeps the change surface small.' }
 )
@@ -1304,7 +1304,7 @@ $null = Add-TitleOnlyCardGrid $s @(
     @{ t = 'Sale-centric domain with entities and embeddings and generic operations (verify, isEqual, merge, intentional setters) with normative OpenSpec'; mrs = @(6, 7, 8, 9, 10) },
     @{ t = 'REST with full CRUD on domain entities'; mrs = @(1) },
     @{ t = 'GraphQL queries and mutations on domain entities with normative OpenSpec'; mrs = @(2, 3, 4, 5, 14) },
-    @{ t = 'jOOQ query path on Sale with normative OpenSpec'; mrs = @(12, 13) },
+    @{ t = 'QueryDSL query path on Sale with normative OpenSpec'; mrs = @(12, 13) },
     @{ t = 'Skills with mature implementation guides for the JPA entity model with normative OpenSpec'; mrs = @(9, 10, 11) }
 )
 Set-Notes $s @"
@@ -1337,7 +1337,7 @@ $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Performance — leave maximum room to tune'
 $null = Add-CardGrid $s @(
     @{ t = 'Clean model first'; d = 'Leave maximum room to tune: prioritize a clean domain and workable API surfaces before locking in performance shortcuts.' },
-    @{ t = 'Still available in the real system'; d = 'In production we can still add optimizations at critical paths — for example database indexes, or jOOQ for execution-plan-optimized queries in the backend REST API (e.g. statistics) — without redesigning the whole stack.' },
+    @{ t = 'Still available in the real system'; d = 'In production we can still add optimizations at critical paths — for example database indexes, or QueryDSL for execution-plan-optimized queries in the backend REST API (e.g. statistics) — without redesigning the whole stack.' },
     @{ t = 'Prove it under load'; d = 'Load tests will verify those measures. They pay off most when the data model is already clean.' }
 )
 Set-Notes $s @"
