@@ -430,7 +430,7 @@ function Add-Card($slide, $left, $top, $width, $height, [string]$title, [string]
     return @{ Card = $card; Title = $t; Body = $b }
 }
 
-function Add-CardGrid($slide, [array]$items) {
+function Add-CardGrid($slide, [array]$items, [double]$top0 = 2.05, [double]$bottom = 6.60) {
     $list = @($items)
     $slots = if ($list.Count -le 3) { 3 } else { 6 }
     while ($list.Count -lt $slots) { $list += @{ t = ''; d = '' } }
@@ -441,8 +441,6 @@ function Add-CardGrid($slide, [array]$items) {
     $gapX = 0.22
     $gapY = 0.20
     $cardW = (13.333 - (2 * $marginL) - (($cols - 1) * $gapX)) / $cols
-    $top0 = 2.05
-    $bottom = 6.60
     $cardH = ($bottom - $top0 - (($rows - 1) * $gapY)) / $rows
 
     $all = @()
@@ -887,7 +885,7 @@ Remove-HeavyLayouts $pres
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Petclinic architecture deep-dive'
 $null = Add-TextBox $s 1.0 2.6 11.3 0.55 'Technical architecture for decision support' 20 $false $Mid $ppAlignCenter
-$null = Add-TextBox $s 1.0 3.3 11.3 0.5 'Petclinic prototype — problems, goals, and what already works' 16 $false $Dark $ppAlignCenter
+$null = Add-TextBox $s 1.0 3.3 11.3 0.5 'Petclinic prototype — challenges, goals, and what already works' 16 $false $Dark $ppAlignCenter
 Set-Notes $s @"
 Meeting-Ziel: Petclinic-Architektur als Prototyp vorstellen (Entscheidungshilfe für Muster und Liefermodell).
 Technischer Deep-Dive. Folienfläche Englisch, Notizen Deutsch.
@@ -896,46 +894,64 @@ Ehrlich bleiben zu Prototyp-Lücken (Gateway leer, OpenTelemetry nicht verdrahte
 "@
 
 # ========== SLIDE 2: Agenda (chevrons) ==========
-$s = Add-TodaysJourneySlide $pres "Drei Stationen. Timing: Probleme ~8 Min, Ziele+Architektur ~20 Min, Prototyp+Diskussion ~12 Min." 1
+$s = Add-TodaysJourneySlide $pres "Drei Stationen. Timing: Herausforderungen ~8 Min, Ziele+Architektur ~20 Min, Prototyp+Diskussion ~12 Min." 1
 
-# ========== SLIDE 3: Problem 1 ==========
+# ========== Challenge 1 ==========
 $s = Add-SlideFromLayout $pres 'Title only'
-Set-TitleText $s 'Problem 1: Scalability and resilience'
+Set-TitleText $s 'Challenge 1: Scalability and resilience'
 Add-Chip $s 0.52 1.20 'DRIVERS'
 $null = Add-CardGrid $s @(
-    @{ t = 'Vertical only'; d = 'A classic monolith scales mainly by bigger boxes. That ceiling shows under peak, growth, and multi-region load.' },
-    @{ t = 'Reporting hurts ops'; d = 'Heavy reporting queries already destabilize production. Analytics and OLTP share one fragile fate.' },
-    @{ t = 'Future load'; d = "Today's peaks and growth trajectories are not safely carried by a classic monolith alone." }
-)
+    @{ t = 'Growing dependency'; d = 'A register is the single source of truth, so more and more registers and digital services depend on it. When it slows down or fails, the digital processes built on it slow down or stop as well.' },
+    @{ t = 'Vertical ceiling'; d = 'A register manages information for the long term, so data volume and access keep growing. A classic monolith scales mainly by bigger boxes, and that ceiling shows under peak load and growth.' },
+    @{ t = 'Reporting hurts operations'; d = 'As a register grows, digital services need more reports and analyses from it. Large queries then compete with daily transactions for the same database: response times can rise, locks can build up, and the register may become unavailable to the services that rely on it.' }
+) 2.05 5.90
+$null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 'Reliable digital processes arise from reliable data products.'
 Set-Notes $s @"
-Framing für Ziel 2 (Scalability by design). Petclinic-Antwort: Dual Scaling — Backend vertikal (wenige fette Instanzen), Gateways horizontal.
-Nicht behaupten, der Resource Server würde vertikal aufgegeben; horizontale Elastizität sitzt an den Gateways.
+Einstieg: Im Behördenumfeld bilden Register wie Melderegister, Führerscheinregister oder Vereinsregister die Grundlage einer vernetzten Verwaltung. Je besser die Vernetzung gelingt, desto mehr hängt an jedem einzelnen Register.
+Wachsende Abhängigkeit: Digitale Services führen Informationen aus mehreren Registern zusammen. Fällt eines aus, fehlt es in allen diesen Prozessen.
+Vertikale Grenze: Ein Register wird langfristig betrieben. Die Kapazität muss deshalb über den heutigen Bedarf hinaus mitwachsen können.
+Reporting: Ein mögliches Problem, kein Befund. Es entsteht mit dem Erfolg des Registers, weil digitale Dienste immer mehr Auswertungen brauchen.
+Brücke zur Lösung (Ziel 2, Scalability by design): Dual Scaling — Backend vertikal (wenige fette Instanzen), Gateways horizontal.
+Ehrlich bleiben: Die vertikale Skalierung des Backends wird nicht aufgegeben; horizontale Elastizität sitzt an den Gateways.
 "@
 
-# ========== SLIDE 4: Problem 2 ==========
+# ========== Challenge 2 ==========
 $s = Add-SlideFromLayout $pres 'Title only'
-Set-TitleText $s 'Problem 2: Avoid model debt'
+Set-TitleText $s 'Challenge 2: Consistent model, stable contracts'
 Add-Chip $s 0.52 1.20 'DRIVERS'
 $null = Add-CardGrid $s @(
-    @{ t = 'Cancel-correction graph'; d = 'A sale is not simply marked cancelled. Original order stays; cancel/change create sibling orders chained via originalOrderItem / originalTicketItem.' },
-    @{ t = 'Sale / Permission mix'; d = 'TicketItem mixes two worlds: commercial (sale, price, order status, qty, cancel, payment) and access/entitlement (permission).' },
-    @{ t = 'Attribute / entity soup'; d = 'Many meanings live in generic machinery — a global attribute table with entity_type + entity_id instead of ownership-bound concepts.' }
-)
+    @{ t = 'Consistent truth'; d = 'A register must hold the truth consistently. Copies in spreadsheets, side systems, and redundant fields drift apart. Then nobody can say which value is valid, and every correction has to be repeated in several places.' },
+    @{ t = 'Clear responsibility'; d = 'Each data product needs a clear domain responsibility. When one model serves several domains, ownership blurs: every change needs several parties, and data of other domains is kept as a second, outdated copy.' },
+    @{ t = 'Bounded data products'; d = 'Reliable data needs clearly bounded data products. Without boundaries, generic structures absorb every new meaning: rules cannot be enforced, internals leak into interfaces, and the model becomes hard to change.' }
+) 2.05 5.90
+$null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 'The backend model follows the domain boundaries and ubiquitous language, which may differ from the API contracts. Refactor it as needed without breaking them.'
 Set-Notes $s @"
-Strukturelle Modellschuld. Prototyp-Sale = bezahlter Warenkorb — Sale/Permission-Trennung ist Zielprinzip, noch nicht kodiert.
-Pricing-Engine ist auf diesen Folien nicht ausgearbeitet; Hebel bleibt die Entflechtung von Sale und Permission (ebenfalls noch Ziel).
+Einstieg: Die Digitalisierung beginnt nicht mit Anwendungen, sondern mit verlässlichen Datenprodukten. Das Register ist das fachlich führende Datenprodukt: sicher, konsistent und langfristig verwaltet. Langfristig heißt: Das Modell wird sich ändern müssen.
+Konsistente Wahrheit: Register verwalten die fachliche Wahrheit, Anwendungen nur Benutzerinteraktion und Prozessunterstützung. Dasselbe gilt für kleine und mittlere Unternehmen mit Excel-Tabellen, isolierten Einzellösungen und Wissen einzelner Mitarbeitender.
+Klare Verantwortung: Andere Register und digitale Dienste erhalten die Daten kontrolliert über standardisierte Schnittstellen. Die Datenhoheit bleibt beim führenden Register.
+Abgegrenzte Datenprodukte: Darauf aufbauende Anwendungen lassen sich unabhängig voneinander weiterentwickeln. Ziel sind modulare, interoperable und langfristig wartbare Systeme.
+Brücke zur Lösung: Das Register Gateway Server übersetzt zwischen der Sprache der Verträge und der Domänensprache im Backend. So bleibt ein Refactoring im Backend für externe Partner unsichtbar, solange das Gateway den Vertrag weiter erfüllt.
+Ehrlich bleiben: Das sind generische Risiken aus der Vision, keine Befunde aus einem bestimmten System.
 "@
 
-# ========== SLIDE 5: Problem 3 ==========
+# ========== Challenge 3 ==========
 $s = Add-SlideFromLayout $pres 'Title only'
-Set-TitleText $s 'Problem 3: External APIs with use-case semantics'
+Set-TitleText $s 'Challenge 3: External APIs with use-case semantics'
 Add-Chip $s 0.52 1.20 'DRIVERS'
 $null = Add-CardGrid $s @(
-    @{ t = 'Catch-all mutations'; d = 'Broad catch-all mutations become the partner surface. Partners stretch one oversized operation across several real use cases.' },
-    @{ t = 'KeyValue bag'; d = 'Personalization and cross-cutting facts often travel as string-keyed attribute bags. Convention, not contract.' },
-    @{ t = 'Bent semantics'; d = 'A partner needs use case A; the platform only offers API B that "somehow fits." The partner forces A into B.' }
-)
-Set-Notes $s "Gehört zu Ziel 3 (Use-case ISP). Bent semantics = Semantik umbiegen — Use Case A in API B pressen, die nur ungefähr passt."
+    @{ t = 'Exchange needs contracts'; d = 'Data exchange between organizations needs explicit contracts. Each contract names the use case it serves, what the data means, who is responsible for it, and who may access it. It is versioned and verifiable, so both sides can evolve without relying on unwritten conventions.' },
+    @{ t = 'Avoid catch-all mutations'; d = 'A contract should not offer one broad operation for everything. Consumers stretch it across several use cases, its rules become optional and unclear, and any change risks breaking one of them.' },
+    @{ t = 'Avoid bent semantics'; d = 'A contract should not be used for something it only somehow fits. When a consumer needs use case A and is offered operation B, A is forced into B: data changes its meaning, and the owning register no longer knows what it is used for.' }
+) 2.05 5.90
+$null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 'Digital services combine data from several registers without taking away their data sovereignty.'
+Set-Notes $s @"
+Einstieg: Ein Register ist erst dann ein Datenprodukt, wenn es seine Informationen anderen über standardisierte Schnittstellen bereitstellt — sicher, standardisiert und interoperabel zwischen Organisationen.
+Verträge: Für Daten anderer Register nutzen digitale Services die standardisierten Schnittstellen über X-Road. So werden Informationen zusammengeführt, ohne die fachliche Verantwortung der einzelnen Register aufzuheben.
+Catch-all-Mutationen: Jeder Zugriff wird nach dem Zero-Trust-Prinzip autorisiert und protokolliert. Eine Sammeloperation macht kaum nachvollziehbar, wer was zu welchem Zweck getan hat.
+Bent semantics (Semantik umbiegen): Die fachliche Verantwortung für die Daten schließt ihre Bedeutung ein. Fehlt ein passender Use Case, braucht es einen neuen Vertrag.
+Brücke zur Lösung (Ziel 3, Use-case ISP): benannte Use Cases als Verträge am Register Gateway Server.
+Ehrlich bleiben: X-Road ist im Prototyp nicht angebunden.
+"@
 
 # ========== Journey reprise before Goals ==========
 $s = Add-TodaysJourneySlide $pres "Reprise vor den Petclinic-Zielen — dieselben drei Stationen wie die Einstiegsagenda." 2
@@ -988,7 +1004,7 @@ Set-TitleText $s 'Petclinic components'
 $componentsSvg = Join-Path $ImagesRoot 'components.svg'
 $null = Add-CenteredPicture $s $componentsSvg 0.5 0.95 12.333 5.4
 
-# --- Scalability by design (Problem 1 replies) ---
+# --- Scalability by design (Challenge 1 replies) ---
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Scalability by design'
 Add-Chip $s 0.52 1.20 'Scalability by design'

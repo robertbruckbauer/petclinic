@@ -52,18 +52,44 @@ flowchart LR
 4. Debuggable & observable
 5. Security by design
 
-### Architecture drivers (starting point)
+### Vision (basis for the challenges)
 
-1. **Scalability and resilience** — vertical-only, reporting load, peak/region growth
-2. **Avoid model debt** — cancel-correction graph; Sale/Permission mix; attribute/entity soup
-3. **External APIs with use-case semantics** — catch-all mutations; KeyValue/attribute bags
+Digitalization does not start with applications but with reliable data products.
+A register is a domain-leading data product that manages information securely, consistently, and for the long term, and provides it to other applications through standardized interfaces.
+In the public sector, registers such as the civil register, the driving-licence register, or the association register are the foundation of a networked administration.
+Each register has a clear domain responsibility for its data, makes it available to other registers and digital services in a controlled way, and enables secure, standardized, and interoperable data exchange between organizations.
+The same principle applies to small and medium-sized enterprises: instead of spreadsheets, isolated solutions, or the knowledge of individual employees, data is managed in clearly bounded data products, on which tailored applications can be built and evolved independently.
+
+The architecture deliberately separates data keeping from application logic.
+Registers manage the domain truth, while applications only handle user interaction and process support, which leads to modular, interoperable, and maintainable systems.
+Digital services access backend and media server exclusively through the register gateway server and use standardized interfaces over X-Road for data of other registers.
+They orchestrate data from several registers into human-centred solutions without violating the data sovereignty of any register.
+
+Each register is a self-contained system: a backend server as single source of truth, a media server for large unstructured content (images, videos, audio, documents), a gateway server as the only entry for external access, and an X-Road security server for secure exchange across organizations.
+
+Zero trust applies throughout: no user, system, or service is trusted by default, and every communication, access, and identity is continuously authenticated, authorized, and logged (security by design, privacy by design and by default).
+Keycloak is the register-internal identity and access management platform (OpenID Connect, OAuth 2.0, WebAuthn/passkeys, JWT access tokens, single sign-on).
+It integrates external identity sources such as Active Directory or Entra ID, so domain components stay decoupled from them.
+
+Maintainable software comes from reviewed and quality-assured reference solutions for backend and gateway in the template project.
+The template project is the basis for AI-assisted development: new features are introduced, tested, and released for customer projects there, and upgrades (Java packages, Spring, Gradle, Node packages, database) are prepared there.
+
+Architecture creates the solution space, specifications create clarity, and AI enables their reproducible implementation.
+Reliable digital processes arise from reliable data products.
+
+### Challenges (starting point)
+
+1. **Scalability and resilience** — growing dependency on the register; vertical ceiling; reporting hurts operations as the register and reporting needs grow
+2. **Avoid model debt** — keep the backend consistent with the domain and refactor without breaking external API contracts; consistent truth; clear domain responsibility; clearly bounded data products
+3. **External APIs with use-case semantics** — data exchange between organizations needs contracts; avoid catch-all mutations and bent semantics in them
 
 ### Narrative rules
 
-1. Claim **dual scaling**, not backend microservices as the scale story.
-2. Petclinic is the **prototype** — no legacy-system cutover narrative.
-3. Do not present Sale/Permission split as implemented.
-4. Say **Gateway**; explain it implements **Adapter**.
+1. Phrase the challenges from the register vision; the vision has no slides of its own. Petclinic is the prototype of that register architecture.
+2. Claim **dual scaling**, not backend microservices as the scale story.
+3. Petclinic is the **prototype** — no legacy-system cutover narrative.
+4. Do not present Sale/Permission split as implemented.
+5. Say **Gateway**; explain it implements **Adapter**.
 
 ---
 
@@ -132,9 +158,9 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 |---|---|---|---|
 | 1 | Petclinic architecture deep-dive | — | Title + subtitle |
 | 2 | Today's journey | — | Chevron timeline (3 stops; step 1 yellow) |
-| 3 | Problem 1: Scalability and resilience | DRIVERS | 3 cards |
-| 4 | Problem 2: Avoid model debt | DRIVERS | 3 cards |
-| 5 | Problem 3: External APIs with use-case semantics | DRIVERS | 3 cards (catch-all; KeyValue bag; bent semantics) |
+| 3 | Challenge 1: Scalability and resilience | DRIVERS | 3 cards + quote |
+| 4 | Challenge 2: Consistent model, stable contracts | DRIVERS | 3 cards + quote |
+| 5 | Challenge 3: External APIs with use-case semantics | DRIVERS | 3 cards (exchange needs contracts; avoid catch-all mutations; avoid bent semantics) + quote |
 | 6 | Today's journey | — | Chevron timeline reprise (step 2 yellow) |
 | 7 | Goals for Petclinic | — | Numbered list (5 goals), starts at former chip height; G5 Security by design |
 | 8 | Dual scaling model | Scalability by design | 3 cards L→R: Gateways & DbQueue (horizontal); Backend (vertical with high availability); Partners & channels |
@@ -171,7 +197,7 @@ Slides 8–24 follow goal order (slides 9, 15, 17–19 and 21 are lean evidence 
 
 ### Slide 10 — Scalability by design
 
-3 cards. Chip: Scalability by design. Problem 1 replies after Dual scaling.
+3 cards. Chip: Scalability by design. Challenge 1 replies after Dual scaling.
 
 | Card | Body |
 |---|---|
