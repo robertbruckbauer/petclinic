@@ -33,7 +33,7 @@ System_Ext(portal, "Digital Service", "office portal")
 
 System_Boundary(petclinic, "Petclinic") {
   Component(gateway, "Gateway", "inbound adapter")
-  Component(backend, "Backend", "Resource server")
+  Component(backend, "Backend", "resource server")
   ComponentDb(db, "Database", "persistence")
   database "== Cache\n//<size:12>[optimization]</size>//" <<optional>> as cache
   rectangle "== DbQueue\n//<size:12>[outbound adapter]</size>//" <<optional>> as dbqueue

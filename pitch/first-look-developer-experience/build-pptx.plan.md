@@ -105,9 +105,9 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 | 6 | Petclinic entity model | — | Title + [../images/entities.png](../images/entities.png) (centered, scaled) |
 | 7 | Dependent transactional propagation (bubble down) | — | Centered use-case quote + GitHub footer links — see § Slide 7 |
 | 8 | Dependent transactional aggregation (bubble up) | — | Centered use-case quote + GitHub footer links — see § Slide 8 |
-| 9 | Service delegation for cross-table queries | — | Centered use-case quote + GitHub footer links — see § Slide 9 |
-| 10 | Service delegation for plan-optimized queries | — | Centered use-case quote + GitHub footer links — see § Slide 10 |
-| 11 | Service delegation for mutations | — | Centered use-case quote + GitHub footer links — see § Slide 11 |
+| 9 | Delegate business logic for cross-table queries | — | Centered use-case quote + GitHub footer links — see § Slide 9 |
+| 10 | Delegate business logic for plan-optimized queries | — | Centered use-case quote + GitHub footer links — see § Slide 10 |
+| 11 | Delegate business logic for mutations | — | Centered use-case quote + GitHub footer links — see § Slide 11 |
 | 12 | CRUD operation with complex validation | — | Centered use-case quote + GitHub footer links — see § Slide 12 |
 | 13 | CRUD operation with heavy computation | — | Centered use-case quote + GitHub footer links — see § Slide 13 |
 | 14 | CRUD operation invalidates cache | — | Centered use-case quote + GitHub footer links — see § Slide 14 |
@@ -127,7 +127,7 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 
 | # | Title | Subtitle |
 |---|---|---|
-| 1 | Extension points for business logic and debugging | Using domain events for transactional changes, services for delegation from queries and mutations, hooks before and after each transaction in the REST API - with the option to debug everything with ease. |
+| 1 | Extension points for business logic and debugging | Using domain events for transactional changes, delegating business logic for queries and mutations, hooks before and after each transaction in the REST API - with the option to debug everything with ease. |
 | 2 | Meet agent Smith, a new member of our team. | Joining us from the digital frontier to handle the heavy lifting, freeing you up for the work that truly matters. |
 | 3 | An outlook to Observability | Cross-cutting Telemetry with Spring-Boot starter; monitoring performance facts; monitoring business facts. |
 
@@ -150,8 +150,8 @@ Notes: German framing for left vs right choice and the live repository demo.
 |---|---|
 | Dependent transactional propagation (bubble down) | Dependent transactional change from parent to sibling with domain events and Change-Handler. |
 | Dependent transactional aggregation (bubble up) | Dependent transactional change from sibling to parent with domain events and Change-Handler. |
-| Service delegation for queries | Controller delegates to a service bean for GraphQL and other complex queries in one read-only transaction. |
-| Service delegation for mutations | Controller delegates to a service bean for GraphQL mutation in one transaction. |
+| Delegate business logic for queries | GraphQL controllers read through repositories and batch mappings. Plan-optimized queries go through a service in one read-only transaction. |
+| Delegate business logic for mutations | Controller delegates to a service bean for GraphQL mutation in one transaction. |
 | CRUD operation with before-transaction hook | Controller for CRUD operations in the REST API. |
 | CRUD operation with after-transaction hook | Controller for CRUD operations in the REST API. |
 
@@ -185,9 +185,9 @@ Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 | `SaleTotalPriceEvent.java` | `lib/backend-api/src/main/java/esy/api/sale/SaleTotalPriceEvent.java` |
 | `SaleChangeHandler.java` | `lib/backend-data/src/main/java/esy/backend/sale/SaleChangeHandler.java` |
 
-### Slide 9 — Service delegation for cross-table queries
+### Slide 9 — Delegate business logic for cross-table queries
 
-Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
+Centered use-case quote (ends: "The GraphQL controller reads through repositories in a read-only transaction and resolves related records with batch mappings. Plain queries need no service."). Footer under the quote (↪ + Mid hyperlink):
 
 | Link text | Path on repository `master` |
 |---|---|
@@ -196,15 +196,14 @@ Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 | `Location.java` | `lib/backend-api/src/main/java/esy/api/location/Location.java` |
 | `Sale.java` | `lib/backend-api/src/main/java/esy/api/sale/Sale.java` |
 | `SaleGraphqlController.java` | `lib/backend-data/src/main/java/esy/backend/sale/SaleGraphqlController.java` |
-| `SaleService.java` | `lib/backend-data/src/main/java/esy/backend/sale/SaleService.java` |
 
-### Slide 10 — Service delegation for plan-optimized queries
+### Slide 10 — Delegate business logic for plan-optimized queries
 
 Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 
 | Link text | Path on repository `master` |
 |---|---|
-| `JsonJpaGraphqlController` | `doc/backend/json-jpa-graphql-controller.adoc` |
+| `JsonJpaQueryController` | `doc/backend/json-jpa-query-controller.adoc` |
 | `Invoice.java` | `lib/backend-api/src/main/java/esy/api/invoice/Invoice.java` |
 | `Location.java` | `lib/backend-api/src/main/java/esy/api/location/Location.java` |
 | `Sale.java` | `lib/backend-api/src/main/java/esy/api/sale/Sale.java` |
@@ -214,7 +213,7 @@ Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 | `SaleQueryController.java` | `lib/backend-data/src/main/java/esy/backend/sale/SaleQueryController.java` |
 | `SaleService.java` | `lib/backend-data/src/main/java/esy/backend/sale/SaleService.java` |
 
-### Slide 11 — Service delegation for mutations
+### Slide 11 — Delegate business logic for mutations
 
 Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 
@@ -275,8 +274,8 @@ Layout: **Three content grey**. Lead: *The agent works in the role Reviewer.*
 | Column | Body (agent perspective: rules → outcome) |
 |---|---|
 | Implementation guides and base classes | I treat guides and base classes as binding; product projects use base classes as-is; edits only in the template project. Outcome: unauthorized base-class edits are findings. |
-| Extension points only | I expect business logic only in documented extension points. Outcome: logic elsewhere is a finding. |
-| Normative and architecture | I check against OpenSpec and the document linking chain. Outcome: drift from normative/architectural intent is flagged. |
+| Extension points only | I expect business logic only in documented extension points (REST before/after callbacks, domain events, change handlers, and services). Outcome: logic elsewhere is a finding. |
+| Normative and architecture | I check against OpenSpec and the architecture decisions in arc42/. Outcome: drift from normative/architectural intent is flagged. |
 
 Notes: full German Reviewer briefing.
 
@@ -299,7 +298,7 @@ Layout: **Three content grey**. Lead: *The agent works in the role Tutor.*
 | Column | Body (agent perspective: rules → outcome) |
 |---|---|
 | Frequently asked questions | I answer system questions from allowed instructions and knowledge. Outcome: consistent explanations. |
-| Normative and architecture | I ground answers in OpenSpec and the document linking chain. Outcome: coaching stays aligned with normative intent. |
+| Normative and architecture | I ground answers in OpenSpec and the architecture decisions in arc42/. Outcome: coaching stays aligned with normative intent. |
 | Implementation guides and pitfalls | I coach from skills/guides, help in extension points, and flag known pitfalls. Outcome: learners ship in the right place and avoid traps. |
 
 Notes: full German Tutor briefing.

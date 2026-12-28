@@ -216,7 +216,7 @@ Notes: I/O via model/query shape + QueryDSL (no warehouse claim); >1s bar is spe
 | Resource server JWT | Spring Security resource server; normalized JWT (tenant, roles); not every partner IdP protocol. |
 | Transport trust | Only Petclinic gateways reach RS; Gateway-only mTLS; Applied Zero trust ("never trust, always verify."); trust gateway certificates; Zero trust principles → MS Learn; X-Road Documentation → docs.x-road.global |
 
-Notes: ADR 0004 proposed; JWT propagation follow-up ADR open; prototype anonymous + gateway stub. Blast radius on Use-case ISP.
+Notes: ADR 0007 proposed; JWT propagation follow-up ADR open; prototype anonymous + gateway stub. Blast radius on Use-case ISP.
 
 ### Slide 14 — Domain clarity — answer to model debt
 
@@ -225,7 +225,7 @@ Notes: ADR 0004 proposed; JWT propagation follow-up ADR open; prototype anonymou
 | Card | Body |
 |---|---|
 | Ownership-bound concepts | Explicit entities and embeddings over a global attribute soup. JsonJpa entity = persistence + JSON + default REST. |
-| Validate at the edge of persist | verify() applies Bean Validation (and optional custom checks) before save, so invalid state fails in the domain, not in controllers or the DB. |
+| Validate at the edge of persist | verify() applies Bean Validation before save, so the domain never persists an invalid record. Checks on value ranges and across records sit in the REST controller callbacks. |
 | Separate identity from business equality | equals/hashCode use id + version for JPA; isEqual compares semantic fields for tests and domain logic. |
 | Mutate intentionally | Few chainable setters for optional/relation updates; merge / withId for copy and persistence without ad-hoc field plumbing. |
 | One type for JPA and API | The entity is the JPA map and the JSON contract (writeJson / builder / extraJson), so you avoid a parallel DTO layer for the core model. |
@@ -244,7 +244,7 @@ Notes: ADR 0004 proposed; JWT propagation follow-up ADR open; prototype anonymou
 | GraphQL | Schema-first cross-table use cases; N+1 under control vs chatty REST; footers GraphQL + Spring GraphQL |
 | QueryDSL | Type-safe plan-sensitive queries (vs hand-written strings); footer QueryDSL |
 
-Notes cite ADR 0003 / 0004 accepted.
+Notes cite ADR 0010 accepted (related: 0009, 0013).
 
 ### Slide 17 — Explore the CRUD operations
 
@@ -269,8 +269,8 @@ Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-a
 | Card | Body |
 |---|---|
 | `app/backend` | Resource server of the system. Delivered as a container image for deployment in a Kubernetes cluster. (Notes: no Dockerfile/K8s in prototype yet.) |
-| `app/gateway` | Gateway service for the prototype. The final design allows different technologies: SOAP for existing WSDL contracts, REST with OpenAPI (preferred), and RabbitMQ to synchronize other systems. (Notes: scaffold only.) |
-| `app/migrate` | One-shot job that applies schema changes once, on purpose. A failed migration fails the deploy step cleanly. It uses a privileged DB user; the backend stays least-privilege. (Notes: scaffold; Liquibase still in backend.) |
+| `app/gateway` | Gateway service for the prototype. The final design allows different technologies: SOAP for existing WSDL contracts, REST with OpenAPI (preferred), and RabbitMQ to synchronize other systems. (Notes: skeleton with Actuator health only.) |
+| `app/migrate` | One-shot job that applies schema changes once, on purpose. A failed migration fails the deploy step cleanly. It uses a privileged DB user; the backend stays least-privilege. (Notes: no Helm chart yet; backend can still run Liquibase.) |
 | `lib/backend-api` | Thin shared library with domain entities and API types. Modules reuse the domain model without pulling complex dependencies, keeping the app classpath small. |
 | `lib/backend-data` | The heavy runtime: Spring Boot starters for JPA, REST, GraphQL, QueryDSL, Security, and Liquibase, plus repositories, controllers, and services. Builds on backend-api. |
 | `lib/gateway-retail` | One example for the contract implementation in the gateway: implements the retail API from openapi/retail.yaml. Server interfaces are generated from the contract; builds on lib/gateway-base. |
@@ -346,7 +346,7 @@ Notes: baseline load test on unoptimized prototype, then re-run after indexes; o
 ## Evidence mapping (notes)
 
 - **Arc42:** solution strategy, building blocks, cross-cutting concepts (bird's-eye still draft).
-- **This repository:** multi-module build; Sale-centric domain + REST/GraphQL/QueryDSL; OpenSpec/skills/guides; gateway/migrate scaffolds; no OTel; performance tuning deferred.
+- **This repository:** multi-module build; Sale-centric domain + REST/GraphQL/QueryDSL; OpenSpec/skills/guides; gateway skeleton and migrate job; no OTel; performance tuning deferred.
 
 ---
 

@@ -570,7 +570,7 @@ Set-Notes $s @"
 Meeting-Ziel: Petclinic-Architektur als Prototyp vorstellen (Entscheidungshilfe für Muster und Liefermodell).
 Technischer Deep-Dive. Folienfläche Englisch, Notizen Deutsch.
 Quelle Architektur: arc42/ in diesem Repository.
-Ehrlich bleiben zu Prototyp-Lücken (Gateway leer, OpenTelemetry nicht verdrahtet, Sale/Permission-Split nicht kodiert).
+Ehrlich bleiben zu Prototyp-Lücken (Gateway erst Gerüst, OpenTelemetry nicht verdrahtet, Sale/Permission-Split nicht kodiert).
 "@
 
 # ========== SLIDE 2: Agenda (chevrons) ==========
@@ -673,7 +673,7 @@ try {
     Write-Warning 'Could not attach Dual scaling hyperlinks'
 }
 Set-Notes $s @"
-ADR 0003 proposed / ADR 0006 proposed. Prototyp-Lücke: app/gateway ist nur .gitkeep-Scaffold.
+ADR 0007 proposed / ADR 0006 proposed. Prototyp-Lücke: app/gateway ist bisher ein Gerüst mit Actuator Health.
 mTLS / X-Road gehören zu Edge identity and zero trust → Transport trust.
 Rate limiting / Quoten am Gateway formen, wie viel Peak den Resource Server erreicht — im Prototyp noch nicht verdrahtet.
 "@
@@ -730,7 +730,7 @@ Add-Appear $s $patchCard.Card | Out-Null
 Add-Appear $s $patchCard.Title $true | Out-Null
 Add-Appear $s $patchCard.Body $true | Out-Null
 Set-Notes $s @"
-Prototyp: app/gateway ist nur .gitkeep. Kein Rate-Limiter im Prototyp.
+Prototyp: app/gateway ist bisher ein Gerüst mit Actuator Health; mTLS und das Mapping auf die Domain-API sind offen. Kein Rate-Limiter im Prototyp.
 Partner-spezifische Quoten gehören an die Gateway-Trust-Boundary — nicht in den geschlossenen Resource Server.
 Inward mTLS+JWT-Detail: Edge identity and zero trust. MS Learn: anti-corruption-layer.
 "@
@@ -758,8 +758,8 @@ try {
     Write-Warning 'Could not attach Edge identity and zero trust Transport trust hyperlinks'
 }
 Set-Notes $s @"
-Look-ahead. ADR 0003 proposed; kundennahe Autorisierung und JWT-Propagation brauchen noch ein Follow-up-ADR.
-Prototyp-Lücke: APIs heute anonym (SecurityConfiguration ohne Auth); app/gateway Stub; noch keine JWT-Resource-Server-Verdrahtung. Folienfläche = Zieldesign.
+Look-ahead. ADR 0007 proposed; kundennahe Autorisierung und JWT-Propagation brauchen noch ein Follow-up-ADR.
+Prototyp-Lücke: APIs heute anonym (SecurityConfiguration ohne Auth); app/gateway erst Gerüst; noch keine JWT-Resource-Server-Verdrahtung. Folienfläche = Zieldesign.
 Partner blast radius / Quoten: Use-case ISP.
 https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview · https://docs.x-road.global/
 "@
@@ -775,7 +775,7 @@ $null = Add-CardGrid $s @(
 )
 Set-Notes $s @"
 Kontrast zu Catch-all-Mutationen und Attribute-Bags ohne Use-Case-Semantik.
-ADR 0003 proposed — Gateway-Kardinalität (pro Partner / Integration) noch offen. Edge-Controls (Rate limiting, Back-pressure, Caching) im Prototyp nicht verdrahtet; app/gateway nur Scaffold.
+ADR 0007 proposed — Gateway-Kardinalität (pro Partner / Integration) noch offen. Edge-Controls (Rate limiting, Back-pressure, Caching) im Prototyp nicht verdrahtet; app/gateway erst Gerüst.
 "@
 
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -783,7 +783,7 @@ Set-TitleText $s 'Domain clarity — answer to model debt'
 Add-Chip $s 0.52 1.20 'Use-case ISP'
 $null = Add-CardGrid $s @(
     @{ t = 'Ownership-bound concepts'; d = 'Explicit entities and embeddings over a global attribute soup. JsonJpa entity = persistence + JSON + default REST.' },
-    @{ t = 'Validate at the edge of persist'; d = 'verify() applies Bean Validation (and optional custom checks) before save, so invalid state fails in the domain, not in controllers or the DB.' },
+    @{ t = 'Validate at the edge of persist'; d = 'verify() applies Bean Validation before save, so the domain never persists an invalid record. Checks on value ranges and across records sit in the REST controller callbacks.' },
     @{ t = 'Separate identity from business equality'; d = 'equals/hashCode use id + version for JPA; isEqual compares semantic fields for tests and domain logic.' },
     @{ t = 'Mutate intentionally'; d = 'Few chainable setters for optional/relation updates; merge / withId for copy and persistence without ad-hoc field plumbing.' },
     @{ t = 'One type for JPA and API'; d = 'The entity is the JPA map and the JSON contract (writeJson / builder / extraJson), so you avoid a parallel DTO layer for the core model.' },
@@ -841,7 +841,7 @@ try {
     Write-Warning 'Could not attach Internal API triad hyperlinks'
 }
 Set-Notes $s @"
-ADR 0002 / 0004 accepted.
+ADR 0010 accepted (verwandt: ADR 0009 und 0013).
 Lange Partner-Orchestrierung gehört in den Gateway, nicht in eine lange DB-Transaktion.
 "@
 
@@ -917,8 +917,8 @@ $null = Add-CardGrid $s @(
 )
 Set-Notes $s @"
 Folie beschreibt den Ziel-Modulschnitt (arc42 Kapitel 5).
-Prototyp-Lücken: kein Dockerfile/Kubernetes-Manifeste — BackendRunner lokal; app/gateway und app/migrate nur Scaffold; Liquibase läuft heute noch im Backend mit App-DB-User.
-Evidence: Root-POM, BackendRunner, arc42 Kapitel 5.
+Heute vorhanden: Container-Images, Helm-Charts für Backend und Gateway, k3s-Skripte. Prototyp-Lücken: app/gateway noch ohne mTLS und Domain-Mapping; kein Helm-Chart für app/migrate; das Backend kann Liquibase noch selbst ausführen.
+Evidence: settings.gradle, BackendRunner, arc42 Kapitel 5.
 "@
 
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -943,14 +943,14 @@ $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Lean code & extension points'
 Add-Chip $s 0.52 1.20 'Modern delivery'
 $null = Add-CardGrid $s @(
-    @{ t = 'Clear extension points'; d = 'Base controllers, Before/After hooks, GraphQL ops, QueryDSL queries. Cross-table logic in services. Entities: verify, merge, of.' },
+    @{ t = 'Clear extension points'; d = 'REST before/after callbacks for value and dependency checks, change handlers for sibling writes in the same transaction, services for mutations and plan-optimized queries, and GraphQL operations. Entities: verify, merge.' },
     @{ t = 'Cross-cutting concerns'; d = 'Stay Spring-native: prefer starter capabilities over custom frameworks. Spring OpenTelemetry integration. Spring Actuator for production-ready health operations. Logging observability-friendly with JSON. Spring Cache integration for future optimizations. Spring Security as a cross-cutting concern (see Edge identity and zero trust).' },
     @{ t = 'Fast startup at the edge'; d = 'Gateways stay thin and OpenAPI-generated so they start and patch quickly under partner load. The resource server stays few and fat; classpath split (backend-api vs backend-data) keeps the change surface small.' }
 )
 Set-Notes $s @"
 Evidence: JsonJpaRestControllerBase; SaleRestController fast leer; Actuator health.
 Hooks sind optionale Overrides — Base liefert Lifecycle-Logging; anfassen erst bei Use-Case-Bedarf (z. B. Outbox im After-Hook).
-Prototyp heute: Actuator health + Security-Starter ohne JWT/Tenant; OpenTelemetry und Cache noch nicht verdrahtet — Folienfläche Look-ahead. app/gateway nur .gitkeep.
+Prototyp heute: Actuator health + Security-Starter ohne JWT/Tenant; OpenTelemetry und Cache noch nicht verdrahtet — Folienfläche Look-ahead. app/gateway erst Gerüst.
 "@
 
 $s = Add-SlideFromLayout $pres 'Title only'

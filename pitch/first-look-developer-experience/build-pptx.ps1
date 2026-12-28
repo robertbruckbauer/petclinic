@@ -465,7 +465,7 @@ function Get-JourneyStops {
         @{
             n = 1
             title = 'Extension points for business logic and debugging'
-            sub = 'Using domain events for transactional changes, services for delegation from queries and mutations, hooks before and after each transaction in the REST API - with the option to debug everything with ease.'
+            sub = 'Using domain events for transactional changes, delegating business logic for queries and mutations, hooks before and after each transaction in the REST API - with the option to debug everything with ease.'
         },
         @{
             n = 2
@@ -555,8 +555,8 @@ Set-TitleText $s 'Extension points for business logic'
 $null = Add-CardGrid $s @(
     @{ t = 'Dependent transactional propagation (bubble down)'; d = 'Dependent transactional change from parent to sibling with domain events and Change-Handler.' },
     @{ t = 'Dependent transactional aggregation (bubble up)'; d = 'Dependent transactional change from sibling to parent with domain events and Change-Handler.' },
-    @{ t = 'Service delegation for queries'; d = 'Controller delegates to a service bean for GraphQL and other complex queries in one read-only transaction.' },
-    @{ t = 'Service delegation for mutations'; d = 'Controller delegates to a service bean for GraphQL mutation in one transaction.' },
+    @{ t = 'Delegate business logic for queries'; d = 'GraphQL controllers read through repositories and batch mappings. Plan-optimized queries go through a service in one read-only transaction.' },
+    @{ t = 'Delegate business logic for mutations'; d = 'Controller delegates to a service bean for GraphQL mutation in one transaction.' },
     @{ t = 'CRUD operation with before-transaction hook'; d = 'Controller for CRUD operations in the REST API.' },
     @{ t = 'CRUD operation with after-transaction hook'; d = 'Controller for CRUD operations in the REST API.' }
 )
@@ -639,22 +639,20 @@ Set-Notes $s ''
 
 # ========== SLIDE 9: Use case — cross-table queries ==========
 $s = Add-SlideFromLayout $pres 'Title only'
-Set-TitleText $s 'Service delegation for cross-table queries'
-$crossTableQuote = Add-CenteredUseCaseQuote $s 'I need a cross-table query for the Gateway that returns a Sale with its related Contact and Location in one call to the backend — all data the incoming request needs, without follow-up round-trips.'
+Set-TitleText $s 'Delegate business logic for cross-table queries'
+$crossTableQuote = Add-CenteredUseCaseQuote $s 'I need a cross-table query for the Gateway that returns a Sale with its related Contact and Location in one call to the backend — all data the incoming request needs, without follow-up round-trips. The GraphQL controller reads through repositories in a read-only transaction and resolves related records with batch mappings. Plain queries need no service.'
 $repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/master'
 $docLabel = 'JsonJpaGraphqlController'
 $contactLabel = 'Contact.java'
 $locationLabel = 'Location.java'
 $saleLabel = 'Sale.java'
 $controllerLabel = 'SaleGraphqlController.java'
-$serviceLabel = 'SaleService.java'
 $linkFooter = @(
     "↪ $docLabel",
     "↪ $contactLabel",
     "↪ $locationLabel",
     "↪ $saleLabel",
-    "↪ $controllerLabel",
-    "↪ $serviceLabel"
+    "↪ $controllerLabel"
 ) -join "`r"
 $footerTop = $crossTableQuote.Bottom + 0.28
 $footerBox = Add-TextBox $s $crossTableQuote.Left $footerTop 11.10 1.55 $linkFooter $SizeColumnBody $false $Mid $ppAlignLeft
@@ -664,15 +662,14 @@ $null = Set-HyperlinkByLabel $footerTr $contactLabel "$repoBlob/lib/backend-api/
 $null = Set-HyperlinkByLabel $footerTr $locationLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/location/Location.java"
 $null = Set-HyperlinkByLabel $footerTr $saleLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/sale/Sale.java"
 $null = Set-HyperlinkByLabel $footerTr $controllerLabel "$repoBlob/lib/backend-data/src/main/java/esy/backend/sale/SaleGraphqlController.java"
-$null = Set-HyperlinkByLabel $footerTr $serviceLabel "$repoBlob/lib/backend-data/src/main/java/esy/backend/sale/SaleService.java"
 Set-Notes $s ''
 
 # ========== SLIDE 10: Use case — plan-optimized queries ==========
 $s = Add-SlideFromLayout $pres 'Title only'
-Set-TitleText $s 'Service delegation for plan-optimized queries'
+Set-TitleText $s 'Delegate business logic for plan-optimized queries'
 $planOptQuote = Add-CenteredUseCaseQuote $s 'I have a well-optimized query that may return a lot of rows without stressing the database — for example sales of a given Location with computed invoicing status for a report. Delegate to a service that runs plan-tuned SQL in a short read-only transaction instead of chatty ORM graphs.'
 $repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/master'
-$docLabel = 'JsonJpaGraphqlController'
+$docLabel = 'JsonJpaQueryController'
 $invoiceLabel = 'Invoice.java'
 $locationLabel = 'Location.java'
 $saleLabel = 'Sale.java'
@@ -695,7 +692,7 @@ $linkFooter = @(
 $footerTop = $planOptQuote.Bottom + 0.28
 $footerBox = Add-TextBox $s $planOptQuote.Left $footerTop 11.10 2.20 $linkFooter $SizeColumnBody $false $Mid $ppAlignLeft
 $footerTr = $footerBox.TextFrame.TextRange
-$null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-graphql-controller.adoc"
+$null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-query-controller.adoc"
 $null = Set-HyperlinkByLabel $footerTr $invoiceLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/invoice/Invoice.java"
 $null = Set-HyperlinkByLabel $footerTr $locationLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/location/Location.java"
 $null = Set-HyperlinkByLabel $footerTr $saleLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/sale/Sale.java"
@@ -708,7 +705,7 @@ Set-Notes $s ''
 
 # ========== SLIDE 11: Use case — service for mutations ==========
 $s = Add-SlideFromLayout $pres 'Title only'
-Set-TitleText $s 'Service delegation for mutations'
+Set-TitleText $s 'Delegate business logic for mutations'
 $mutationQuote = Add-CenteredUseCaseQuote $s @"
 I need a cross-table GraphQL mutation to create a new Sale with customer contact and point-of-sale location. Create new contact if customer contact details are provided, lookup existing contact if id is supplied. Create new location if point-of-sale location details are provided, lookup existing location if id is supplied.
 "@
@@ -837,9 +834,11 @@ $truthCode = @(
     '   the bird''s-eye view with constraints and decisions.',
     '3. doc/',
     '   the implementation guides.',
-    '4. openspec/',
+    '4. openapi/',
+    '   the contracts for the external APIs.',
+    '5. openspec/',
     '   the normative contract with requirements and scenarios.',
-    '5. obsidian/',
+    '6. obsidian/',
     '   the explanatory knowledge graph written only by agents.'
 ) -join "`r"
 $truthBox = Add-CodeFragment $s $truthCode $SizeCode $leanCodeWidth
@@ -847,6 +846,7 @@ foreach ($boldLabel in @(
     'Code and tests',
     'arc42/',
     'doc/',
+    'openapi/',
     'openspec/',
     'obsidian/'
 )) {
@@ -893,13 +893,13 @@ $revCols = @(Get-ContentPlaceholders $s)
 if ($revCols.Count -ge 3) {
     Push-ContentPlaceholdersBelow $s ($roleQ.Bottom + 0.14)
     $null = Set-ContentPlaceholderTitleBody $revCols[0] 'Implementation guides and base classes' 'I treat implementation guides and base classes (e.g. JsonJpaEntity) as binding rules. In a product project I use base classes as-is; I change them only in the template project.' $SizeColumnBody 'Reviews catch unauthorized base-class edits.'
-    $null = Set-ContentPlaceholderTitleBody $revCols[1] 'Extension points only' 'I look for individual business logic only in documented extension points (domain events, change handler, service).' $SizeColumnBody 'Logic outside those points is a finding.'
-    $null = Set-ContentPlaceholderTitleBody $revCols[2] 'Normative and architecture' 'I check the change against OpenSpec requirements and scenarios, and against goals, solution strategies, and architecture decisions from the document linking chain (separate repository today).' $SizeColumnBody 'Drift from normative or architectural intent is flagged.'
+    $null = Set-ContentPlaceholderTitleBody $revCols[1] 'Extension points only' 'I look for individual business logic only in documented extension points (REST before/after callbacks, domain events, change handlers, and services).' $SizeColumnBody 'Logic outside those points is a finding.'
+    $null = Set-ContentPlaceholderTitleBody $revCols[2] 'Normative and architecture' 'I check the change against OpenSpec requirements and scenarios, and against goals, solution strategies, and architecture decisions in arc42/.' $SizeColumnBody 'Drift from normative or architectural intent is flagged.'
 } else {
     $null = Add-CardGrid $s @(
         @{ t = 'Implementation guides and base classes'; d = 'I treat guides and base classes as binding rules.' },
-        @{ t = 'Extension points only'; d = 'I look for individual business logic only in documented extension points.' },
-        @{ t = 'Normative and architecture'; d = 'I check changes against OpenSpec and the architecture document linking chain.' }
+        @{ t = 'Extension points only'; d = 'I look for individual business logic only in documented extension points: REST before/after callbacks, domain events, change handlers, and services.' },
+        @{ t = 'Normative and architecture'; d = 'I check changes against OpenSpec and the architecture decisions in arc42/.' }
     )
 }
 Set-Notes $s @"
@@ -907,9 +907,9 @@ Der Agent arbeitet in der Rolle „Reviewer“.
 
 Der Agent bekommt den Rahmen durch Implementation Guides und die passend dazu bereitgestellten Basisklassen (z. B. JsonJpaEntity).
 Er weiß, dass er in einem Produktprojekt die Basisklassen verwenden muss, wie sie sind. Änderungen an den Basisklassen sind nur im Vorlageprojekt erlaubt.
-Er weiß, dass er individuelle Business-Logik nur in den dokumentierten Extension Points (z. B. Domain Events, Change-Handler, Service) findet — und auch nur dort erwartet.
+Er weiß, dass er individuelle Business-Logik nur in den dokumentierten Extension Points (Before-/After-Callbacks der REST-Controller, Domain Events, Change-Handler, Services) findet — und auch nur dort erwartet.
 Er kennt die normativen Vorgaben durch Requirements und Scenarios.
-Er kennt Rahmenbedingungen (Goals, Solution Strategies) und Architekturentscheidungen (document linking chain) — derzeit noch in einem getrennten Repository.
+Er kennt Rahmenbedingungen (Goals, Solution Strategies) und Architekturentscheidungen in arc42/ in diesem Repository.
 "@
 
 # ========== SLIDE 20: Refactoring (Three content grey) ==========
@@ -945,12 +945,12 @@ $coachCols = @(Get-ContentPlaceholders $s)
 if ($coachCols.Count -ge 3) {
     Push-ContentPlaceholdersBelow $s ($roleQ.Bottom + 0.14)
     $null = Set-ContentPlaceholderTitleBody $coachCols[0] 'Frequently asked questions' 'I answer questions about the whole system from the instructions and knowledge I am allowed to use.' $SizeColumnBody 'The team gets a consistent explanation instead of tribal memory.'
-    $null = Set-ContentPlaceholderTitleBody $coachCols[1] 'Normative and architecture' 'I ground answers in OpenSpec requirements and scenarios, and in goals, solution strategies, and architecture decisions from the document linking chain (separate repository today).' $SizeColumnBody 'Coaching stays aligned with normative intent.'
+    $null = Set-ContentPlaceholderTitleBody $coachCols[1] 'Normative and architecture' 'I ground answers in OpenSpec requirements and scenarios, and in goals, solution strategies, and architecture decisions in arc42/.' $SizeColumnBody 'Coaching stays aligned with normative intent.'
     $null = Set-ContentPlaceholderTitleBody $coachCols[2] 'Implementation guides and pitfalls' 'I coach from skills and implementation guides, help inside extension points, and call out known pitfalls (e.g. performance, resilience) from available knowledge.' $SizeColumnBody 'The learner ships in the right place and avoids known traps.'
 } else {
     $null = Add-CardGrid $s @(
         @{ t = 'Frequently asked questions'; d = 'I answer system questions from allowed instructions and knowledge.' },
-        @{ t = 'Normative and architecture'; d = 'I ground answers in OpenSpec and the architecture document linking chain.' },
+        @{ t = 'Normative and architecture'; d = 'I ground answers in OpenSpec and the architecture decisions in arc42/.' },
         @{ t = 'Implementation guides and pitfalls'; d = 'I coach from guides and flag known pitfalls in extension points.' }
     )
 }
@@ -959,7 +959,7 @@ Der Agent arbeitet in der Rolle „Tutor“.
 
 Er beantwortet Fragen zum gesamten System.
 Er kennt die normativen Vorgaben durch Requirements und Scenarios.
-Er kennt Rahmenbedingungen (Goals, Solution Strategies) und Architekturentscheidungen (document linking chain) — derzeit noch in einem getrennten Repository.
+Er kennt Rahmenbedingungen (Goals, Solution Strategies) und Architekturentscheidungen in arc42/ in diesem Repository.
 Er kennt die Skills und Implementation Guides und weiß, wie programmiert wird.
 Er hilft bei der Lösung von Problemen in den Extension Points, wo sich die individuelle Business-Logik befindet. Er kennt die Fallstricke dort (z. B. bezüglich Performance oder Resilience), weil es Wissen in seinem Knowledge dazu gibt, und kann darauf hinweisen.
 "@
