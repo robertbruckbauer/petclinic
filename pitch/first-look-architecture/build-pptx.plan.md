@@ -178,7 +178,7 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 | 20 | Monorepo building blocks | Modern delivery | 6 cards — see § Slide 20 |
 | 21 | Repository structure | — | Title + centered `Add-CodeFragment` ASCII tree (no frame/title chrome) |
 | 22 | Lean code & extension points | Modern delivery | 3 cards: Clear extension points; Cross-cutting concerns (short Spring Security → Edge identity and zero trust); Fast startup at the edge |
-| 23 | Spec-driven delivery — AI as colleague | Modern delivery | 6 cards (1 empty) |
+| 23 | Spec-driven delivery — AI as colleague | Modern delivery | 6 cards: arc42/; openapi/ (external API contracts of the gateway); openspec/; doc/* (backend, gateway, migrate); .agents/skills; obsidian/ + quote with truth order (code/tests → arc42 → doc → openapi → openspec → obsidian) |
 | 24 | Debuggable & observable | Debuggable & observable | 3 cards: Lifecycle logging; Central exception mapping; Extension points |
 | 25 | Today's journey | — | Chevron timeline reprise (step 3 yellow) |
 | 26 | Working now | — | Title-only small card grid (6) + PR !N footers — see § Slide 26 |
@@ -265,15 +265,16 @@ Notes cite ADR 0003 / 0004 accepted.
 
 ### Slide 20 — Monorepo building blocks
 
-Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-api` · `lib/backend-data` · empty.
+Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-api` · `lib/backend-data` · `lib/gateway-retail`.
 
 | Card | Body |
 |---|---|
 | `app/backend` | Resource server of the system. Delivered as a container image for deployment in a Kubernetes cluster. (Notes: no Dockerfile/K8s in prototype yet.) |
-| `app/gateway` | Gateway service for the prototype. In the final design, gateways may target different technologies: SOAP (partners with existing WSDL contracts), REST (preferred integration path with OpenAPI contracts), and RabbitMQ (synchronizing with other systems). (Notes: scaffold only.) |
-| `app/migrate` | One-shot job for a database migration. Applies schema changes once, on purpose. A failed migration fails the deploy step cleanly instead of crash-looping servers. Uses a privileged DB user while the backend stays least-privilege. (Notes: scaffold; Liquibase still in backend.) |
-| `lib/backend-api` | Thin shared library: domain entities and API types with only light dependencies. Other modules can depend on it alone and reuse the domain model without pulling complex dependencies — keeping the app classpath small. |
-| `lib/backend-data` | Owns the heavy runtime: Spring Boot starters for JPA and REST, GraphQL, QueryDSL, Security, Liquibase, and the repositories, controllers, and services that implement them. Persistence and API wiring stay in one place. Builds on backend-api for the shared domain model. |
+| `app/gateway` | Gateway service for the prototype. The final design allows different technologies: SOAP for existing WSDL contracts, REST with OpenAPI (preferred), and RabbitMQ to synchronize other systems. (Notes: scaffold only.) |
+| `app/migrate` | One-shot job that applies schema changes once, on purpose. A failed migration fails the deploy step cleanly. It uses a privileged DB user; the backend stays least-privilege. (Notes: scaffold; Liquibase still in backend.) |
+| `lib/backend-api` | Thin shared library with domain entities and API types. Modules reuse the domain model without pulling complex dependencies, keeping the app classpath small. |
+| `lib/backend-data` | The heavy runtime: Spring Boot starters for JPA, REST, GraphQL, QueryDSL, Security, and Liquibase, plus repositories, controllers, and services. Builds on backend-api. |
+| `lib/gateway-retail` | One example for the contract implementation in the gateway: implements the retail API from openapi/retail.yaml. Server interfaces are generated from the contract; builds on lib/gateway-base. |
 
 ### Slide 21 — Repository structure
 

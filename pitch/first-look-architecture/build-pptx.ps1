@@ -1225,10 +1225,11 @@ Set-TitleText $s 'Monorepo building blocks'
 Add-Chip $s 0.52 1.20 'Modern delivery'
 $null = Add-CardGrid $s @(
     @{ t = 'app/backend'; d = 'Resource server of the system. Delivered as a container image for deployment in a Kubernetes cluster.' },
-    @{ t = 'app/gateway'; d = 'Gateway service for the prototype. In the final design, gateways may target different technologies: SOAP (partners with existing WSDL contracts), REST (preferred integration path with OpenAPI contracts), and RabbitMQ (synchronizing with other systems).' },
-    @{ t = 'app/migrate'; d = 'One-shot job for a database migration. Applies schema changes once, on purpose. A failed migration fails the deploy step cleanly instead of crash-looping servers. Uses a privileged DB user while the backend stays least-privilege.' },
-    @{ t = 'lib/backend-api'; d = 'Thin shared library: domain entities and API types with only light dependencies. Other modules can depend on it alone and reuse the domain model without pulling complex dependencies — keeping the app classpath small.' },
-    @{ t = 'lib/backend-data'; d = 'Owns the heavy runtime: Spring Boot starters for JPA and REST, GraphQL, QueryDSL, Security, Liquibase, and the repositories, controllers, and services that implement them. Persistence and API wiring stay in one place. Builds on backend-api for the shared domain model.' }
+    @{ t = 'app/gateway'; d = 'Gateway service for the prototype. The final design allows different technologies: SOAP for existing WSDL contracts, REST with OpenAPI (preferred), and RabbitMQ to synchronize other systems.' },
+    @{ t = 'app/migrate'; d = 'One-shot job that applies schema changes once, on purpose. A failed migration fails the deploy step cleanly. It uses a privileged DB user; the backend stays least-privilege.' },
+    @{ t = 'lib/backend-api'; d = 'Thin shared library with domain entities and API types. Modules reuse the domain model without pulling complex dependencies, keeping the app classpath small.' },
+    @{ t = 'lib/backend-data'; d = 'The heavy runtime: Spring Boot starters for JPA, REST, GraphQL, QueryDSL, Security, and Liquibase, plus repositories, controllers, and services. Builds on backend-api.' },
+    @{ t = 'lib/gateway-retail'; d = 'One example for the contract implementation in the gateway: implements the retail API from openapi/retail.yaml. Server interfaces are generated from the contract; builds on lib/gateway-base.' }
 )
 Set-Notes $s @"
 Folie beschreibt den Ziel-Modulschnitt (arc42 Kapitel 5).
@@ -1245,6 +1246,7 @@ $repoTree = @(
     '├── doc/                Implementation guides',
     '├── lib/                Shared libraries',
     '├── obsidian/           Knowledge graph',
+    '├── openapi/            External API contracts',
     '├── openspec/           Normative specs',
     '├── AGENTS.md           Agent instructions',
     '├── HUMANS.md           Human instructions',
@@ -1271,12 +1273,14 @@ $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Spec-driven delivery — AI as colleague'
 Add-Chip $s 0.52 1.20 'Modern delivery'
 $null = Add-CardGrid $s @(
+    @{ t = 'arc42/'; d = 'Bird''s-eye architecture view — constraints, solution strategy, and decisions' },
+    @{ t = 'openapi/'; d = 'Contracts for the external APIs provided by the gateway' },
     @{ t = 'openspec/'; d = 'Normative requirements and scenarios' },
-    @{ t = 'doc/backend'; d = 'Implementation guides — how to build' },
+    @{ t = 'doc/*'; d = 'Implementation guides for backend, gateway, and migrate — how to build' },
     @{ t = '.agents/skills'; d = 'Repeatable agent playbooks' },
-    @{ t = 'obsidian/'; d = 'Agent-only knowledge graph' },
-    @{ t = 'Truth order'; d = 'code/tests → doc → openspec → obsidian' }
-)
+    @{ t = 'obsidian/'; d = 'Agent-only knowledge graph' }
+) 2.05 5.90
+$null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 "When artifacts conflict, resolve discrepancies according to the truth order:`vcode and tests → arc42/ → doc/ → openapi/ → openspec/ → obsidian/."
 Set-Notes $s "Menschen editieren obsidian/ nicht — nur Agenten."
 
 # --- G5 Debuggable & observable ---
