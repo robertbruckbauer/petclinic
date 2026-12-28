@@ -17,6 +17,14 @@ $Light  = 0xF5F5F5
 $PaleY  = 0xFFF3C4
 $White  = 0xFFFFFF
 
+# Font sizes per element kind (identical in all pitch decks)
+$SizeTitle       = 28
+$SizeColumnTitle = 16
+$SizeColumnBody  = 13
+$SizeSmallCard   = 12
+$SizeCode        = 14
+$SizeQuote       = 18
+
 # PowerPoint constants
 $msoShapeRectangle = 1
 $msoShapeRoundedRectangle = 5
@@ -114,12 +122,13 @@ function Set-TitleText($slide, [string]$text) {
         $slide.Shapes.Title.Top = (In 0.20)
         $slide.Shapes.Title.Width = (In 12.28)
         $slide.Shapes.Title.Height = (In 0.70)
+        $slide.Shapes.Title.TextFrame2.AutoSize = 0
         $slide.Shapes.Title.TextFrame.VerticalAnchor = $msoAnchorMiddle
         $tr = $slide.Shapes.Title.TextFrame.TextRange
         $tr.Text = $text
         $tr.Font.Name = 'Tahoma'
         $tr.Font.Bold = $msoTrue
-        $tr.Font.Size = if ($text.Length -gt 42) { 24 } elseif ($text.Length -gt 32) { 26 } else { 28 }
+        $tr.Font.Size = $SizeTitle
         $tr.Font.Color.RGB = (RGB $Dark)
         $tr.ParagraphFormat.Alignment = $ppAlignCenter
     }
@@ -375,11 +384,11 @@ function Add-TrustBoundaryCard($slide, $left, $top, $width, $height) {
     $pad = 0.22
     $titleH = 0.55
     $titleTop = $top + $pad
-    $title = Add-TextBox $slide ($left + $pad) $titleTop ($width - 2 * $pad) $titleH 'Trust boundary' 16 $true $Dark $ppAlignLeft
+    $title = Add-TextBox $slide ($left + $pad) $titleTop ($width - 2 * $pad) $titleH 'Trust boundary' $SizeColumnTitle $true $Dark $ppAlignLeft
     $bodyTop = $titleTop + $titleH + 0.05
     $bodyH = 1.15
     $bodyText = 'Partners and channels talk only to Gateways — never to the resource server API. Only Petclinic Gateways reach the resource server (mTLS).'
-    $body = Add-TextBox $slide ($left + $pad) $bodyTop ($width - 2 * $pad) $bodyH $bodyText 13 $false $Mid $ppAlignLeft
+    $body = Add-TextBox $slide ($left + $pad) $bodyTop ($width - 2 * $pad) $bodyH $bodyText $SizeColumnBody $false $Mid $ppAlignLeft
     $diagTop = $bodyTop + $bodyH + 0.10
     $diagH = ($top + $height) - $diagTop - $pad
     $diag = Add-GatewayBackendDiagram $slide ($left + $pad) $diagTop ($width - 2 * $pad) $diagH
@@ -412,11 +421,11 @@ function Add-Card($slide, $left, $top, $width, $height, [string]$title, [string]
     $pad = 0.22
     $titleH = 0.55
     $titleTop = $top + $pad
-    $t = Add-TextBox $slide ($left + $pad) $titleTop ($width - 2 * $pad) $titleH $title 16 $true $Dark $ppAlignLeft
+    $t = Add-TextBox $slide ($left + $pad) $titleTop ($width - 2 * $pad) $titleH $title $SizeColumnTitle $true $Dark $ppAlignLeft
 
     $bodyTop = $titleTop + $titleH + 0.05
     $bodyH = [Math]::Max(0.5, ($top + $height) - $bodyTop - $pad)
-    $b = Add-TextBox $slide ($left + $pad) $bodyTop ($width - 2 * $pad) $bodyH $body 13 $false $Mid $ppAlignLeft
+    $b = Add-TextBox $slide ($left + $pad) $bodyTop ($width - 2 * $pad) $bodyH $body $SizeColumnBody $false $Mid $ppAlignLeft
 
     return @{ Card = $card; Title = $t; Body = $b }
 }
@@ -555,7 +564,7 @@ function Add-TitleOnlyCardGrid($slide, [array]$items) {
     $bottom = 6.60
     $cardH = ($bottom - $top0 - (($rows - 1) * $gapY)) / $rows
     $pad = 0.16
-    $fontSize = if ($rows -ge 4) { 11 } elseif ($rows -ge 3) { 12 } else { 13 }
+    $fontSize = $SizeSmallCard
     $footerFontSize = 9
 
     $all = @()
@@ -641,14 +650,14 @@ function Add-JourneyTimeline($slide, [array]$stops, [int]$highlightStep = 0) {
         $tf.TextRange.ParagraphFormat.Alignment = $ppAlignLeft
         Add-Appear $slide $sh | Out-Null
 
-        $cap = Add-TextBox $slide ($x + 0.10) 3.95 ($chipW - 0.20) 2.20 "$($stop.title)`r$($stop.sub)" 18 $true $Dark $ppAlignLeft
+        $cap = Add-TextBox $slide ($x + 0.10) 3.95 ($chipW - 0.20) 2.20 "$($stop.title)`r$($stop.sub)" $SizeColumnTitle $true $Dark $ppAlignLeft
         $tr = $cap.TextFrame.TextRange
-        $tr.Paragraphs(1).Font.Size = 18
+        $tr.Paragraphs(1).Font.Size = $SizeColumnTitle
         $tr.Paragraphs(1).Font.Bold = $msoTrue
         $tr.Paragraphs(1).Font.Color.RGB = (RGB $Dark)
         $tr.Paragraphs(1).ParagraphFormat.SpaceAfter = 6
         if ($tr.Paragraphs().Count -ge 2) {
-            $tr.Paragraphs(2).Font.Size = 13
+            $tr.Paragraphs(2).Font.Size = $SizeColumnBody
             $tr.Paragraphs(2).Font.Bold = $msoFalse
             $tr.Paragraphs(2).Font.Color.RGB = (RGB $Mid)
         }
@@ -699,7 +708,7 @@ function Add-TwoColumnCompare(
     Add-Appear $slide $rightPanel | Out-Null
 }
 
-function Add-CodeBlock($slide, $left, $top, $width, $height, [string]$label, [string]$code, [int]$fontSize = 10) {
+function Add-CodeBlock($slide, $left, $top, $width, $height, [string]$label, [string]$code, [int]$fontSize = $SizeCode) {
     # Editor-window chrome: sharp edges, yellow gutter, charcoal title line — not a card.
     # Full-width template: Add-CodeFragment. Side-by-side: Add-TwoColumnCode.
     $accentW = 0.10
@@ -721,7 +730,7 @@ function Add-CodeBlock($slide, $left, $top, $width, $height, [string]$label, [st
     $titleBar.Line.Visible = $msoFalse
     $titleBar.Shadow.Visible = $msoFalse
 
-    $titleTb = Add-TextBox $slide ($bodyL + $padX) $top ($bodyW - 2 * $padX) $titleH $label 12 $true $Yellow $ppAlignLeft
+    $titleTb = Add-TextBox $slide ($bodyL + $padX) $top ($bodyW - 2 * $padX) $titleH $label $SizeColumnTitle $true $Yellow $ppAlignLeft
     $titleTb.TextFrame.VerticalAnchor = $msoAnchorMiddle
     $titleTb.TextFrame.TextRange.Font.Name = 'Consolas'
 
@@ -738,7 +747,7 @@ function Add-CodeBlock($slide, $left, $top, $width, $height, [string]$label, [st
     $tb.TextFrame.WordWrap = $msoTrue
     $tr = $tb.TextFrame.TextRange
     $tr.Font.Name = 'Consolas'
-    $tr.ParagraphFormat.SpaceWithin = 1.05
+    $tr.ParagraphFormat.SpaceWithin = 1.0
     $tr.ParagraphFormat.SpaceBefore = 0
     $tr.ParagraphFormat.SpaceAfter = 0
 
@@ -752,7 +761,7 @@ function Add-CodeBlock($slide, $left, $top, $width, $height, [string]$label, [st
 
 # Editable Consolas fragment under the title (template used by Repository structure).
 # No chrome title/frame border; block is centered in the content area.
-function Add-CodeFragment($slide, [string]$code, [int]$fontSize = 16) {
+function Add-CodeFragment($slide, [string]$code, [int]$fontSize = $SizeCode) {
     $areaL = 0.52
     $areaT = 1.20
     $areaW = 12.28
@@ -794,8 +803,8 @@ function Add-TwoColumnCode($slide, [string]$leftLabel, [string]$leftCode, [strin
     $colW = 5.95
     $leftL = 0.52
     $rightL = 6.87
-    $top = 1.15
-    $height = 4.85
+    $top = 1.10
+    $height = 4.90
     $null = Add-CodeBlock $slide $leftL $top $colW $height $leftLabel $leftCode
     $null = Add-CodeBlock $slide $rightL $top $colW $height $rightLabel $rightCode
 }
@@ -808,7 +817,7 @@ function Add-QuoteCaption($slide, $left, $top, $width, $height, [string]$text) {
     $bar.Line.Visible = $msoFalse
     $bar.Shadow.Visible = $msoFalse
 
-    $tb = Add-TextBox $slide ($left + $barW + 0.10) $top ($width - $barW - 0.10) $height $text 12 $false $Mid $ppAlignLeft
+    $tb = Add-TextBox $slide ($left + $barW + 0.10) $top ($width - $barW - 0.10) $height $text $SizeQuote $false $Mid $ppAlignLeft
     $tb.TextFrame.VerticalAnchor = $msoAnchorMiddle
     $tb.TextFrame.WordWrap = $msoTrue
     $tr = $tb.TextFrame.TextRange
@@ -1153,7 +1162,8 @@ Set-TitleText $s 'Craft a complex query with jOOQ'
 $sqlSelect = @'
 SELECT
   l.external_id AS point_of_sale,
-  CASE WHEN i.id IS NULL THEN 1 ELSE 0 END AS invoice_status,
+  CASE WHEN i.id IS NULL THEN 1 ELSE 0 END
+    AS invoice_status,
   COUNT(DISTINCT s.id) AS sale_count,
   COALESCE(SUM(p.amount), 0) AS total_amount
 FROM sale s
@@ -1161,25 +1171,27 @@ JOIN location l ON l.id = s.point_of_sale_id
 JOIN contact c ON c.id = s.customer_id
 LEFT JOIN invoice i ON i.sale_id = s.id
 LEFT JOIN product p ON p.sale_id = s.id
-WHERE (:pointOfSale IS NULL OR l.external_id = :pointOfSale)
-  AND (:invoiceStatus IS NULL OR CASE WHEN i.id IS NULL THEN 1 ELSE 0 END = :invoiceStatus)
-GROUP BY l.external_id, CASE WHEN i.id IS NULL THEN 1 ELSE 0 END
-ORDER BY l.external_id, invoice_status DESC
+WHERE (:pointOfSale IS NULL
+    OR l.external_id = :pointOfSale)
+  AND (:invoiceStatus IS NULL
+    OR CASE WHEN i.id IS NULL THEN 1 ELSE 0 END
+      = :invoiceStatus)
+GROUP BY point_of_sale, invoice_status
+ORDER BY point_of_sale, invoice_status DESC
 '@
 $jooqImpl = @'
-dsl.select(pointOfSale, invoiceStatus, saleCount, totalAmount)
+dsl.select(
+    pointOfSale, invoiceStatus,
+    saleCount, totalAmount)
   .from(s)
-  .join(l)
-  .on(l.ID.eq(s.POINT_OF_SALE_ID))
-  .join(c)
-  .on(c.ID.eq(s.CUSTOMER_ID))
-  .leftJoin(i)
-  .on(i.SALE_ID.eq(s.ID))
-  .leftJoin(p)
-  .on(p.SALE_ID.eq(s.ID))
+  .join(l).on(l.ID.eq(s.POINT_OF_SALE_ID))
+  .join(c).on(c.ID.eq(s.CUSTOMER_ID))
+  .leftJoin(i).on(i.SALE_ID.eq(s.ID))
+  .leftJoin(p).on(p.SALE_ID.eq(s.ID))
   .where(condition)
   .groupBy(l.EXTERNAL_ID, invoiceStatusExpr)
-  .orderBy(l.EXTERNAL_ID.asc(), invoiceStatusExpr.desc())
+  .orderBy(
+    l.EXTERNAL_ID.asc(), invoiceStatusExpr.desc())
   .fetch(record -> new QuerySaleByPointOfSaleRow(
     record.get(pointOfSale),
     record.get(invoiceStatus, Integer.class),
@@ -1188,7 +1200,7 @@ dsl.select(pointOfSale, invoiceStatus, saleCount, totalAmount)
 '@
 Add-TwoColumnCode $s 'SQL' $sqlSelect 'jOOQ' $jooqImpl
 $jooqQuote = '"Craft a query tuned to the database execution plan — joins, aggregation, CASE — then implement it with type-safe jOOQ. Controllers share the JPA DataSource and Spring transactions under /api."'
-$null = Add-QuoteCaption $s 0.52 6.05 12.3 0.50 $jooqQuote
+$null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 $jooqQuote
 Set-Notes $s "Evidence: SaleJooqController / QuerySaleByPointOfSale; Quelle json-jpa-jooq-controller.adoc."
 
 # --- G4 Modern delivery ---

@@ -1,8 +1,8 @@
-﻿---
+---
 name: Petclinic architecture deep-dive PPTX
 overview: Current-state plan for the English Petclinic prototype architecture deep-dive deck, matching pitch/first-look-architecture/build-pptx.ps1.
 status: implemented
-updated: 2026-12-24
+updated: 2026-12-28
 ---
 
 # Petclinic architecture deep-dive — presentation plan
@@ -28,7 +28,7 @@ This plan describes the **current** slide deck and generator. It stays in sync w
 
 ---
 
-## Architecture narrative
+## Narrative
 
 ```mermaid
 flowchart LR
@@ -94,6 +94,7 @@ Prefer **title + few shapes/images**. Avoid chips, cards, and extra body text un
 | White | `#FFFFFF` |
 
 Font: **Tahoma**. Widescreen 16:9.
+Font sizes per element kind (identical in all pitch decks): slide title 28 bold, column title 16 bold, column text and links 13, small status card 12 bold, code 14, quote 18.
 
 ### Helpers in `build-pptx.ps1`
 
@@ -162,9 +163,11 @@ Slides 8–24 follow goal order (slides 9, 15, 17–19 and 21 are lean evidence 
 
 ### Slides 2 / 6 / 25 — agenda stops
 
-1. Architecture drivers — Scalability and resilience, avoid model debt, external APIs with use-case semantics  
-2. Petclinic goals — Dual scale, ISP, resource server, monorepo, lean code, spec driven, debuggable, observable  
-3. Petclinic in practice — This repository, arc42, AI as a colleague, agile development  
+| # | Title | Subtitle |
+|---|---|---|
+| 1 | Architecture drivers | Scalability and resilience, avoid model debt, external APIs with use-case semantics |
+| 2 | Petclinic goals | Dual scale, ISP, resource server, monorepo, lean code, spec driven, debuggable, observable |
+| 3 | Petclinic in practice | This repository, arc42, AI as a colleague, agile development |
 
 ### Slide 10 — Scalability by design
 
@@ -231,7 +234,7 @@ Notes cite ADR 0003 / 0004 accepted.
 ### Slide 19 — Craft a complex query with jOOQ
 
 - Two equal columns: left **SQL**, right **jOOQ**.
-- Editor-window code blocks (not cards): yellow gutter + charcoal title line carrying the language label + white body; Consolas 10pt; no chip.
+- Editor-window code blocks (not cards): yellow gutter + charcoal title line carrying the language label + white body; Consolas 14pt; no chip.
 - Quote caption under columns (yellow gutter + italic): execution-plan-tuned query implemented with type-safe jOOQ; controllers share JPA DataSource/transactions under `/api`. Source: `doc/backend/json-jpa-jooq-controller.adoc`.
 
 ### Slide 20 — Monorepo building blocks
@@ -246,17 +249,21 @@ Order: row1 `app/backend` · `app/gateway` · `app/migrate`; row2 `lib/backend-a
 | `lib/backend-api` | Thin shared library: domain entities and API types with only light dependencies. Other modules can depend on it alone and reuse the domain model without pulling complex dependencies — keeping the app classpath small. |
 | `lib/backend-data` | Owns the heavy runtime: Spring Boot starters for JPA and REST, GraphQL, jOOQ, Security, Liquibase, and the repositories, controllers, and services that implement them. Persistence and API wiring stay in one place. Builds on backend-api for the shared domain model. |
 
-### Slide 22 — Repository structure
+### Slide 21 — Repository structure
 
 - Title only + centered editable Consolas ASCII tree (`Add-CodeFragment`): no fragment title, no border/frame; short same-line description per node.
 - Template for other code-fragment slides; jOOQ still uses editor chrome via `Add-TwoColumnCode`.
 - No chip, no cards, no extra text on the slide.
 
-### Slide 24 — Debuggable & observable cards
+### Slide 24 — Debuggable & observable
 
-1. Lifecycle logging — controller Before/After hooks; REST (by HTTP verb) / GraphQL breakpoints; Hibernate SQL + bind values  
-2. Central exception mapping — shared status + message mappers; breakpoints on expected exceptions; consistent log status/message  
-3. Extension points — API triad controllers; complex custom code in services with controller delegation  
+3 cards. Chip: Debuggable & observable.
+
+| Card | Body highlights |
+|---|---|
+| Lifecycle logging | Controller Before/After hooks; REST (by HTTP verb) / GraphQL breakpoints; Hibernate SQL + bind values |
+| Central exception mapping | Shared status + message mappers; breakpoints on expected exceptions; consistent log status/message |
+| Extension points | API triad controllers; complex custom code in services with controller delegation |
 
 Notes: class names for hooks/mappers; OTel intended next, not on face.
 
@@ -266,29 +273,33 @@ Title-only small cards (3×2 grid, 6 filled). Status slide — strict vs impleme
 
 Title-only cards with MR footers: stripped MR title + `(!N)` / `(!N&!M)` for identical titles (9pt Mid; `!N` hyperlinked). CRT-1 and “Initial backend implementation for/with” prefixes stripped.
 
-1. Multi-module Maven layout — Sale and Contact REST APIs (`!1`)  
-2. Sale-centric domain … with normative OpenSpec — relations with JPA (`!6&!7`); NullMarked (`!8`); Address embed (`!9`); Option collection (`!10`)  
-3. REST with full CRUD — Sale and Contact REST APIs (`!1`)  
-4. GraphQL … with normative OpenSpec — Sale and Contact GraphQL queries (`!2&!3`); cross-table mutation (`!4`); error mapping (`!5`); GraphqlBuilder (`!14`)  
-5. jOOQ … with normative OpenSpec — PostgreSQL/Testcontainers (`!12`); complex queries with jOOQ (`!13`)  
-6. Skills … with normative OpenSpec — Address (`!9`); Option (`!10`); README (`!11`)  
+| Card | Merge requests |
+|---|---|
+| Multi-module Maven layout | Sale and Contact REST APIs (`!1`) |
+| Sale-centric domain … with normative OpenSpec | Relations with JPA (`!6&!7`); NullMarked (`!8`); Address embed (`!9`); Option collection (`!10`) |
+| REST with full CRUD | Sale and Contact REST APIs (`!1`) |
+| GraphQL … with normative OpenSpec | Sale and Contact GraphQL queries (`!2&!3`); cross-table mutation (`!4`); error mapping (`!5`); GraphqlBuilder (`!14`) |
+| jOOQ … with normative OpenSpec | PostgreSQL/Testcontainers (`!12`); complex queries with jOOQ (`!13`) |
+| Skills … with normative OpenSpec | Address (`!9`); Option (`!10`); README (`!11`) |
 
 ### Slide 27 — Comming soon
 
 Title-only small cards (3×4 grid, 12 filled). Same status discipline as slide 26. Roadmap wording (no “is missing”).
 
-1. Implementation for app/gateway and app/migrate  
-2. Automated dependency updates with Renovate  
-3. Consistent code formatting with Spotless  
-4. OpenTelemetry not wired yet  
-5. Permission entity and cancel propagation (bubble down)  
-6. Domain slicing strategy, e.g. gateways by technology, gateways by partner system, gateways by contract, one single backend for the domain, backend by domain slice  
-7. Skills and implementation guides for JPA datatypes beyond String/int and for ManyToMany  
-8. Arc42 documentation (bird's eye view) as a draft, updated continuously  
-9. Agile development process applied in our team — learning to use it, fine-tuning the AI support  
-10. Tenant separation: Hibernate's `@TenantId` with tenant from JWT scopes queries and mutations (privacy by default)  
-11. Local Kubernetes with Rancher Desktop and k3s  
-12. Continuous integration: lint, compile, test with Testcontainers, build container images, Renovate  
+| # | Card |
+|---|---|
+| 1 | Implementation for app/gateway and app/migrate |
+| 2 | Automated dependency updates with Renovate |
+| 3 | Consistent code formatting with Spotless |
+| 4 | OpenTelemetry not wired yet |
+| 5 | Permission entity and cancel propagation (bubble down) |
+| 6 | Domain slicing strategy, e.g. gateways by technology, gateways by partner system, gateways by contract, one single backend for the domain, backend by domain slice |
+| 7 | Skills and implementation guides for JPA datatypes beyond String/int and for ManyToMany |
+| 8 | Arc42 documentation (bird's eye view) as a draft, updated continuously |
+| 9 | Agile development process applied in our team — learning to use it, fine-tuning the AI support |
+| 10 | Tenant separation: Hibernate's `@TenantId` with tenant from JWT scopes queries and mutations (privacy by default) |
+| 11 | Local Kubernetes with Rancher Desktop and k3s |
+| 12 | Continuous integration: lint, compile, test with Testcontainers, build container images, Renovate |
 
 Notes: ADR 0001 already covers versioned DB migrations — do not say “no migration concept”. Gateway/migrate still scaffolds today; Renovate/Spotless planned.
 
@@ -296,9 +307,11 @@ Notes: ADR 0001 already covers versioned DB migrations — do not say “no migr
 
 3 cards, no chip:
 
-1. Clean model first — leave room to tune; prioritize clean domain and APIs (prototype deferral only in notes)  
-2. Still available in the real system — critical-path tuning (DB indexes; jOOQ plan-optimized REST, e.g. statistics)  
-3. Prove it under load — load tests; pays off most with a clean data model
+| Card | Body highlights |
+|---|---|
+| Clean model first | Leave room to tune; prioritize clean domain and APIs (prototype deferral only in notes) |
+| Still available in the real system | Critical-path tuning (DB indexes; jOOQ plan-optimized REST, e.g. statistics) |
+| Prove it under load | Load tests; pays off most with a clean data model |
 
 Notes: baseline load test on unoptimized prototype, then re-run after indexes; optional mTLS on/off; relative deltas on stable hardware/CI — not production-identical hardware.
 
@@ -318,4 +331,3 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build-pptx.ps1
 ```
 
 Output: `first-look-architecture.pptx` next to the script.
-

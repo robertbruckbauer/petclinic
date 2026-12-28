@@ -1,8 +1,8 @@
-﻿---
+---
 name: Petclinic developer-experience PPTX
 overview: Incremental English deep-dive on Petclinic DX — extension points and debugging, Meet agent Smith, outlook to Observability. Scaffold matches pitch/first-look-developer-experience/build-pptx.ps1.
 status: in-progress
-updated: 2026-12-24
+updated: 2026-12-28
 ---
 
 # Petclinic developer experience — presentation plan
@@ -14,7 +14,6 @@ This plan describes the **current** slide deck and generator. It stays in sync w
 - **Use:** Technical deep-dive on Petclinic developer experience (prototype).
 - **Slide language:** English (titles, cards, quotes, column bodies).
 - **Speaker notes:** German — help the native German speaker present. Notes add speaker-only cues; they do not restate the English paragraphs on the face.
-- **Build style:** Incremental — further prompts append slides and update `Get-JourneyStops` / this spine together.
 
 ### Sources
 
@@ -27,6 +26,15 @@ This plan describes the **current** slide deck and generator. It stays in sync w
 
 ---
 
+## Narrative
+
+### Narrative rules
+
+1. Build the deck incrementally: when adding content slides, append rows to the slide spine, extend `Get-JourneyStops` in [build-pptx.ps1](build-pptx.ps1), and rebuild.
+2. Keep agenda stop titles aligned with the narrative sections they introduce.
+
+---
+
 ## Visual language and tooling
 
 ### Keep it simple
@@ -35,9 +43,21 @@ Prefer **title + few shapes/images**. Avoid chips, cards, and extra body text un
 
 ### Template and file size
 
-- Local [`slide-master.potx`](../slide-master.potx) via COM `ApplyTemplate`.
-- Palette: Dark `#3B3F41`, Yellow `#FFD631`, Mid `#71787D`, Light `#F5F5F5`, PaleY `#FFF3C4`, White `#FFFFFF`.
-- Agenda chevrons: active = Yellow; inactive = Mid grey.
+- PowerPoint COM: `ApplyTemplate(../slide-master.potx)`.
+
+### Palette and type
+
+| Token | Hex |
+|---|---|
+| Dark / charcoal | `#3B3F41` |
+| Yellow accent | `#FFD631` |
+| Mid / muted | `#71787D` |
+| Light / gray panel | `#F5F5F5` |
+| Pale yellow panel | `#FFF3C4` |
+| White | `#FFFFFF` |
+
+Font: **Tahoma**. Widescreen 16:9.
+Font sizes per element kind (identical in all pitch decks): slide title 28 bold, column title 16 bold, column text and links 13, small status card 12 bold, code 14, quote 18.
 
 ### Helpers in `build-pptx.ps1`
 
@@ -45,11 +65,11 @@ Prefer **title + few shapes/images**. Avoid chips, cards, and extra body text un
 |---|---|
 | `RGB` / `In` | Color and inch helpers |
 | `Find-Layout` / `Remove-HeavyLayouts` / `Add-SlideFromLayout` | Template layouts (keeps `Three content grey` among others) |
-| `Get-ContentPlaceholders` / `Set-ContentPlaceholderTitleBody` | Fill native content placeholders (bold title 18pt + Mid body 14pt) |
-| `Add-RoleLeadQuote` / `Push-ContentPlaceholdersBelow` | Yellow-gutter role quote (18pt, matches bold titles); nudge columns below it |
+| `Get-ContentPlaceholders` / `Set-ContentPlaceholderTitleBody` | Fill native content placeholders (bold title 16pt + Mid body 13pt) |
+| `Add-RoleLeadQuote` / `Push-ContentPlaceholdersBelow` | Yellow-gutter role quote (18pt); nudge columns below it |
 | `Set-TitleText` / `Set-Notes` / `Add-TextBox` | Title, notes, body text |
 | `Add-Appear` | No-op placeholder for visual groups |
-| `Add-Box` / `Add-Card` / `Add-CardGrid` | Landscape cards: borderless `#F5F5F5` roundRect; pad 0.22 / title band 0.62 (fits two 17pt lines) / title→body gap 0.02; title 17 bold, body 14 muted; 3 cols; pad to 3 or 6 (blank slots skipped) |
+| `Add-Box` / `Add-Card` / `Add-CardGrid` | Landscape cards: borderless `#F5F5F5` roundRect; pad 0.22 / title band 0.62 (fits two 16pt lines) / title→body gap 0.02; title 16 bold, body 13 muted; 3 cols; pad to 3 or 6 (blank slots skipped) |
 | `Set-ContentPlaceholderTitleBody` | Column panels: same pad 0.22 / title band 0.62 / gap 0.02 as cards; Light panel behind title + body |
 | `Add-CenteredUseCaseQuote` | Use-case quote: yellow gutter + italic Mid text; top-aligned; bar height matches text; optional `$top`/`$left`; returns `Bottom` for stacking |
 | `Get-PictureAspect` / `Add-CenteredPicture` | Fit shared `pitch/images` asset into a content box (preserve aspect), center horizontally and vertically |
@@ -60,14 +80,16 @@ Prefer **title + few shapes/images**. Avoid chips, cards, and extra body text un
 
 ### Builds and notes
 
+- No animations.
 - Editable COM shapes/text.
-- Paths use `$PSScriptRoot`; `$ImagesRoot` → `pitch/images` (shared); save overwrites in place. If the deck is locked, the build stops and asks you to close PowerPoint and release the file (no `.new.pptx` fallback).
+- German speaker notes (add-only).
+- Agenda chevrons: active = Yellow; inactive = Mid grey.
 
 ### Tooling
 
 - Scripts: `build-pptx.ps1`
-- Shared assets: [../images/](../images/)
-- Rebuild: `powershell -NoProfile -ExecutionPolicy Bypass -File "pitch/first-look-developer-experience/build-pptx.ps1"`
+- Shared assets under [../images/](../images/)
+- Paths use `$ImagesRoot` → `pitch/images` (shared across pitches); save overwrites in place. If the deck is locked, the build stops and asks you to close PowerPoint (no `.new.pptx` fallback).
 
 ---
 
@@ -81,14 +103,14 @@ Prefer **title + few shapes/images**. Avoid chips, cards, and extra body text un
 | 4 | Petclinic components | — | Title + [../images/components.svg](../images/components.svg) (centered, scaled) |
 | 5 | Extension points for business logic | — | 6 cards — see § Slide 5 |
 | 6 | Petclinic entity model | — | Title + [../images/entities.png](../images/entities.png) (centered, scaled) |
-| 7 | Dependent transactional propagation (bubble down) | — | Centered use-case quote + GitLab footer links — see § Slide 7 |
-| 8 | Dependent transactional aggregation (bubble up) | — | Centered use-case quote + GitLab footer links — see § Slide 8 |
-| 9 | Service delegation for cross-table queries | — | Centered use-case quote + GitLab footer links — see § Slide 9 |
-| 10 | Service delegation for plan-optimized queries | — | Centered use-case quote + GitLab footer links — see § Slide 10 |
-| 11 | Service delegation for mutations | — | Centered use-case quote + GitLab footer links — see § Slide 11 |
-| 12 | CRUD operation with complex validation | — | Centered use-case quote + GitLab footer links — see § Slide 12 |
-| 13 | CRUD operation with heavy computation | — | Centered use-case quote + GitLab footer links — see § Slide 13 |
-| 14 | CRUD operation invalidates cache | — | Centered use-case quote + GitLab footer links — see § Slide 14 |
+| 7 | Dependent transactional propagation (bubble down) | — | Centered use-case quote + GitHub footer links — see § Slide 7 |
+| 8 | Dependent transactional aggregation (bubble up) | — | Centered use-case quote + GitHub footer links — see § Slide 8 |
+| 9 | Service delegation for cross-table queries | — | Centered use-case quote + GitHub footer links — see § Slide 9 |
+| 10 | Service delegation for plan-optimized queries | — | Centered use-case quote + GitHub footer links — see § Slide 10 |
+| 11 | Service delegation for mutations | — | Centered use-case quote + GitHub footer links — see § Slide 11 |
+| 12 | CRUD operation with complex validation | — | Centered use-case quote + GitHub footer links — see § Slide 12 |
+| 13 | CRUD operation with heavy computation | — | Centered use-case quote + GitHub footer links — see § Slide 13 |
+| 14 | CRUD operation invalidates cache | — | Centered use-case quote + GitHub footer links — see § Slide 14 |
 | 15 | Today's journey | — | Chevron timeline reprise (step 2 yellow) — start Meet agent Smith |
 | 16 | The best code is the code never written. | — | Title + centered Consolas `Add-CodeFragment` (from `AGENTS.md`) |
 | 17 | Truth model and precedence | — | Title + centered Consolas `Add-CodeFragment` (from `AGENTS.md`) |
@@ -101,7 +123,7 @@ Prefer **title + few shapes/images**. Avoid chips, cards, and extra body text un
 | 24 | Monitoring performance facts | — | Title only, empty body |
 | 25 | Monitoring business facts | — | Title only, empty body |
 
-### Agenda stops
+### Slides 2 / 15 / 22 — agenda stops
 
 | # | Title | Subtitle |
 |---|---|---|
@@ -111,7 +133,7 @@ Prefer **title + few shapes/images**. Avoid chips, cards, and extra body text un
 
 ### Slide 3 — Debugging
 
-Layout: **Title and two content**. Lead: *Debugging is how we show the use case live in this repository.* Body 11pt to fit the denser columns.
+Layout: **Title and two content**. Lead: *Debugging is how we show the use case live in this repository.* Body 13pt like all columns.
 
 | Column | Body |
 |---|---|
@@ -122,7 +144,9 @@ Notes: German framing for left vs right choice and the live repository demo.
 
 ### Slide 5 — Extension points for business logic
 
-| Card title | Body |
+6 cards (2×3).
+
+| Card | Body |
 |---|---|
 | Dependent transactional propagation (bubble down) | Dependent transactional change from parent to sibling with domain events and Change-Handler. |
 | Dependent transactional aggregation (bubble up) | Dependent transactional change from sibling to parent with domain events and Change-Handler. |
@@ -137,7 +161,7 @@ Notes empty.
 
 Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 
-| Link text | Path on repository `main` |
+| Link text | Path on repository `master` |
 |---|---|
 | `json-jpa-within-tx-callback-creator` | `.agents/skills/backend/json-jpa-within-tx-callback-creator/SKILL.md` |
 | `JsonJpa ChangeHandler` | `doc/backend/json-jpa-change-handler.adoc` |
@@ -152,7 +176,7 @@ Notes: Permission and SaleCancelledEvent are look-ahead (not in the prototype ye
 
 Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 
-| Link text | Path on repository `main` |
+| Link text | Path on repository `master` |
 |---|---|
 | `json-jpa-within-tx-callback-creator` | `.agents/skills/backend/json-jpa-within-tx-callback-creator/SKILL.md` |
 | `JsonJpa ChangeHandler` | `doc/backend/json-jpa-change-handler.adoc` |
@@ -165,7 +189,7 @@ Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 
 Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 
-| Link text | Path on repository `main` |
+| Link text | Path on repository `master` |
 |---|---|
 | `JsonJpaGraphqlController` | `doc/backend/json-jpa-graphql-controller.adoc` |
 | `Contact.java` | `lib/backend-api/src/main/java/esy/api/contact/Contact.java` |
@@ -178,7 +202,7 @@ Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 
 Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 
-| Link text | Path on repository `main` |
+| Link text | Path on repository `master` |
 |---|---|
 | `JsonJpaGraphqlController` | `doc/backend/json-jpa-graphql-controller.adoc` |
 | `Invoice.java` | `lib/backend-api/src/main/java/esy/api/invoice/Invoice.java` |
@@ -194,7 +218,7 @@ Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 
 Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 
-| Link text | Path on repository `main` |
+| Link text | Path on repository `master` |
 |---|---|
 | `JsonJpaGraphqlController` | `doc/backend/json-jpa-graphql-controller.adoc` |
 | `Contact.java` | `lib/backend-api/src/main/java/esy/api/contact/Contact.java` |
@@ -207,7 +231,9 @@ Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 
 ### Slide 12 — CRUD operation with complex validation
 
-| Link text | Path on repository `main` |
+Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
+
+| Link text | Path on repository `master` |
 |---|---|
 | `json-jpa-before-tx-callback-creator` | `.agents/skills/backend/json-jpa-before-tx-callback-creator/SKILL.md` |
 | `JsonJpaRestController` | `doc/backend/json-jpa-rest-controller.adoc` |
@@ -215,11 +241,15 @@ Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 
 ### Slide 13 — CRUD operation with heavy computation
 
+Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
+
 Same footer links as slide 12 (before-tx skill + rest controller guide + `SaleRestController`).
 
 ### Slide 14 — CRUD operation invalidates cache
 
-| Link text | Path on repository `main` |
+Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
+
+| Link text | Path on repository `master` |
 |---|---|
 | `json-jpa-after-tx-callback-creator` | `.agents/skills/backend/json-jpa-after-tx-callback-creator/SKILL.md` |
 | `JsonJpaRestController` | `doc/backend/json-jpa-rest-controller.adoc` |
@@ -274,6 +304,19 @@ Layout: **Three content grey**. Lead: *The agent works in the role Tutor.*
 
 Notes: full German Tutor briefing.
 
-### Incremental rule
+---
 
-When adding content slides: append rows here, extend `Get-JourneyStops` in [build-pptx.ps1](build-pptx.ps1), and rebuild. Keep agenda stop titles aligned with the narrative sections they introduce.
+## Evidence mapping (notes)
+
+- **This repository:** footer links on slides 7–14 point to skills, guides, and sources on branch `master`; slides 16–17 quote `AGENTS.md`.
+- **Look ahead:** `Permission` and `SaleCancelledEvent` are not in the prototype yet.
+
+---
+
+## How to rebuild
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build-pptx.ps1
+```
+
+Output: `first-look-developer-experience.pptx` next to the script.

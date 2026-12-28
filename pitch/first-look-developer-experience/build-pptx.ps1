@@ -17,6 +17,14 @@ $Light  = 0xF5F5F5
 $PaleY  = 0xFFF3C4
 $White  = 0xFFFFFF
 
+# Font sizes per element kind (identical in all pitch decks)
+$SizeTitle       = 28
+$SizeColumnTitle = 16
+$SizeColumnBody  = 13
+$SizeSmallCard   = 12
+$SizeCode        = 14
+$SizeQuote       = 18
+
 # PowerPoint constants
 $msoShapeRectangle = 1
 $msoShapeRoundedRectangle = 5
@@ -123,12 +131,13 @@ function Set-TitleText($slide, [string]$text) {
         $slide.Shapes.Title.Top = (In 0.20)
         $slide.Shapes.Title.Width = (In 12.28)
         $slide.Shapes.Title.Height = (In 0.70)
+        $slide.Shapes.Title.TextFrame2.AutoSize = 0
         $slide.Shapes.Title.TextFrame.VerticalAnchor = $msoAnchorMiddle
         $tr = $slide.Shapes.Title.TextFrame.TextRange
         $tr.Text = $text
         $tr.Font.Name = 'Tahoma'
         $tr.Font.Bold = $msoTrue
-        $tr.Font.Size = if ($text.Length -gt 42) { 24 } elseif ($text.Length -gt 32) { 26 } else { 28 }
+        $tr.Font.Size = $SizeTitle
         $tr.Font.Color.RGB = (RGB $Dark)
         $tr.ParagraphFormat.Alignment = $ppAlignCenter
         return
@@ -147,7 +156,7 @@ function Set-Notes($slide, [string]$text) {
     }
 }
 
-function Set-ContentPlaceholderTitleBody($placeholder, [string]$title, [string]$body, [double]$bodySize = 14, [string]$outcome = '') {
+function Set-ContentPlaceholderTitleBody($placeholder, [string]$title, [string]$body, [double]$bodySize = $SizeColumnBody, [string]$outcome = '') {
     $left = $placeholder.Left / 72.0
     $top = $placeholder.Top / 72.0
     $width = $placeholder.Width / 72.0
@@ -161,7 +170,7 @@ function Set-ContentPlaceholderTitleBody($placeholder, [string]$title, [string]$
     $msoBringToFront = 0
     $panel.ZOrder($msoSendToBack) | Out-Null
 
-    $titleBox = Add-TextBox $placeholder.Parent ($left + $pad) ($top + $pad) ($width - 2 * $pad) $titleH $title 17 $true $Dark $ppAlignLeft
+    $titleBox = Add-TextBox $placeholder.Parent ($left + $pad) ($top + $pad) ($width - 2 * $pad) $titleH $title $SizeColumnTitle $true $Dark $ppAlignLeft
     $titleBox.TextFrame.VerticalAnchor = $msoAnchorTop
     $titleBox.TextFrame.WordWrap = $msoTrue
 
@@ -175,6 +184,7 @@ function Set-ContentPlaceholderTitleBody($placeholder, [string]$title, [string]$
     $placeholder.TextFrame.MarginBottom = 0
     $placeholder.TextFrame.VerticalAnchor = $msoAnchorTop
     $placeholder.TextFrame.WordWrap = $msoTrue
+    $placeholder.TextFrame2.AutoSize = 0
 
     $fullBody = if ([string]::IsNullOrWhiteSpace($outcome)) { $body } else { "$body`r$outcome" }
     $tr = $placeholder.TextFrame.TextRange
@@ -251,13 +261,13 @@ function Add-Card($slide, $left, $top, $width, $height, [string]$title, [string]
     $titleH = 0.62
     $gap = 0.02
     $titleTop = $top + $pad
-    $t = Add-TextBox $slide ($left + $pad) $titleTop ($width - 2 * $pad) $titleH $title 17 $true $Dark $ppAlignLeft
+    $t = Add-TextBox $slide ($left + $pad) $titleTop ($width - 2 * $pad) $titleH $title $SizeColumnTitle $true $Dark $ppAlignLeft
     $t.TextFrame.VerticalAnchor = $msoAnchorTop
     $t.TextFrame.WordWrap = $msoTrue
 
     $bodyTop = $titleTop + $titleH + $gap
     $bodyH = [Math]::Max(0.5, ($top + $height) - $bodyTop - $pad)
-    $b = Add-TextBox $slide ($left + $pad) $bodyTop ($width - 2 * $pad) $bodyH $body 14 $false $Mid $ppAlignLeft
+    $b = Add-TextBox $slide ($left + $pad) $bodyTop ($width - 2 * $pad) $bodyH $body $SizeColumnBody $false $Mid $ppAlignLeft
     $b.TextFrame.VerticalAnchor = $msoAnchorTop
 
     return @{ Card = $card; Title = $t; Body = $b }
@@ -300,7 +310,7 @@ function Add-CardGrid($slide, [array]$items) {
     return $all
 }
 
-function Add-CenteredUseCaseQuote($slide, [string]$text, [double]$top = 1.85, [double]$left = 1.10, [double]$width = 11.10, [double]$fontSize = 20) {
+function Add-CenteredUseCaseQuote($slide, [string]$text, [double]$top = 1.85, [double]$left = 1.10, [double]$width = 11.10, [double]$fontSize = $SizeQuote) {
     $maxHeight = 4.50
     $barW = 0.10
     $gap = 0.32
@@ -335,12 +345,12 @@ function Add-CenteredUseCaseQuote($slide, [string]$text, [double]$top = 1.85, [d
 
 function Add-RoleLeadQuote($slide, [string]$text) {
     # Same yellow-gutter quote style; font size matches bold column/card titles (18)
-    return Add-CenteredUseCaseQuote $slide $text 1.05 0.52 12.28 18
+    return Add-CenteredUseCaseQuote $slide $text 1.05 0.52 12.28 $SizeQuote
 }
 
 # Editable Consolas fragment under the title. No chrome; centered in the content area.
 # Optional $minWidth (inches) keeps paired code blocks the same width while staying centered.
-function Add-CodeFragment($slide, [string]$code, [int]$fontSize = 16, [double]$minWidth = 0) {
+function Add-CodeFragment($slide, [string]$code, [int]$fontSize = $SizeCode, [double]$minWidth = 0) {
     $areaL = 0.52
     $areaT = 1.20
     $areaW = 12.28
@@ -435,14 +445,14 @@ function Add-JourneyTimeline($slide, [array]$stops, [int]$highlightStep = 0) {
         $tf.TextRange.ParagraphFormat.Alignment = $ppAlignLeft
         Add-Appear $slide $sh | Out-Null
 
-        $cap = Add-TextBox $slide ($x + 0.10) 3.85 ($chipW - 0.20) 2.40 "$($stop.title)`r$($stop.sub)" 16 $true $Dark $ppAlignLeft
+        $cap = Add-TextBox $slide ($x + 0.10) 3.85 ($chipW - 0.20) 2.40 "$($stop.title)`r$($stop.sub)" $SizeColumnTitle $true $Dark $ppAlignLeft
         $tr = $cap.TextFrame.TextRange
-        $tr.Paragraphs(1).Font.Size = 15
+        $tr.Paragraphs(1).Font.Size = $SizeColumnTitle
         $tr.Paragraphs(1).Font.Bold = $msoTrue
         $tr.Paragraphs(1).Font.Color.RGB = (RGB $Dark)
         $tr.Paragraphs(1).ParagraphFormat.SpaceAfter = 6
         if ($tr.Paragraphs().Count -ge 2) {
-            $tr.Paragraphs(2).Font.Size = 12
+            $tr.Paragraphs(2).Font.Size = $SizeColumnBody
             $tr.Paragraphs(2).Font.Bold = $msoFalse
             $tr.Paragraphs(2).Font.Color.RGB = (RGB $Mid)
         }
@@ -498,7 +508,7 @@ $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Petclinic developer experience'
 $null = Add-TextBox $s 1.0 2.6 11.3 0.55 'Technical deep-dive for decision support' 20 $false $Mid $ppAlignCenter
 $agendaTitleLine = Get-JourneyTitleLine
-$null = Add-TextBox $s 2.0 3.2 9.3 1.4 $agendaTitleLine 15 $false $Dark $ppAlignCenter
+$null = Add-TextBox $s 2.0 3.2 9.3 1.4 $agendaTitleLine 16 $false $Dark $ppAlignCenter
 Set-Notes $s 'Ziel des Meetings: Petclinic Developer Experience diskutieren und Entscheidungshilfe geben.'
 
 # ========== SLIDE 2: Agenda (stop 1 yellow) ==========
@@ -524,8 +534,8 @@ This surface covers service discovery and DNS, init containers, sidecars, shared
 
 Reach for local Kubernetes when the failure depends on the orchestrator: networking identity, mounts, probes, scheduling, sidecars, and multi-pod coordination.
 "@
-$null = Set-ContentPlaceholderTitleBody $dbgCols[0] 'Local IntelliJ + testcontainers' $dbgLeft 11
-$null = Set-ContentPlaceholderTitleBody $dbgCols[1] 'Local Kubernetes stack' $dbgRight 11
+$null = Set-ContentPlaceholderTitleBody $dbgCols[0] 'Local IntelliJ + testcontainers' $dbgLeft $SizeColumnBody
+$null = Set-ContentPlaceholderTitleBody $dbgCols[1] 'Local Kubernetes stack' $dbgRight $SizeColumnBody
 Set-Notes $s @"
 Rahmen: Debugging als Mittel, den Use Case live in der Prototyp-Implementierung zu zeigen.
 Links: IDE + Testcontainers — Datenbankwahrheit ohne Plattformwahrheit; Breakpoints in Extension Points.
@@ -565,7 +575,7 @@ Set-TitleText $s 'Dependent transactional propagation (bubble down)'
 $bubbleDownQuote = Add-CenteredUseCaseQuote $s @"
 A Sale can be cancelled. In such a case the cancel status of each Permission of a Product of this Sale must also be cancelled. The cancel flag in Sale and Permission must always be in sync, so that change must be in one transaction in the database.
 "@
-$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/main'
+$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/master'
 $skillLabel = 'json-jpa-within-tx-callback-creator'
 $docLabel = 'JsonJpa ChangeHandler'
 $permissionLabel = 'Permission.java'
@@ -581,7 +591,7 @@ $linkFooter = @(
     "↪ $handlerLabel"
 ) -join "`r"
 $footerTop = $bubbleDownQuote.Bottom + 0.28
-$footerBox = Add-TextBox $s $bubbleDownQuote.Left $footerTop 11.10 1.55 $linkFooter 12 $false $Mid $ppAlignLeft
+$footerBox = Add-TextBox $s $bubbleDownQuote.Left $footerTop 11.10 1.55 $linkFooter $SizeColumnBody $false $Mid $ppAlignLeft
 $footerTr = $footerBox.TextFrame.TextRange
 $null = Set-HyperlinkByLabel $footerTr $skillLabel "$repoBlob/.agents/skills/backend/json-jpa-within-tx-callback-creator/SKILL.md"
 $null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-change-handler.adoc"
@@ -601,7 +611,7 @@ Set-TitleText $s 'Dependent transactional aggregation (bubble up)'
 $bubbleUpQuote = Add-CenteredUseCaseQuote $s @"
 A Sale has a computed value for the total price of all Products of this Sale. Whenever the amount or the price of a Product changes or a Product is added or removed, the total price of the Sale must be computed. Total prices must always reflect the sum of all prices x amount of all Products of this Sale, so that change must be in one transaction in the database.
 "@
-$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/main'
+$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/master'
 $skillLabel = 'json-jpa-within-tx-callback-creator'
 $docLabel = 'JsonJpa ChangeHandler'
 $productLabel = 'Product.java'
@@ -617,7 +627,7 @@ $linkFooter = @(
     "↪ $handlerLabel"
 ) -join "`r"
 $footerTop = $bubbleUpQuote.Bottom + 0.28
-$footerBox = Add-TextBox $s $bubbleUpQuote.Left $footerTop 11.10 1.55 $linkFooter 12 $false $Mid $ppAlignLeft
+$footerBox = Add-TextBox $s $bubbleUpQuote.Left $footerTop 11.10 1.55 $linkFooter $SizeColumnBody $false $Mid $ppAlignLeft
 $footerTr = $footerBox.TextFrame.TextRange
 $null = Set-HyperlinkByLabel $footerTr $skillLabel "$repoBlob/.agents/skills/backend/json-jpa-within-tx-callback-creator/SKILL.md"
 $null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-change-handler.adoc"
@@ -631,7 +641,7 @@ Set-Notes $s ''
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Service delegation for cross-table queries'
 $crossTableQuote = Add-CenteredUseCaseQuote $s 'I need a cross-table query for the Gateway that returns a Sale with its related Contact and Location in one call to the backend — all data the incoming request needs, without follow-up round-trips.'
-$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/main'
+$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/master'
 $docLabel = 'JsonJpaGraphqlController'
 $contactLabel = 'Contact.java'
 $locationLabel = 'Location.java'
@@ -647,7 +657,7 @@ $linkFooter = @(
     "↪ $serviceLabel"
 ) -join "`r"
 $footerTop = $crossTableQuote.Bottom + 0.28
-$footerBox = Add-TextBox $s $crossTableQuote.Left $footerTop 11.10 1.55 $linkFooter 12 $false $Mid $ppAlignLeft
+$footerBox = Add-TextBox $s $crossTableQuote.Left $footerTop 11.10 1.55 $linkFooter $SizeColumnBody $false $Mid $ppAlignLeft
 $footerTr = $footerBox.TextFrame.TextRange
 $null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-graphql-controller.adoc"
 $null = Set-HyperlinkByLabel $footerTr $contactLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/contact/Contact.java"
@@ -661,7 +671,7 @@ Set-Notes $s ''
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Service delegation for plan-optimized queries'
 $planOptQuote = Add-CenteredUseCaseQuote $s 'I have a well-optimized query that may return a lot of rows without stressing the database — for example sales of a given Location with computed invoicing status for a report. Delegate to a service that runs plan-tuned SQL in a short read-only transaction instead of chatty ORM graphs.'
-$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/main'
+$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/master'
 $docLabel = 'JsonJpaGraphqlController'
 $invoiceLabel = 'Invoice.java'
 $locationLabel = 'Location.java'
@@ -683,7 +693,7 @@ $linkFooter = @(
     "↪ $serviceLabel"
 ) -join "`r"
 $footerTop = $planOptQuote.Bottom + 0.28
-$footerBox = Add-TextBox $s $planOptQuote.Left $footerTop 11.10 2.20 $linkFooter 12 $false $Mid $ppAlignLeft
+$footerBox = Add-TextBox $s $planOptQuote.Left $footerTop 11.10 2.20 $linkFooter $SizeColumnBody $false $Mid $ppAlignLeft
 $footerTr = $footerBox.TextFrame.TextRange
 $null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-graphql-controller.adoc"
 $null = Set-HyperlinkByLabel $footerTr $invoiceLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/invoice/Invoice.java"
@@ -702,7 +712,7 @@ Set-TitleText $s 'Service delegation for mutations'
 $mutationQuote = Add-CenteredUseCaseQuote $s @"
 I need a cross-table GraphQL mutation to create a new Sale with customer contact and point-of-sale location. Create new contact if customer contact details are provided, lookup existing contact if id is supplied. Create new location if point-of-sale location details are provided, lookup existing location if id is supplied.
 "@
-$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/main'
+$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/master'
 $docLabel = 'JsonJpaGraphqlController'
 $contactLabel = 'Contact.java'
 $locationLabel = 'Location.java'
@@ -722,7 +732,7 @@ $linkFooter = @(
     "↪ $serviceLabel"
 ) -join "`r"
 $footerTop = $mutationQuote.Bottom + 0.28
-$footerBox = Add-TextBox $s $mutationQuote.Left $footerTop 11.10 2.00 $linkFooter 12 $false $Mid $ppAlignLeft
+$footerBox = Add-TextBox $s $mutationQuote.Left $footerTop 11.10 2.00 $linkFooter $SizeColumnBody $false $Mid $ppAlignLeft
 $footerTr = $footerBox.TextFrame.TextRange
 $null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-graphql-controller.adoc"
 $null = Set-HyperlinkByLabel $footerTr $contactLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/contact/Contact.java"
@@ -738,12 +748,12 @@ Set-Notes $s ''
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'CRUD operation with complex validation'
 $validationQuote = Add-CenteredUseCaseQuote $s 'I have the requirement for a complex validation in the POST operation that cannot be implemented with bean validation annotations (e.g. @NotBlank or @Positive). The Before-Transaction-Hook delegates to a service for the complex validation, continues with the persistence operation if conditions are met, fails with exception otherwise.'
-$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/main'
+$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/master'
 $skillLabel = 'json-jpa-before-tx-callback-creator'
 $docLabel = 'JsonJpaRestController'
 $controllerLabel = 'SaleRestController'
 $linkFooter = @("↪ $skillLabel", "↪ $docLabel", "↪ $controllerLabel") -join "`r"
-$footerBox = Add-TextBox $s $validationQuote.Left ($validationQuote.Bottom + 0.28) 11.10 0.95 $linkFooter 12 $false $Mid $ppAlignLeft
+$footerBox = Add-TextBox $s $validationQuote.Left ($validationQuote.Bottom + 0.28) 11.10 0.95 $linkFooter $SizeColumnBody $false $Mid $ppAlignLeft
 $footerTr = $footerBox.TextFrame.TextRange
 $null = Set-HyperlinkByLabel $footerTr $skillLabel "$repoBlob/.agents/skills/backend/json-jpa-before-tx-callback-creator/SKILL.md"
 $null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-rest-controller.adoc"
@@ -754,12 +764,12 @@ Set-Notes $s ''
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'CRUD operation with heavy computation'
 $computeQuote = Add-CenteredUseCaseQuote $s 'I have a heavy computation in a POST operation that should not run in the persistence operation to keep transactions short. The Before-Transaction-Hook delegates to a service for the complex computation and continues with the persistence operation.'
-$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/main'
+$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/master'
 $skillLabel = 'json-jpa-before-tx-callback-creator'
 $docLabel = 'JsonJpaRestController'
 $controllerLabel = 'SaleRestController'
 $linkFooter = @("↪ $skillLabel", "↪ $docLabel", "↪ $controllerLabel") -join "`r"
-$footerBox = Add-TextBox $s $computeQuote.Left ($computeQuote.Bottom + 0.28) 11.10 0.95 $linkFooter 12 $false $Mid $ppAlignLeft
+$footerBox = Add-TextBox $s $computeQuote.Left ($computeQuote.Bottom + 0.28) 11.10 0.95 $linkFooter $SizeColumnBody $false $Mid $ppAlignLeft
 $footerTr = $footerBox.TextFrame.TextRange
 $null = Set-HyperlinkByLabel $footerTr $skillLabel "$repoBlob/.agents/skills/backend/json-jpa-before-tx-callback-creator/SKILL.md"
 $null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-rest-controller.adoc"
@@ -770,12 +780,12 @@ Set-Notes $s ''
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'CRUD operation invalidates cache'
 $cacheQuote = Add-CenteredUseCaseQuote $s 'After a successful PATCH operation on the Sale entity I want to invalidate the cache holding the outdated instance of the Sale entity.'
-$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/main'
+$repoBlob = 'https://github.com/robertbruckbauer/petclinic/blob/master'
 $skillLabel = 'json-jpa-after-tx-callback-creator'
 $docLabel = 'JsonJpaRestController'
 $controllerLabel = 'SaleRestController'
 $linkFooter = @("↪ $skillLabel", "↪ $docLabel", "↪ $controllerLabel") -join "`r"
-$footerBox = Add-TextBox $s $cacheQuote.Left ($cacheQuote.Bottom + 0.28) 11.10 0.95 $linkFooter 12 $false $Mid $ppAlignLeft
+$footerBox = Add-TextBox $s $cacheQuote.Left ($cacheQuote.Bottom + 0.28) 11.10 0.95 $linkFooter $SizeColumnBody $false $Mid $ppAlignLeft
 $footerTr = $footerBox.TextFrame.TextRange
 $null = Set-HyperlinkByLabel $footerTr $skillLabel "$repoBlob/.agents/skills/backend/json-jpa-after-tx-callback-creator/SKILL.md"
 $null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-rest-controller.adoc"
@@ -832,7 +842,7 @@ $truthCode = @(
     '5. obsidian/',
     '   the explanatory knowledge graph written only by agents.'
 ) -join "`r"
-$truthBox = Add-CodeFragment $s $truthCode 16 $leanCodeWidth
+$truthBox = Add-CodeFragment $s $truthCode $SizeCode $leanCodeWidth
 foreach ($boldLabel in @(
     'Code and tests',
     'arc42/',
@@ -856,9 +866,9 @@ $roleQ = Add-RoleLeadQuote $s 'The agent works in the role Developer.'
 $cols = @(Get-ContentPlaceholders $s)
 if ($cols.Count -ge 3) {
     Push-ContentPlaceholdersBelow $s ($roleQ.Bottom + 0.14)
-    $null = Set-ContentPlaceholderTitleBody $cols[0] 'Broad foundation' 'I start from a broad foundation of knowledge and look up online documentation when I need to refine it. On that ground I apply our skills — our ideas and special paths for implementation.' 14 'I stay effective on known patterns and still learn the project-specific way of working.'
-    $null = Set-ContentPlaceholderTitleBody $cols[1] 'Skills as playbooks' 'I follow the task as a structured playbook so my steps stay consistent and the context stays manageable.' 14 'I deliver repeatable work without overflowing context or inventing a parallel process.'
-    $null = Set-ContentPlaceholderTitleBody $cols[2] '(c)lean guidance' 'I treat OpenSpec requirements and scenarios as the functional goal. I keep code lean and readable, follow clean-coding patterns and proven structures, and use guides for explanations and fragments for productive code and tests.' 14 'I ship simple, guide-aligned code and tests instead of ad-hoc inventiveness.'
+    $null = Set-ContentPlaceholderTitleBody $cols[0] 'Broad foundation' 'I start from a broad foundation of knowledge and look up online documentation when I need to refine it. On that ground I apply our skills — our ideas and special paths for implementation.' $SizeColumnBody 'I stay effective on known patterns and still learn the project-specific way of working.'
+    $null = Set-ContentPlaceholderTitleBody $cols[1] 'Skills as playbooks' 'I follow the task as a structured playbook so my steps stay consistent and the context stays manageable.' $SizeColumnBody 'I deliver repeatable work without overflowing context or inventing a parallel process.'
+    $null = Set-ContentPlaceholderTitleBody $cols[2] '(c)lean guidance' 'I treat OpenSpec requirements and scenarios as the functional goal. I keep code lean and readable, follow clean-coding patterns and proven structures, and use guides for explanations and fragments for productive code and tests.' $SizeColumnBody 'I ship simple, guide-aligned code and tests instead of ad-hoc inventiveness.'
 } else {
     $null = Add-CardGrid $s @(
         @{ t = 'Broad foundation'; d = 'I start from broad knowledge and refine it from documentation, then apply our skills. I remain effective on known patterns and learn the project-specific way.' },
@@ -882,9 +892,9 @@ $roleQ = Add-RoleLeadQuote $s 'The agent works in the role Reviewer.'
 $revCols = @(Get-ContentPlaceholders $s)
 if ($revCols.Count -ge 3) {
     Push-ContentPlaceholdersBelow $s ($roleQ.Bottom + 0.14)
-    $null = Set-ContentPlaceholderTitleBody $revCols[0] 'Implementation guides and base classes' 'I treat implementation guides and base classes (e.g. JsonJpaEntity) as binding rules. In a product project I use base classes as-is; I change them only in the template project.' 14 'Reviews catch unauthorized base-class edits.'
-    $null = Set-ContentPlaceholderTitleBody $revCols[1] 'Extension points only' 'I look for individual business logic only in documented extension points (domain events, change handler, service).' 14 'Logic outside those points is a finding.'
-    $null = Set-ContentPlaceholderTitleBody $revCols[2] 'Normative and architecture' 'I check the change against OpenSpec requirements and scenarios, and against goals, solution strategies, and architecture decisions from the document linking chain (separate repository today).' 14 'Drift from normative or architectural intent is flagged.'
+    $null = Set-ContentPlaceholderTitleBody $revCols[0] 'Implementation guides and base classes' 'I treat implementation guides and base classes (e.g. JsonJpaEntity) as binding rules. In a product project I use base classes as-is; I change them only in the template project.' $SizeColumnBody 'Reviews catch unauthorized base-class edits.'
+    $null = Set-ContentPlaceholderTitleBody $revCols[1] 'Extension points only' 'I look for individual business logic only in documented extension points (domain events, change handler, service).' $SizeColumnBody 'Logic outside those points is a finding.'
+    $null = Set-ContentPlaceholderTitleBody $revCols[2] 'Normative and architecture' 'I check the change against OpenSpec requirements and scenarios, and against goals, solution strategies, and architecture decisions from the document linking chain (separate repository today).' $SizeColumnBody 'Drift from normative or architectural intent is flagged.'
 } else {
     $null = Add-CardGrid $s @(
         @{ t = 'Implementation guides and base classes'; d = 'I treat guides and base classes as binding rules.' },
@@ -909,9 +919,9 @@ $roleQ = Add-RoleLeadQuote $s 'The agent works in the role Developer.'
 $refCols = @(Get-ContentPlaceholders $s)
 if ($refCols.Count -ge 3) {
     Push-ContentPlaceholdersBelow $s ($roleQ.Bottom + 0.14)
-    $null = Set-ContentPlaceholderTitleBody $refCols[0] 'Skills and implementation guides' 'I follow skills and implementation guides as the instructions for how programming is done.' 14 'Refactors stay on the same playbook as new work.'
-    $null = Set-ContentPlaceholderTitleBody $refCols[1] 'Detect drift' 'I read existing code and compare it to current or updated implementation guides.' 14 'I report where the code has drifted from the rules.'
-    $null = Set-ContentPlaceholderTitleBody $refCols[2] 'Retroactive improve' 'I apply updated ideas from implementation guides back onto existing code.' 14 'Older modules catch up to the current guide without inventing a parallel style.'
+    $null = Set-ContentPlaceholderTitleBody $refCols[0] 'Skills and implementation guides' 'I follow skills and implementation guides as the instructions for how programming is done.' $SizeColumnBody 'Refactors stay on the same playbook as new work.'
+    $null = Set-ContentPlaceholderTitleBody $refCols[1] 'Detect drift' 'I read existing code and compare it to current or updated implementation guides.' $SizeColumnBody 'I report where the code has drifted from the rules.'
+    $null = Set-ContentPlaceholderTitleBody $refCols[2] 'Retroactive improve' 'I apply updated ideas from implementation guides back onto existing code.' $SizeColumnBody 'Older modules catch up to the current guide without inventing a parallel style.'
 } else {
     $null = Add-CardGrid $s @(
         @{ t = 'Skills and implementation guides'; d = 'I follow skills and guides as programming instructions.' },
@@ -934,9 +944,9 @@ $roleQ = Add-RoleLeadQuote $s 'The agent works in the role Tutor.'
 $coachCols = @(Get-ContentPlaceholders $s)
 if ($coachCols.Count -ge 3) {
     Push-ContentPlaceholdersBelow $s ($roleQ.Bottom + 0.14)
-    $null = Set-ContentPlaceholderTitleBody $coachCols[0] 'Frequently asked questions' 'I answer questions about the whole system from the instructions and knowledge I am allowed to use.' 14 'The team gets a consistent explanation instead of tribal memory.'
-    $null = Set-ContentPlaceholderTitleBody $coachCols[1] 'Normative and architecture' 'I ground answers in OpenSpec requirements and scenarios, and in goals, solution strategies, and architecture decisions from the document linking chain (separate repository today).' 14 'Coaching stays aligned with normative intent.'
-    $null = Set-ContentPlaceholderTitleBody $coachCols[2] 'Implementation guides and pitfalls' 'I coach from skills and implementation guides, help inside extension points, and call out known pitfalls (e.g. performance, resilience) from available knowledge.' 14 'The learner ships in the right place and avoids known traps.'
+    $null = Set-ContentPlaceholderTitleBody $coachCols[0] 'Frequently asked questions' 'I answer questions about the whole system from the instructions and knowledge I am allowed to use.' $SizeColumnBody 'The team gets a consistent explanation instead of tribal memory.'
+    $null = Set-ContentPlaceholderTitleBody $coachCols[1] 'Normative and architecture' 'I ground answers in OpenSpec requirements and scenarios, and in goals, solution strategies, and architecture decisions from the document linking chain (separate repository today).' $SizeColumnBody 'Coaching stays aligned with normative intent.'
+    $null = Set-ContentPlaceholderTitleBody $coachCols[2] 'Implementation guides and pitfalls' 'I coach from skills and implementation guides, help inside extension points, and call out known pitfalls (e.g. performance, resilience) from available knowledge.' $SizeColumnBody 'The learner ships in the right place and avoids known traps.'
 } else {
     $null = Add-CardGrid $s @(
         @{ t = 'Frequently asked questions'; d = 'I answer system questions from allowed instructions and knowledge.' },
