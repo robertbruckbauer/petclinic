@@ -147,15 +147,6 @@ function Set-TitleText($slide, [string]$text) {
     $titleBox.TextFrame.VerticalAnchor = $msoAnchorMiddle
 }
 
-function Set-Notes($slide, [string]$text) {
-    if ([string]::IsNullOrWhiteSpace($text)) { return }
-    try {
-        $slide.NotesPage.Shapes.Placeholders.Item(2).TextFrame.TextRange.Text = $text
-    } catch {
-        Write-Warning "Could not set notes on slide $($slide.SlideIndex)"
-    }
-}
-
 function Set-ContentPlaceholderTitleBody($placeholder, [string]$title, [string]$body, [double]$bodySize = $SizeColumnBody, [string]$outcome = '') {
     $left = $placeholder.Left / 72.0
     $top = $placeholder.Top / 72.0
@@ -485,11 +476,10 @@ function Get-JourneyTitleLine {
     return ((Get-JourneyStops | ForEach-Object { $_.title.TrimEnd('.') }) -join ' · ')
 }
 
-function Add-TodaysJourneySlide($pres, [string]$notes, [int]$highlightStep = 0) {
+function Add-TodaysJourneySlide($pres, [int]$highlightStep = 0) {
     $s = Add-SlideFromLayout $pres 'Title only'
     Set-TitleText $s "Today's journey"
     Add-JourneyTimeline $s (Get-JourneyStops) $highlightStep
-    Set-Notes $s $notes
     return $s
 }
 
@@ -509,10 +499,9 @@ Set-TitleText $s 'Petclinic developer experience'
 $null = Add-TextBox $s 1.0 2.6 11.3 0.55 'Technical deep-dive for decision support' 20 $false $Mid $ppAlignCenter
 $agendaTitleLine = Get-JourneyTitleLine
 $null = Add-TextBox $s 2.0 3.2 9.3 1.4 $agendaTitleLine 16 $false $Dark $ppAlignCenter
-Set-Notes $s 'Ziel des Meetings: Petclinic Developer Experience diskutieren und Entscheidungshilfe geben.'
 
 # ========== SLIDE 2: Agenda (stop 1 yellow) ==========
-$s = Add-TodaysJourneySlide $pres '' 1
+$s = Add-TodaysJourneySlide $pres 1
 
 # ========== SLIDE 3: Debugging (right after agenda stop 1) ==========
 $s = Add-SlideFromLayout $pres 'Title and two content'
@@ -536,18 +525,12 @@ Reach for local Kubernetes when the failure depends on the orchestrator: network
 "@
 $null = Set-ContentPlaceholderTitleBody $dbgCols[0] 'Local IntelliJ + testcontainers' $dbgLeft $SizeColumnBody
 $null = Set-ContentPlaceholderTitleBody $dbgCols[1] 'Local Kubernetes stack' $dbgRight $SizeColumnBody
-Set-Notes $s @"
-Rahmen: Debugging als Mittel, den Use Case live in der Prototyp-Implementierung zu zeigen.
-Links: IDE + Testcontainers — Datenbankwahrheit ohne Plattformwahrheit; Breakpoints in Extension Points.
-Rechts: lokaler Kubernetes-Stack — wenn der Fehler vom Orchestrator abhängt (Netz, Mounts, Probes, Sidecars, Multi-Pod).
-"@
 
 # ========== SLIDE 4: Petclinic components ==========
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Petclinic components'
 $componentsSvg = Join-Path $ImagesRoot 'components.svg'
 $null = Add-CenteredPicture $s $componentsSvg 0.5 0.95 12.333 5.4
-Set-Notes $s ''
 
 # ========== SLIDE 5: Extension points for business logic ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -560,14 +543,12 @@ $null = Add-CardGrid $s @(
     @{ t = 'CRUD operation with before-transaction hook'; d = 'Controller for CRUD operations in the REST API.' },
     @{ t = 'CRUD operation with after-transaction hook'; d = 'Controller for CRUD operations in the REST API.' }
 )
-Set-Notes $s ''
 
 # ========== SLIDE 6: Petclinic entity model ==========
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Petclinic entity model'
 $entitiesPng = Join-Path $ImagesRoot 'entities.png'
 $null = Add-CenteredPicture $s $entitiesPng 0.5 0.95 12.333 5.4
-Set-Notes $s ''
 
 # ========== SLIDE 7: Use case — bubble down ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -599,11 +580,6 @@ $null = Set-HyperlinkByLabel $footerTr $permissionLabel "$repoBlob/doc/backend/j
 $null = Set-HyperlinkByLabel $footerTr $saleLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/sale/Sale.java"
 $null = Set-HyperlinkByLabel $footerTr $eventLabel "$repoBlob/doc/backend/json-jpa-change-handler.adoc"
 $null = Set-HyperlinkByLabel $footerTr $handlerLabel "$repoBlob/lib/backend-data/src/main/java/esy/backend/sale/SaleChangeHandler.java"
-Set-Notes $s @"
-Look-ahead auf der Folienfläche: Permission und SaleCancelledEvent sind im Prototyp noch nicht kodiert.
-Links zu Permission/SaleCancelledEvent führen auf die Change-Handler-Dokumentation.
-SaleChangeHandler im Prototyp deckt heute SaleTotalPriceEvent (bubble up) ab.
-"@
 
 # ========== SLIDE 8: Use case — bubble up ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -635,7 +611,6 @@ $null = Set-HyperlinkByLabel $footerTr $productLabel "$repoBlob/lib/backend-api/
 $null = Set-HyperlinkByLabel $footerTr $saleLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/sale/Sale.java"
 $null = Set-HyperlinkByLabel $footerTr $eventLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/sale/SaleTotalPriceEvent.java"
 $null = Set-HyperlinkByLabel $footerTr $handlerLabel "$repoBlob/lib/backend-data/src/main/java/esy/backend/sale/SaleChangeHandler.java"
-Set-Notes $s ''
 
 # ========== SLIDE 9: Use case — cross-table queries ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -662,7 +637,6 @@ $null = Set-HyperlinkByLabel $footerTr $contactLabel "$repoBlob/lib/backend-api/
 $null = Set-HyperlinkByLabel $footerTr $locationLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/location/Location.java"
 $null = Set-HyperlinkByLabel $footerTr $saleLabel "$repoBlob/lib/backend-api/src/main/java/esy/api/sale/Sale.java"
 $null = Set-HyperlinkByLabel $footerTr $controllerLabel "$repoBlob/lib/backend-data/src/main/java/esy/backend/sale/SaleGraphqlController.java"
-Set-Notes $s ''
 
 # ========== SLIDE 10: Use case — plan-optimized queries ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -701,7 +675,6 @@ $null = Set-HyperlinkByLabel $footerTr $inputLabel "$repoBlob/openapi/retail.yam
 $null = Set-HyperlinkByLabel $footerTr $payloadLabel "$repoBlob/openapi/retail.yaml"
 $null = Set-HyperlinkByLabel $footerTr $controllerLabel "$repoBlob/lib/backend-data/src/main/java/esy/backend/sale/SaleQueryController.java"
 $null = Set-HyperlinkByLabel $footerTr $serviceLabel "$repoBlob/lib/backend-data/src/main/java/esy/backend/sale/SaleService.java"
-Set-Notes $s ''
 
 # ========== SLIDE 11: Use case — service for mutations ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -739,7 +712,6 @@ $null = Set-HyperlinkByLabel $footerTr $inputLabel "$repoBlob/openapi/retail.yam
 $null = Set-HyperlinkByLabel $footerTr $payloadLabel "$repoBlob/openapi/retail.yaml"
 $null = Set-HyperlinkByLabel $footerTr $controllerLabel "$repoBlob/lib/backend-data/src/main/java/esy/backend/sale/SaleGraphqlController.java"
 $null = Set-HyperlinkByLabel $footerTr $serviceLabel "$repoBlob/lib/backend-data/src/main/java/esy/backend/sale/SaleService.java"
-Set-Notes $s ''
 
 # ========== SLIDE 12: Use case — complex validation ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -755,7 +727,6 @@ $footerTr = $footerBox.TextFrame.TextRange
 $null = Set-HyperlinkByLabel $footerTr $skillLabel "$repoBlob/.agents/skills/backend/json-jpa-before-tx-callback-creator/SKILL.md"
 $null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-rest-controller.adoc"
 $null = Set-HyperlinkByLabel $footerTr $controllerLabel "$repoBlob/lib/backend-data/src/main/java/esy/backend/sale/SaleRestController.java"
-Set-Notes $s ''
 
 # ========== SLIDE 13: Use case — heavy computation ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -771,7 +742,6 @@ $footerTr = $footerBox.TextFrame.TextRange
 $null = Set-HyperlinkByLabel $footerTr $skillLabel "$repoBlob/.agents/skills/backend/json-jpa-before-tx-callback-creator/SKILL.md"
 $null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-rest-controller.adoc"
 $null = Set-HyperlinkByLabel $footerTr $controllerLabel "$repoBlob/lib/backend-data/src/main/java/esy/backend/sale/SaleRestController.java"
-Set-Notes $s ''
 
 # ========== SLIDE 14: Use case — invalidate cache ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -787,10 +757,9 @@ $footerTr = $footerBox.TextFrame.TextRange
 $null = Set-HyperlinkByLabel $footerTr $skillLabel "$repoBlob/.agents/skills/backend/json-jpa-after-tx-callback-creator/SKILL.md"
 $null = Set-HyperlinkByLabel $footerTr $docLabel "$repoBlob/doc/backend/json-jpa-rest-controller.adoc"
 $null = Set-HyperlinkByLabel $footerTr $controllerLabel "$repoBlob/lib/backend-data/src/main/java/esy/backend/sale/SaleRestController.java"
-Set-Notes $s ''
 
 # ========== SLIDE 15: Agenda reprise — Meet agent Smith (stop 2 yellow) ==========
-$s = Add-TodaysJourneySlide $pres '' 2
+$s = Add-TodaysJourneySlide $pres 2
 
 # ========== SLIDE 16: The best code is the code never written ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -821,7 +790,6 @@ foreach ($boldLabel in @(
         $range.Font.Name = 'Consolas'
     }
 }
-Set-Notes $s ''
 
 # ========== SLIDE 17: Truth model and precedence ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -857,7 +825,6 @@ foreach ($boldLabel in @(
         $range.Font.Name = 'Consolas'
     }
 }
-Set-Notes $s ''
 
 # ========== SLIDE 18: Programming (Three content grey) ==========
 $s = Add-SlideFromLayout $pres 'Three content grey'
@@ -876,14 +843,6 @@ if ($cols.Count -ge 3) {
         @{ t = '(c)lean guidance'; d = 'I use OpenSpec as the functional goal and guides for lean code and tests. I avoid ad-hoc inventiveness.' }
     )
 }
-Set-Notes $s @"
-Zusatz für den Vortrag:
-- Clean coding: Third-Party-Bibliotheken statt Eigenbau bevorzugen.
-- Bekannte Clean-Coding-Praktiken und Prinzipien, die Guides und Reviews stützen können: SOLID; DRY; YAGNI; Boy Scout Rule; aussagekräftige Namen; kleine Funktionen; eine Verantwortlichkeit pro Einheit; flache Verschachtelung; Fehler früh und klar behandeln; Tests nah am Verhalten; keine toten Kommentare — Code spricht.
-- Guides decken produktiven Code und Tests in einer ausbalancierten Testpyramide ab.
-- Bei zu großem Context wird der Agent inkonsistent — Skills halten die Aufgabe klein.
-- Bei Bedarf durchsucht er die gesamte Codebasis, nicht nur eine Datei.
-"@
 
 # ========== SLIDE 19: Reviewing (Three content grey) ==========
 $s = Add-SlideFromLayout $pres 'Three content grey'
@@ -902,15 +861,6 @@ if ($revCols.Count -ge 3) {
         @{ t = 'Normative and architecture'; d = 'I check changes against OpenSpec and the architecture decisions in arc42/.' }
     )
 }
-Set-Notes $s @"
-Der Agent arbeitet in der Rolle „Reviewer“.
-
-Der Agent bekommt den Rahmen durch Implementation Guides und die passend dazu bereitgestellten Basisklassen (z. B. JsonJpaEntity).
-Er weiß, dass er in einem Produktprojekt die Basisklassen verwenden muss, wie sie sind. Änderungen an den Basisklassen sind nur im Vorlageprojekt erlaubt.
-Er weiß, dass er individuelle Business-Logik nur in den dokumentierten Extension Points (Before-/After-Callbacks der REST-Controller, Domain Events, Change-Handler, Services) findet — und auch nur dort erwartet.
-Er kennt die normativen Vorgaben durch Requirements und Scenarios.
-Er kennt Rahmenbedingungen (Goals, Solution Strategies) und Architekturentscheidungen in arc42/ in diesem Repository.
-"@
 
 # ========== SLIDE 20: Refactoring (Three content grey) ==========
 $s = Add-SlideFromLayout $pres 'Three content grey'
@@ -929,13 +879,6 @@ if ($refCols.Count -ge 3) {
         @{ t = 'Retroactive improve'; d = 'I apply updated guide ideas back onto existing code.' }
     )
 }
-Set-Notes $s @"
-Der Agent arbeitet in der Rolle „Developer“.
-
-Er kennt die Skills und Implementation Guides und weiß, wie programmiert wird.
-Er kann den existierenden Code lesen und verstehen und kann erkennen, ob er von einem bestehenden oder aktualisierten Implementation Guide abweicht.
-Er kann neue Ideen in Implementation Guides rückwirkend auch auf existierenden Code anwenden und ihn damit besser machen.
-"@
 
 # ========== SLIDE 21: Coaching (Three content grey) ==========
 $s = Add-SlideFromLayout $pres 'Three content grey'
@@ -954,18 +897,9 @@ if ($coachCols.Count -ge 3) {
         @{ t = 'Implementation guides and pitfalls'; d = 'I coach from guides and flag known pitfalls in extension points.' }
     )
 }
-Set-Notes $s @"
-Der Agent arbeitet in der Rolle „Tutor“.
-
-Er beantwortet Fragen zum gesamten System.
-Er kennt die normativen Vorgaben durch Requirements und Scenarios.
-Er kennt Rahmenbedingungen (Goals, Solution Strategies) und Architekturentscheidungen in arc42/ in diesem Repository.
-Er kennt die Skills und Implementation Guides und weiß, wie programmiert wird.
-Er hilft bei der Lösung von Problemen in den Extension Points, wo sich die individuelle Business-Logik befindet. Er kennt die Fallstricke dort (z. B. bezüglich Performance oder Resilience), weil es Wissen in seinem Knowledge dazu gibt, und kann darauf hinweisen.
-"@
 
 # ========== SLIDE 22: Agenda reprise — Observability (stop 3 yellow) ==========
-$s = Add-TodaysJourneySlide $pres '' 3
+$s = Add-TodaysJourneySlide $pres 3
 
 # ========== SLIDES 23-25: Observability detailing (title only, empty body) ==========
 foreach ($obsTitle in @(
@@ -975,7 +909,6 @@ foreach ($obsTitle in @(
 )) {
     $s = Add-SlideFromLayout $pres 'Title only'
     Set-TitleText $s $obsTitle
-    Set-Notes $s ''
 }
 
 # Save (overwrite in place; if locked, stop — do not fall back to .new.pptx)

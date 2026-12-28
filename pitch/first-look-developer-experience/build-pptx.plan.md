@@ -13,7 +13,6 @@ This plan describes the **current** slide deck and generator. It stays in sync w
 
 - **Use:** Technical deep-dive on Petclinic developer experience (prototype).
 - **Slide language:** English (titles, cards, quotes, column bodies).
-- **Speaker notes:** German — help the native German speaker present. Notes add speaker-only cues; they do not restate the English paragraphs on the face.
 
 ### Sources
 
@@ -67,7 +66,7 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 | `Find-Layout` / `Remove-HeavyLayouts` / `Add-SlideFromLayout` | Template layouts (keeps `Three content grey` among others) |
 | `Get-ContentPlaceholders` / `Set-ContentPlaceholderTitleBody` | Fill native content placeholders (bold title 16pt + Mid body 13pt) |
 | `Add-RoleLeadQuote` / `Push-ContentPlaceholdersBelow` | Yellow-gutter role quote (18pt); nudge columns below it |
-| `Set-TitleText` / `Set-Notes` / `Add-TextBox` | Title, notes, body text |
+| `Set-TitleText` / `Add-TextBox` | Title, body text |
 | `Add-Appear` | No-op placeholder for visual groups |
 | `Add-Box` / `Add-Card` / `Add-CardGrid` | Landscape cards: borderless `#F5F5F5` roundRect; pad 0.22 / title band 0.62 (fits two 16pt lines) / title→body gap 0.02; title 16 bold, body 13 muted; 3 cols; pad to 3 or 6 (blank slots skipped) |
 | `Set-ContentPlaceholderTitleBody` | Column panels: same pad 0.22 / title band 0.62 / gap 0.02 as cards; Light panel behind title + body |
@@ -78,11 +77,10 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 | `Add-JourneyTimeline` / `Add-TodaysJourneySlide` / `Get-JourneyStops` | Agenda chevrons; active yellow / inactive Mid grey; `n -eq 0` is a no-op |
 | `Get-JourneyTitleLine` | Joins agenda stop titles for slide 1 subtext (stays in sync when titles change) |
 
-### Builds and notes
+### Builds
 
 - No animations.
 - Editable COM shapes/text.
-- German speaker notes (add-only).
 - Agenda chevrons: active = Yellow; inactive = Mid grey.
 
 ### Tooling
@@ -140,8 +138,6 @@ Layout: **Title and two content**. Lead: *Debugging is how we show the use case 
 | Local IntelliJ + testcontainers | Run gateway/backend in IntelliJ against a local database — fast feedback without a cluster. Breakpoints in extension points (service, change-handler, domain-event constructor); step-through and hot reload in the IDE loop. For work that does not need the orchestrator (business rules, serialization, authz given claims, error mapping, idempotency keys, clock/time with a fake clock). “Unit test with Testcontainers” = narrow integration test: test runner + debugger + automated cleanup — database truth without platform truth. |
 | Local Kubernetes stack | Attach debugger to gateway and backend via port-forward in the local cluster — live inspection when the issue only shows under Kubernetes. Covers service discovery/DNS, init containers, sidecars, shared volumes, resource limits → OOMKills, CPU throttling under cgroup pressure. Use when the failure depends on the orchestrator: networking identity, mounts, probes, scheduling, sidecars, multi-pod coordination. |
 
-Notes: German framing for left vs right choice and the live repository demo.
-
 ### Slide 5 — Extension points for business logic
 
 6 cards (2×3).
@@ -155,8 +151,6 @@ Notes: German framing for left vs right choice and the live repository demo.
 | CRUD operation with before-transaction hook | Controller for CRUD operations in the REST API. |
 | CRUD operation with after-transaction hook | Controller for CRUD operations in the REST API. |
 
-Notes empty.
-
 ### Slide 7 — Dependent transactional propagation (bubble down)
 
 Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
@@ -169,8 +163,6 @@ Centered use-case quote. Footer under the quote (↪ + Mid hyperlink):
 | `Sale.java` | `lib/backend-api/src/main/java/esy/api/sale/Sale.java` |
 | `SaleCancelledEvent` | look-ahead — not in prototype yet (see `doc/backend/json-jpa-change-handler.adoc`) |
 | `SaleChangeHandler.java` | `lib/backend-data/src/main/java/esy/backend/sale/SaleChangeHandler.java` |
-
-Notes: Permission and SaleCancelledEvent are look-ahead (not in the prototype yet); footer links for those labels go to the Change-Handler documentation.
 
 ### Slide 8 — Dependent transactional aggregation (bubble up)
 
@@ -265,8 +257,6 @@ Column body = agent rules/instructions; separate plain outcome paragraph (no “
 | Skills as playbooks | I follow the task as a structured playbook. | I deliver repeatable work without overflowing context or inventing a parallel process. |
 | (c)lean guidance | I treat OpenSpec as the functional goal; lean/clean practices and guides steer code and tests. | I ship simple, guide-aligned code and tests instead of ad-hoc inventiveness. |
 
-Speaker notes (German, additive only): Third-Party statt Eigenbau; well-known clean-coding practices (SOLID, DRY, YAGNI, Boy Scout Rule, naming, small functions, SRP, …); Testpyramide; Context-Limits; optional repo-wide search.
-
 ### Slide 19 — Reviewing (Meet agent Smith)
 
 Layout: **Three content grey**. Lead: *The agent works in the role Reviewer.*
@@ -276,8 +266,6 @@ Layout: **Three content grey**. Lead: *The agent works in the role Reviewer.*
 | Implementation guides and base classes | I treat guides and base classes as binding; product projects use base classes as-is; edits only in the template project. Outcome: unauthorized base-class edits are findings. |
 | Extension points only | I expect business logic only in documented extension points (REST before/after callbacks, domain events, change handlers, and services). Outcome: logic elsewhere is a finding. |
 | Normative and architecture | I check against OpenSpec and the architecture decisions in arc42/. Outcome: drift from normative/architectural intent is flagged. |
-
-Notes: full German Reviewer briefing.
 
 ### Slide 20 — Refactoring (Meet agent Smith)
 
@@ -289,8 +277,6 @@ Layout: **Three content grey**. Lead: *The agent works in the role Developer.*
 | Detect drift | I compare existing code to current or updated guides. Outcome: I report drift from the rules. |
 | Retroactive improve | I apply updated guide ideas back onto existing code. Outcome: older modules catch up without a parallel style. |
 
-Notes: full German Refactoring briefing.
-
 ### Slide 21 — Coaching (Meet agent Smith)
 
 Layout: **Three content grey**. Lead: *The agent works in the role Tutor.*
@@ -301,11 +287,9 @@ Layout: **Three content grey**. Lead: *The agent works in the role Tutor.*
 | Normative and architecture | I ground answers in OpenSpec and the architecture decisions in arc42/. Outcome: coaching stays aligned with normative intent. |
 | Implementation guides and pitfalls | I coach from skills/guides, help in extension points, and flag known pitfalls. Outcome: learners ship in the right place and avoid traps. |
 
-Notes: full German Tutor briefing.
-
 ---
 
-## Evidence mapping (notes)
+## Evidence mapping
 
 - **This repository:** footer links on slides 7–14 point to skills, guides, and sources on branch `master`; slides 16–17 quote `AGENTS.md`.
 - **Look ahead:** `Permission` and `SaleCancelledEvent` are not in the prototype yet.

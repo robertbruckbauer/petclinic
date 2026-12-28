@@ -134,14 +134,6 @@ function Set-TitleText($slide, [string]$text) {
     }
 }
 
-function Set-Notes($slide, [string]$text) {
-    try {
-        $slide.NotesPage.Shapes.Placeholders.Item(2).TextFrame.TextRange.Text = $text
-    } catch {
-        Write-Warning "Could not set notes on slide $($slide.SlideIndex)"
-    }
-}
-
 function Add-Box($slide, $left, $top, $width, $height, $fillHex, $lineHex = $null) {
     $sh = $slide.Shapes.AddShape($msoShapeRoundedRectangle, (In $left), (In $top), (In $width), (In $height))
     $sh.Fill.Solid()
@@ -346,16 +338,15 @@ function Add-JourneyTimeline($slide, [array]$stops, [int]$highlightStep = 0) {
 function Get-JourneyStops {
     return @(
         @{ n = 1; title = 'Architecture drivers'; sub = 'Scalability and resilience, avoid model debt, external APIs with use-case semantics' },
-        @{ n = 2; title = 'Petclinic goals'; sub = 'Dual scale, ISP, resource server, monorepo, lean code, spec driven, debuggable, observable' },
+        @{ n = 2; title = 'Petclinic goals'; sub = 'Dual scale, use-case driven, resource server, monorepo, lean code, spec driven, debuggable, observable' },
         @{ n = 3; title = 'Petclinic in practice'; sub = 'This repository, arc42, AI as a colleague, agile development' }
     )
 }
 
-function Add-TodaysJourneySlide($pres, [string]$notes, [int]$highlightStep = 0) {
+function Add-TodaysJourneySlide($pres, [int]$highlightStep = 0) {
     $s = Add-SlideFromLayout $pres 'Title only'
     Set-TitleText $s "Today's journey"
     Add-JourneyTimeline $s (Get-JourneyStops) $highlightStep
-    Set-Notes $s $notes
     return $s
 }
 
@@ -566,15 +557,9 @@ $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Petclinic architecture deep-dive'
 $null = Add-TextBox $s 1.0 2.6 11.3 0.55 'Technical architecture for decision support' 20 $false $Mid $ppAlignCenter
 $null = Add-TextBox $s 1.0 3.3 11.3 0.5 'Petclinic prototype — challenges, goals, and Petclinic in practice' 16 $false $Dark $ppAlignCenter
-Set-Notes $s @"
-Meeting-Ziel: Petclinic-Architektur als Prototyp vorstellen (Entscheidungshilfe für Muster und Liefermodell).
-Technischer Deep-Dive. Folienfläche Englisch, Notizen Deutsch.
-Quelle Architektur: arc42/ in diesem Repository.
-Ehrlich bleiben zu Prototyp-Lücken (Gateway erst Gerüst, OpenTelemetry nicht verdrahtet, Sale/Permission-Split nicht kodiert).
-"@
 
 # ========== SLIDE 2: Agenda (chevrons) ==========
-$s = Add-TodaysJourneySlide $pres "Drei Stationen. Timing: Herausforderungen ~8 Min, Ziele+Architektur ~20 Min, Prototyp+Diskussion ~12 Min." 1
+$s = Add-TodaysJourneySlide $pres 1
 
 # ========== Challenge 1 ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -586,14 +571,6 @@ $null = Add-CardGrid $s @(
     @{ t = 'Reporting hurts operations'; d = 'As a register grows, digital services need more reports and analyses from it. Large queries then compete with daily transactions for the same database: response times can rise, locks can build up, and the register may become unavailable to the services that rely on it.' }
 ) 2.05 5.90
 $null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 'Reliable digital processes arise from reliable data products.'
-Set-Notes $s @"
-Einstieg: Im Behördenumfeld bilden Register wie Melderegister, Führerscheinregister oder Vereinsregister die Grundlage einer vernetzten Verwaltung. Je besser die Vernetzung gelingt, desto mehr hängt an jedem einzelnen Register.
-Wachsende Abhängigkeit: Digitale Services führen Informationen aus mehreren Registern zusammen. Fällt eines aus, fehlt es in allen diesen Prozessen.
-Vertikale Grenze: Ein Register wird langfristig betrieben. Die Kapazität muss deshalb über den heutigen Bedarf hinaus mitwachsen können.
-Reporting: Ein mögliches Problem, kein Befund. Es entsteht mit dem Erfolg des Registers, weil digitale Dienste immer mehr Auswertungen brauchen.
-Brücke zur Lösung (Ziel 2, Scalability by design): Dual Scaling — Backend vertikal (wenige fette Instanzen), Gateways horizontal.
-Ehrlich bleiben: Die vertikale Skalierung des Backends wird nicht aufgegeben; horizontale Elastizität sitzt an den Gateways.
-"@
 
 # ========== Challenge 2 ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -605,14 +582,6 @@ $null = Add-CardGrid $s @(
     @{ t = 'Bounded data products'; d = 'Reliable data needs clearly bounded data products. Without boundaries, generic structures absorb every new meaning: rules cannot be enforced, internals leak into interfaces, and the model becomes hard to change.' }
 ) 2.05 5.90
 $null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 'The backend model follows the domain boundaries and ubiquitous language, which may differ from the API contracts. Refactor it as needed without breaking them.'
-Set-Notes $s @"
-Einstieg: Die Digitalisierung beginnt nicht mit Anwendungen, sondern mit verlässlichen Datenprodukten. Das Register ist das fachlich führende Datenprodukt: sicher, konsistent und langfristig verwaltet. Langfristig heißt: Das Modell wird sich ändern müssen.
-Konsistente Wahrheit: Register verwalten die fachliche Wahrheit, Anwendungen nur Benutzerinteraktion und Prozessunterstützung. Dasselbe gilt für kleine und mittlere Unternehmen mit Excel-Tabellen, isolierten Einzellösungen und Wissen einzelner Mitarbeitender.
-Klare Verantwortung: Andere Register und digitale Dienste erhalten die Daten kontrolliert über standardisierte Schnittstellen. Die Datenhoheit bleibt beim führenden Register.
-Abgegrenzte Datenprodukte: Darauf aufbauende Anwendungen lassen sich unabhängig voneinander weiterentwickeln. Ziel sind modulare, interoperable und langfristig wartbare Systeme.
-Brücke zur Lösung: Das Register Gateway Server übersetzt zwischen der Sprache der Verträge und der Domänensprache im Backend. So bleibt ein Refactoring im Backend für externe Partner unsichtbar, solange das Gateway den Vertrag weiter erfüllt.
-Ehrlich bleiben: Das sind generische Risiken aus der Vision, keine Befunde aus einem bestimmten System.
-"@
 
 # ========== Challenge 3 ==========
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -624,29 +593,20 @@ $null = Add-CardGrid $s @(
     @{ t = 'Avoid bent semantics'; d = 'A contract should not be used for something it only somehow fits. When a consumer needs use case A and is offered operation B, A is forced into B: data changes its meaning, and the owning register no longer knows what it is used for.' }
 ) 2.05 5.90
 $null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 'Digital services combine data from several registers without taking away their data sovereignty.'
-Set-Notes $s @"
-Einstieg: Ein Register ist erst dann ein Datenprodukt, wenn es seine Informationen anderen über standardisierte Schnittstellen bereitstellt — sicher, standardisiert und interoperabel zwischen Organisationen.
-Verträge: Für Daten anderer Register nutzen digitale Services die standardisierten Schnittstellen über X-Road. So werden Informationen zusammengeführt, ohne die fachliche Verantwortung der einzelnen Register aufzuheben.
-Catch-all-Mutationen: Jeder Zugriff wird nach dem Zero-Trust-Prinzip autorisiert und protokolliert. Eine Sammeloperation macht kaum nachvollziehbar, wer was zu welchem Zweck getan hat.
-Bent semantics (Semantik umbiegen): Die fachliche Verantwortung für die Daten schließt ihre Bedeutung ein. Fehlt ein passender Use Case, braucht es einen neuen Vertrag.
-Brücke zur Lösung (Ziel 3, Use-case ISP): benannte Use Cases als Verträge am Register Gateway Server.
-Ehrlich bleiben: X-Road ist im Prototyp nicht angebunden.
-"@
 
 # ========== Journey reprise before Goals ==========
-$s = Add-TodaysJourneySlide $pres "Reprise vor den Petclinic-Zielen — dieselben drei Stationen wie die Einstiegsagenda." 2
+$s = Add-TodaysJourneySlide $pres 2
 
 # ========== Goals (Meet Petclinic list) ==========
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Goals for Petclinic'
 Add-NumberedGoalList $s @(
     @{ label = 'Scalability by design'; body = 'Scale Gateways and DbQueue out; keep Backend and database few, fat, and highly available' },
-    @{ label = 'Use-case ISP'; body = 'Contracts outward; intentional operations inward' },
+    @{ label = 'Use-case driven'; body = 'Contracts outward; intentional operations inward' },
     @{ label = 'Modern delivery'; body = 'Spec-driven, domain-driven, test-driven — AI as colleague' },
     @{ label = 'Debuggable & observable'; body = 'Logging, traces, health — make production diagnosable' },
     @{ label = 'Security by design'; body = 'Least privilege, assume breach, privacy by default — edge identity, JWT inward, mTLS transport' }
 )
-Set-Notes $s "Petclinic ist der Prototyp — kein Legacy-Ablösepfad. G1 Scalability by design / Dual Scaling: Backend ≥3 fette Instanzen + fette DB vertikal; Gateways und DbQueue horizontal/auto-scale. G5 Security-by-design-Chips sitzen auf Closed resource server / Edge identity and zero trust."
 
 # ========== Goal slides in Goals-for-Petclinic order (G1 → G5) ==========
 
@@ -672,11 +632,6 @@ try {
 } catch {
     Write-Warning 'Could not attach Dual scaling hyperlinks'
 }
-Set-Notes $s @"
-ADR 0007 proposed / ADR 0006 proposed. Prototyp-Lücke: app/gateway ist bisher ein Gerüst mit Actuator Health.
-mTLS / X-Road gehören zu Edge identity and zero trust → Transport trust.
-Rate limiting / Quoten am Gateway formen, wie viel Peak den Resource Server erreicht — im Prototyp noch nicht verdrahtet.
-"@
 
 # --- Petclinic components ---
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -693,12 +648,6 @@ $null = Add-CardGrid $s @(
     @{ t = 'Short transactions'; d = 'Keep DB work short. Long work stays outside the lock window. Speaking bar: anything over about one second in a transaction is treated as a bug.' },
     @{ t = 'Why the ceiling moves'; d = 'Gateways take partner peaks; ≥3 resource-server pods are an HA floor, not infinite vertical scale. A refactorable model enables sharper queries and later caching — and avoids the "cannot change the model" trap.' }
 )
-Set-Notes $s @"
-Kein Warehouse-/Read-Replica-Claim, solange nicht entschieden — Engpass über Query-Form, Modellklarheit und QueryDSL-Escape-Hatch.
-Hausregel: >~1s in einer Transaktion gilt als Bug; lange Partner-Orchestrierung bleibt außerhalb des DB-Lock-Fensters. Prototyp erzwingt noch kein kodiertes Timeout.
-Indizes / Lasttests: Residual-Tuning nach sauberem Modell (Performance-Folie). Warm Hibernate caches bleiben Kapazitätsformulierung beim Dual Scaling.
-Rate limiting ergänzt kurze Transaktionen — Primärclaim Partner blast radius bleibt auf Use-case ISP.
-"@
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Closed resource server + Gateways'
@@ -729,11 +678,6 @@ $patchCard = Add-Card $s $layout3.Lefts[2] $layout3.Top $layout3.CardW $layout3.
 Add-Appear $s $patchCard.Card | Out-Null
 Add-Appear $s $patchCard.Title $true | Out-Null
 Add-Appear $s $patchCard.Body $true | Out-Null
-Set-Notes $s @"
-Prototyp: app/gateway ist bisher ein Gerüst mit Actuator Health; mTLS und das Mapping auf die Domain-API sind offen. Kein Rate-Limiter im Prototyp.
-Partner-spezifische Quoten gehören an die Gateway-Trust-Boundary — nicht in den geschlossenen Resource Server.
-Inward mTLS+JWT-Detail: Edge identity and zero trust. MS Learn: anti-corruption-layer.
-"@
 
 # --- Edge identity and zero trust ---
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -757,30 +701,20 @@ try {
 } catch {
     Write-Warning 'Could not attach Edge identity and zero trust Transport trust hyperlinks'
 }
-Set-Notes $s @"
-Look-ahead. ADR 0007 proposed; kundennahe Autorisierung und JWT-Propagation brauchen noch ein Follow-up-ADR.
-Prototyp-Lücke: APIs heute anonym (SecurityConfiguration ohne Auth); app/gateway erst Gerüst; noch keine JWT-Resource-Server-Verdrahtung. Folienfläche = Zieldesign.
-Partner blast radius / Quoten: Use-case ISP.
-https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview · https://docs.x-road.global/
-"@
 
-# --- G3 Use-case ISP ---
+# --- G3 Use-case driven ---
 $s = Add-SlideFromLayout $pres 'Title only'
-Set-TitleText $s 'Use-case ISP — answer to partner APIs'
-Add-Chip $s 0.52 1.20 'Use-case ISP'
+Set-TitleText $s 'Use-case driven — answer to partner APIs'
+Add-Chip $s 0.52 1.20 'Use-case driven'
 $null = Add-CardGrid $s @(
     @{ t = 'Outward: Gateway contracts'; d = 'Named use cases in OpenAPI. No UpdateXAttributes string-key bag as product API. Validate at the edge; map into the domain.' },
     @{ t = 'Inward: intentional surfaces'; d = 'REST for single-table. GraphQL for multi-aggregate use cases. QueryDSL for optimized reads. Gateways choose the call.' },
     @{ t = 'Partner blast radius'; d = 'Isolate noisy partners at the edge: gateway deployables can be split per partner or integration when needed. Rate limiting, back-pressure, and partner-specific caching stop one partner from starving the others — without pushing that complexity into the resource server.' }
 )
-Set-Notes $s @"
-Kontrast zu Catch-all-Mutationen und Attribute-Bags ohne Use-Case-Semantik.
-ADR 0007 proposed — Gateway-Kardinalität (pro Partner / Integration) noch offen. Edge-Controls (Rate limiting, Back-pressure, Caching) im Prototyp nicht verdrahtet; app/gateway erst Gerüst.
-"@
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Domain clarity — answer to model debt'
-Add-Chip $s 0.52 1.20 'Use-case ISP'
+Add-Chip $s 0.52 1.20 'Use-case driven'
 $null = Add-CardGrid $s @(
     @{ t = 'Ownership-bound concepts'; d = 'Explicit entities and embeddings over a global attribute soup. JsonJpa entity = persistence + JSON + default REST.' },
     @{ t = 'Validate at the edge of persist'; d = 'verify() applies Bean Validation before save, so the domain never persists an invalid record. Checks on value ranges and across records sit in the REST controller callbacks.' },
@@ -789,9 +723,6 @@ $null = Add-CardGrid $s @(
     @{ t = 'One type for JPA and API'; d = 'The entity is the JPA map and the JSON contract (writeJson / builder / extraJson), so you avoid a parallel DTO layer for the core model.' },
     @{ t = 'Uniform, lean subclasses'; d = 'Lifecycle helpers (isNew, isPersisted) and cross-cutting behavior stay in the base; entity classes mainly declare fields, constraints, and the required operations.' }
 )
-Set-Notes $s @"
-Sale/Permission-Split nicht als erledigt darstellen. Pricing-Engine auf diesen Folien nicht ausgearbeitet — Hebel bleibt Entflechtung Sale vs Permission (Zielprinzip, nicht kodiert).
-"@
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Petclinic entity model'
@@ -800,7 +731,7 @@ $null = Add-CenteredPicture $s $entitiesPng 0.5 0.95 12.333 5.4
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Internal API triad — same domain model'
-Add-Chip $s 0.52 1.20 'Use-case ISP'
+Add-Chip $s 0.52 1.20 'Use-case driven'
 Add-Chip $s 3.50 1.20 'Scalability by design'
 $restBody = @(
     'Spring Data REST on Spring Data JPA — single-table CRUD, paging, filtering, and ETag concurrency, with thin Before/After hooks. QueryDSL Q-types bind GET query parameters to type-safe predicates and typed property paths for SQL-backed searches. Relations stay out of the default payload, so lazy loading is not accidentally broken; load related aggregates via follow-up calls or GraphQL.',
@@ -840,22 +771,16 @@ try {
 } catch {
     Write-Warning 'Could not attach Internal API triad hyperlinks'
 }
-Set-Notes $s @"
-ADR 0010 accepted (verwandt: ADR 0009 und 0013).
-Lange Partner-Orchestrierung gehört in den Gateway, nicht in eine lange DB-Transaktion.
-"@
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Explore the CRUD operations'
 $halPng = Join-Path $ImagesRoot 'explorer.png'
 $null = Add-CenteredPicture $s $halPng 0.5 0.95 12.333 5.4
-Set-Notes $s ''
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Explore GraphQL queries and mutations'
 $graphiqlPng = Join-Path $ImagesRoot 'graphiql.png'
 $null = Add-CenteredPicture $s $graphiqlPng 0.5 0.95 12.333 5.4
-Set-Notes $s ''
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Craft a complex query with QueryDSL'
@@ -901,7 +826,6 @@ if (requestedInvoiceStatus != null) {
 Add-TwoColumnCode $s 'SQL' $sqlSelect 'QueryDSL' $querydslImpl
 $querydslQuote = '"Craft a query tuned to the database execution plan — joins, aggregation, CASE — then implement it with type-safe QueryDSL. Services run it in a read-only Spring transaction under /api."'
 $null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 $querydslQuote
-Set-Notes $s "Evidence: SaleQueryController / QuerySaleByPointOfSaleBuilder; Quelle json-jpa-query-controller.adoc."
 
 # --- G4 Modern delivery ---
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -915,11 +839,6 @@ $null = Add-CardGrid $s @(
     @{ t = 'lib/backend-data'; d = 'The heavy runtime: Spring Boot starters for JPA, REST, GraphQL, QueryDSL, Security, and Liquibase, plus repositories, controllers, and services. Builds on backend-api.' },
     @{ t = 'lib/gateway-retail'; d = 'One example for the contract implementation in the gateway: implements the retail API from openapi/retail.yaml. Server interfaces are generated from the contract; builds on lib/gateway-base.' }
 )
-Set-Notes $s @"
-Folie beschreibt den Ziel-Modulschnitt (arc42 Kapitel 5).
-Heute vorhanden: Container-Images, Helm-Charts für Backend und Gateway, k3s-Skripte. Prototyp-Lücken: app/gateway noch ohne mTLS und Domain-Mapping; kein Helm-Chart für app/migrate; das Backend kann Liquibase noch selbst ausführen.
-Evidence: settings.gradle, BackendRunner, arc42 Kapitel 5.
-"@
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Repository structure'
@@ -937,7 +856,6 @@ $repoTree = @(
     '└── README.md           Command register'
 ) -join "`r"
 $null = Add-CodeFragment $s $repoTree
-Set-Notes $s ''
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Lean code & extension points'
@@ -947,11 +865,6 @@ $null = Add-CardGrid $s @(
     @{ t = 'Cross-cutting concerns'; d = 'Stay Spring-native: prefer starter capabilities over custom frameworks. Spring OpenTelemetry integration. Spring Actuator for production-ready health operations. Logging observability-friendly with JSON. Spring Cache integration for future optimizations. Spring Security as a cross-cutting concern (see Edge identity and zero trust).' },
     @{ t = 'Fast startup at the edge'; d = 'Gateways stay thin and OpenAPI-generated so they start and patch quickly under partner load. The resource server stays few and fat; classpath split (backend-api vs backend-data) keeps the change surface small.' }
 )
-Set-Notes $s @"
-Evidence: JsonJpaRestControllerBase; SaleRestController fast leer; Actuator health.
-Hooks sind optionale Overrides — Base liefert Lifecycle-Logging; anfassen erst bei Use-Case-Bedarf (z. B. Outbox im After-Hook).
-Prototyp heute: Actuator health + Security-Starter ohne JWT/Tenant; OpenTelemetry und Cache noch nicht verdrahtet — Folienfläche Look-ahead. app/gateway erst Gerüst.
-"@
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'Spec-driven delivery — AI as colleague'
@@ -965,7 +878,6 @@ $null = Add-CardGrid $s @(
     @{ t = 'obsidian/'; d = 'Agent-only knowledge graph' }
 ) 2.05 5.90
 $null = Add-QuoteCaption $s 0.52 6.08 12.3 0.65 "When artifacts conflict, resolve discrepancies according to the truth order:`vcode and tests → arc42/ → doc/ → openapi/ → openspec/ → obsidian/."
-Set-Notes $s "Menschen editieren obsidian/ nicht — nur Agenten."
 
 # --- G5 Debuggable & observable ---
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -976,13 +888,9 @@ $null = Add-CardGrid $s @(
     @{ t = 'Central exception mapping'; d = 'Shared exception mappers turn failures into consistent status and message mapping for callers and logs. Set breakpoints on expected exception paths to see the mapped status and message land uniformly in the log.' },
     @{ t = 'Extension points'; d = 'Extension points exist for API triad controllers. Complex custom code lives in service classes with clear delegation from the controller — keep controllers thin and breakpoints meaningful.' }
 )
-Set-Notes $s @"
-Klassen: JsonJpaRestControllerBase; EndpointRestControllerAdvice, GraphqlExceptionResolverAdapter, EndpointExceptionResolver.
-OpenTelemetry bleibt nächster Schritt (Spring Starter; Traces Gateway → Resource Server) — im Prototyp noch nicht verdrahtet.
-"@
 
 # --- Journey reprise before closing evidence ---
-$s = Add-TodaysJourneySlide $pres "Reprise vor der Praxis-Sektion — dieselben drei Stationen wie die Einstiegsagenda." 3
+$s = Add-TodaysJourneySlide $pres 3
 
 # --- Praxis: one slide per topic ---
 $s = Add-SlideFromLayout $pres 'Title only'
@@ -993,7 +901,6 @@ $null = Add-CardGrid $s @(
     @{ t = 'Automated quality'; d = 'Renovate keeps dependencies current. Spotless keeps the code format consistent. Continuous integration checks the format, builds, tests with Testcontainers, and builds container images.' },
     @{ t = 'Local verification'; d = 'Local Kubernetes with Rancher Desktop and k3s runs the whole system on a developer machine. Local load tests with k6 show how changes behave under load.' }
 )
-Set-Notes $s 'Heute vorhanden: Gradle-Multi-Module, Renovate, Spotless, CI mit GitHub Actions, Skripte unter k8s/local. Noch offen: k6-Lasttests.'
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'In practice: Security and privacy'
@@ -1003,7 +910,6 @@ $null = Add-CardGrid $s @(
     @{ t = 'Token-based authorization'; d = 'The backend is a Spring Security resource server. Security is a cross-cutting concern: configured once, not repeated in business code. Every request carries a JSON Web Token (JWT) with tenant id and roles, and the backend authorizes against it.' },
     @{ t = 'Tenant separation'; d = 'Hibernate @TenantId takes the tenant from the token and scopes every query and mutation. Privacy by default: no tenant sees data of another one.' }
 )
-Set-Notes $s 'Heute vorhanden: Spring-Security-Starter und SecurityConfiguration, noch ohne Authentifizierung. Noch offen: JWT-Verdrahtung und @TenantId. Keycloak ist bisher nicht Teil des Repositorys.'
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'In practice: Observability'
@@ -1013,7 +919,6 @@ $null = Add-CardGrid $s @(
     @{ t = 'Transparency'; d = 'Structured JSON logging makes events searchable. A SIEM evaluates security-relevant events.' },
     @{ t = 'Dashboards'; d = 'Dashboards show technical and business facts together: response times, error rates, database load, and the use of business functions. Alerting reports failures and unusual load early.' }
 )
-Set-Notes $s 'Heute vorhanden: Spring Actuator Health. Noch offen: OpenTelemetry, JSON-Logging, Alerting, SIEM, Grafana.'
 
 $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'In practice: Leave maximum room to tune'
@@ -1022,10 +927,6 @@ $null = Add-CardGrid $s @(
     @{ t = 'Optimization flexibility'; d = 'Performance-critical paths can be optimized in production without redesigning the architecture — for example, through database indexes, QueryDSL for execution-plan-optimized backend queries (e.g. statistics), Gateway-level caching for idempotency, or caching of picklist queries for rarely changing master data (e.g. contacts).' },
     @{ t = 'Prove it under load'; d = 'Load tests will verify those measures. They pay off most when the data model is already clean.' }
 )
-Set-Notes $s @"
-Prototyp: Performance-Optimierungen bewusst zurückgestellt — noch keine vorzeitigen Indizes/Plan-Tuning.
-Vorschlag: Baseline-Lasttest ohne Extra-Indizes, dann Delta nach Indexen; optional mTLS an/aus unter gleicher Last. Kein Claim auf produktionsidentische Hardware — wiederholbare Baseline und Deltas.
-"@
 
 # Save (overwrite in place; if locked, write a sibling .new.pptx)
 $slideCount = $pres.Slides.Count
