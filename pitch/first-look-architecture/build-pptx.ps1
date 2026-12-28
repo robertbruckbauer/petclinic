@@ -203,39 +203,6 @@ function Set-HyperlinkByLabel($textRange, [string]$label, [string]$url, [switch]
     return $true
 }
 
-function Add-C4Box($slide, $left, $top, $width, $height, [string]$name, [string]$kind, $fillHex, $nameHex, $kindHex) {
-    $sh = $slide.Shapes.AddShape($msoShapeRoundedRectangle, (In $left), (In $top), (In $width), (In $height))
-    $sh.Fill.Solid()
-    $sh.Fill.ForeColor.RGB = (RGB $fillHex)
-    $sh.Line.ForeColor.RGB = (RGB $Dark)
-    $sh.Line.Weight = 1.25
-    $sh.Shadow.Visible = $msoFalse
-    try { $sh.Adjustments.Item(1) = 0.12 } catch {}
-    $tf = $sh.TextFrame
-    $tf.MarginLeft = 4
-    $tf.MarginRight = 4
-    $tf.MarginTop = 3
-    $tf.MarginBottom = 3
-    $tf.VerticalAnchor = $msoAnchorMiddle
-    $tf.WordWrap = $msoTrue
-    $tr = $tf.TextRange
-    $tr.Text = "$name`r$kind"
-    $tr.ParagraphFormat.Alignment = $ppAlignCenter
-    $tr.Font.Name = 'Tahoma'
-    $p1 = $tr.Paragraphs(1)
-    $p1.Font.Size = 10
-    $p1.Font.Bold = $msoTrue
-    $p1.Font.Color.RGB = (RGB $nameHex)
-    if ($tr.Paragraphs().Count -ge 2) {
-        $p2 = $tr.Paragraphs(2)
-        $p2.Font.Size = 7
-        $p2.Font.Bold = $msoFalse
-        $p2.Font.Italic = $msoTrue
-        $p2.Font.Color.RGB = (RGB $kindHex)
-    }
-    return $sh
-}
-
 function Add-C4ArrowRight($slide, $left, $top, $width, $height, [string]$label) {
     $arrow = $slide.Shapes.AddShape($msoShapeRightArrow, (In $left), (In ($top + ($height * 0.25))), (In $width), (In ($height * 0.50)))
     $arrow.Fill.Solid()
@@ -254,148 +221,6 @@ function Add-C4ArrowLeft($slide, $left, $top, $width, $height, [string]$label) {
     $arrow.Shadow.Visible = $msoFalse
     $tb = Add-TextBox $slide $left ($top - 0.16) $width 0.18 $label 7 $true $Mid $ppAlignCenter
     return @{ Arrow = $arrow; Label = $tb }
-}
-
-function Add-LabeledDownArrow($slide, $centerX, $top, $height, [string]$label, $maxRight = $null) {
-    $arrowW = 0.16
-    $arrow = $slide.Shapes.AddShape($msoShapeDownArrow, (In ($centerX - ($arrowW / 2.0))), (In $top), (In $arrowW), (In $height))
-    $arrow.Fill.Solid()
-    $arrow.Fill.ForeColor.RGB = (RGB $Dark)
-    $arrow.Line.Visible = $msoFalse
-    $arrow.Shadow.Visible = $msoFalse
-    # Label always to the right of the arrow, single line
-    $labelL = $centerX + ($arrowW / 2.0) + 0.03
-    $labelW = 0.95
-    if ($null -ne $maxRight) { $labelW = [Math]::Max(0.40, [Math]::Min($labelW, $maxRight - $labelL)) }
-    $tb = Add-TextBox $slide $labelL $top $labelW $height $label 7 $true $Mid $ppAlignLeft
-    $tb.TextFrame.VerticalAnchor = $msoAnchorMiddle
-    $tb.TextFrame.WordWrap = $msoFalse
-    return @{ Arrow = $arrow; Label = $tb }
-}
-
-function Add-C4Database($slide, $left, $top, $width, $height, [string]$name, [string]$kind) {
-    # Cylinder / can shape = C4 database symbol
-    $sh = $slide.Shapes.AddShape($msoShapeCan, (In $left), (In $top), (In $width), (In $height))
-    $sh.Fill.Solid()
-    $sh.Fill.ForeColor.RGB = (RGB $White)
-    $sh.Line.ForeColor.RGB = (RGB $Dark)
-    $sh.Line.Weight = 1.25
-    $sh.Shadow.Visible = $msoFalse
-    $tf = $sh.TextFrame
-    $tf.MarginLeft = 4
-    $tf.MarginRight = 4
-    $tf.MarginTop = 8
-    $tf.MarginBottom = 4
-    $tf.VerticalAnchor = $msoAnchorMiddle
-    $tf.WordWrap = $msoTrue
-    $tr = $tf.TextRange
-    $tr.Text = "$name`r$kind"
-    $tr.ParagraphFormat.Alignment = $ppAlignCenter
-    $tr.Font.Name = 'Tahoma'
-    $p1 = $tr.Paragraphs(1)
-    $p1.Font.Size = 10
-    $p1.Font.Bold = $msoTrue
-    $p1.Font.Color.RGB = (RGB $Dark)
-    if ($tr.Paragraphs().Count -ge 2) {
-        $p2 = $tr.Paragraphs(2)
-        $p2.Font.Size = 7
-        $p2.Font.Bold = $msoFalse
-        $p2.Font.Italic = $msoTrue
-        $p2.Font.Color.RGB = (RGB $Mid)
-    }
-    return $sh
-}
-
-function Add-GatewayBackendDiagram($slide, $left, $top, $width, $height) {
-    # C4: Partner/Portal -> Gateway (REST|SOAP|REST) -> Backend (mTLS each) -> PostgreSQL
-    $innerW = $width
-    $centerX = $left + ($innerW / 2.0)
-    $maxRight = $left + $width
-    $gap = 0.08
-    $colGap = 0.14
-    $cols = 3
-    $natural = 0.40 + 0.22 + 0.40 + 0.22 + 0.40 + 0.22 + 0.50 + (6 * $gap)
-    $scale = [Math]::Min(1.0, $height / $natural)
-    $extH = 0.40 * $scale
-    $boxH = 0.40 * $scale
-    $arrowH = 0.22 * $scale
-    $colW = ($innerW - (($cols - 1) * $colGap)) / $cols
-    $colLeft = @(0..($cols - 1) | ForEach-Object { $left + ($_ * ($colW + $colGap)) })
-    $colCx = @($colLeft | ForEach-Object { $_ + ($colW / 2.0) })
-    $colLabelMax = @(
-        ($colLeft[0] + $colW + ($colGap * 0.5)),
-        ($colLeft[1] + $colW + ($colGap * 0.5)),
-        $maxRight
-    )
-    $extNames = @('Partner', 'Partner', 'Portal')
-    $inLabels = @('REST', 'SOAP', 'REST')
-
-    $y = $top
-    $exts = @()
-    for ($i = 0; $i -lt $cols; $i++) {
-        $exts += ,(Add-C4Box $slide $colLeft[$i] $y $colW $extH $extNames[$i] '[External]' $White $Dark $Mid)
-    }
-    $y = $y + $extH + $gap
-    $inArrows = @()
-    for ($i = 0; $i -lt $cols; $i++) {
-        $inArrows += ,(Add-LabeledDownArrow $slide $colCx[$i] $y $arrowH $inLabels[$i] $colLabelMax[$i])
-    }
-    $y = $y + $arrowH + $gap
-    $gws = @()
-    for ($i = 0; $i -lt $cols; $i++) {
-        $gws += ,(Add-C4Box $slide $colLeft[$i] $y $colW $boxH 'Gateway' '[Component]' $Yellow $Dark $Dark)
-    }
-    $y = $y + $boxH + $gap
-    $mtlsArrows = @()
-    for ($i = 0; $i -lt $cols; $i++) {
-        $mtlsArrows += ,(Add-LabeledDownArrow $slide $colCx[$i] $y $arrowH 'mTLS' $colLabelMax[$i])
-    }
-    $y = $y + $arrowH + $gap
-    $rs = Add-C4Box $slide $left $y $innerW $boxH 'Backend' '[Component]' $Dark $Yellow $White
-    $y = $y + $boxH + $gap
-    $a3 = Add-LabeledDownArrow $slide $centerX $y $arrowH 'JDBC' $maxRight
-
-    $y = $y + $arrowH + $gap
-    $dbH = [Math]::Max(0.45 * $scale, ($top + $height) - $y)
-    $dbW = [Math]::Min($innerW * 0.72, 2.20)
-    $dbL = $left + (($innerW - $dbW) / 2.0)
-    $db = Add-C4Database $slide $dbL $y $dbW $dbH 'PostgreSQL' '[Database]'
-
-    foreach ($sh in $exts) { Add-Appear $slide $sh | Out-Null }
-    foreach ($a in $inArrows) {
-        Add-Appear $slide $a.Arrow $true | Out-Null
-        Add-Appear $slide $a.Label $true | Out-Null
-    }
-    foreach ($sh in $gws) { Add-Appear $slide $sh | Out-Null }
-    foreach ($a in $mtlsArrows) {
-        Add-Appear $slide $a.Arrow $true | Out-Null
-        Add-Appear $slide $a.Label $true | Out-Null
-    }
-    Add-Appear $slide $rs | Out-Null
-    Add-Appear $slide $a3.Arrow $true | Out-Null
-    Add-Appear $slide $a3.Label $true | Out-Null
-    Add-Appear $slide $db $true | Out-Null
-    return @{ Externals = $exts; Gateways = $gws; Server = $rs; Db = $db }
-}
-
-function Add-TrustBoundaryCard($slide, $left, $top, $width, $height) {
-    # Match Add-Card title/body geometry so columns align with other card slides
-    $card = Add-Box $slide $left $top $width $height $Light
-    $pad = 0.22
-    $titleH = 0.55
-    $titleTop = $top + $pad
-    $title = Add-TextBox $slide ($left + $pad) $titleTop ($width - 2 * $pad) $titleH 'Trust boundary' $SizeColumnTitle $true $Dark $ppAlignLeft
-    $bodyTop = $titleTop + $titleH + 0.05
-    $bodyH = 1.15
-    $bodyText = 'Partners and channels talk only to Gateways — never to the resource server API. Only Petclinic Gateways reach the resource server (mTLS).'
-    $body = Add-TextBox $slide ($left + $pad) $bodyTop ($width - 2 * $pad) $bodyH $bodyText $SizeColumnBody $false $Mid $ppAlignLeft
-    $diagTop = $bodyTop + $bodyH + 0.10
-    $diagH = ($top + $height) - $diagTop - $pad
-    $diag = Add-GatewayBackendDiagram $slide ($left + $pad) $diagTop ($width - 2 * $pad) $diagH
-    Add-Appear $slide $card | Out-Null
-    Add-Appear $slide $title $true | Out-Null
-    Add-Appear $slide $body $true | Out-Null
-    return @{ Card = $card; Title = $title; Body = $body; Diagram = $diag }
 }
 
 function Get-ThreeColumnLayout {
@@ -880,7 +705,11 @@ Set-TitleText $s 'Closed resource server + Gateways'
 Add-Chip $s 0.52 1.20 'Scalability by design'
 Add-Chip $s 3.90 1.20 'Security by design'
 $layout3 = Get-ThreeColumnLayout
-$null = Add-TrustBoundaryCard $s $layout3.Lefts[0] $layout3.Top $layout3.CardW $layout3.CardH
+$trustBody = 'Digital services and partner channels access the backend exclusively through Gateways. Gateways handle consumer-specific protocols (e.g. REST or SOAP), and identify callers. The resource server accepts only Gateways over mTLS, keeping the database isolated.'
+$trustCard = Add-Card $s $layout3.Lefts[0] $layout3.Top $layout3.CardW $layout3.CardH 'Trust boundary' $trustBody
+Add-Appear $s $trustCard.Card | Out-Null
+Add-Appear $s $trustCard.Title $true | Out-Null
+Add-Appear $s $trustCard.Body $true | Out-Null
 $adapterBody = @(
     'Each Gateway is an Adapter and anti-corruption layer: it owns the partner-facing contract and maps partner models into the resource server''s domain language using the API triad. DbQueue is the outbound Adapter: it maps domain outbound traffic and keeps weaker external messaging dialects at DbQueue, parallel to inbound Gateways. Weaker edge protocols (e.g. SOAP with Basic Auth) stay on that gateway only; the resource server keeps one strong inward stack — mTLS plus JWT.',
     '',
@@ -1190,7 +1019,7 @@ $s = Add-SlideFromLayout $pres 'Title only'
 Set-TitleText $s 'In practice: Leave maximum room to tune'
 $null = Add-CardGrid $s @(
     @{ t = 'Clean model first'; d = 'Leave maximum room to tune: prioritize a clean domain and workable API surfaces before locking in performance shortcuts.' },
-    @{ t = 'Optimization flexibility'; d = 'In production we can still add optimizations at critical paths — for example database indexes, or QueryDSL for execution-plan-optimized queries in the backend REST API (e.g. statistics) — without redesigning the whole stack.' },
+    @{ t = 'Optimization flexibility'; d = 'Performance-critical paths can be optimized in production without redesigning the architecture — for example, through database indexes, QueryDSL for execution-plan-optimized backend queries (e.g. statistics), Gateway-level caching for idempotency, or caching of picklist queries for rarely changing master data (e.g. contacts).' },
     @{ t = 'Prove it under load'; d = 'Load tests will verify those measures. They pay off most when the data model is already clean.' }
 )
 Set-Notes $s @"

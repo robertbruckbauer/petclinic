@@ -127,8 +127,6 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 | Helper | Role |
 |---|---|
 | `Add-Card` / `Add-CardGrid` | Landscape cards: borderless `#F5F5F5` roundRect, **no** yellow discs; title 16 bold left, body 13 muted left; 3 columns; pad to 3 or 6 (empty slots stay empty) |
-| `Add-C4Box` / `Add-TrustBoundaryCard` | C4 stack in Trust card; Partner/Partner/Portal → three yellow `Gateway`s (REST|SOAP|REST, each mTLS) → Backend → PostgreSQL; connector labels right of arrows |
-| `Add-LabeledDownArrow` | Dark down-arrow with Mid label to the right |
 | `Set-HyperlinkRange` / `Set-HyperlinkByLabel` | Pattern links: underline + Mid `#71787D` |
 | `Add-Chip` | Yellow pill under title; width scales with label. On goal slides = **goal title** (not `G#`) |
 | `Add-JourneyTimeline` / `Add-TodaysJourneySlide` | Agenda chevrons; optional `highlightStep` paints that stop yellow (charcoal digit); others charcoal (yellow digit) |
@@ -166,7 +164,7 @@ Font sizes per element kind (identical in all pitch decks): slide title 28 bold,
 | 8 | Dual scaling model | Scalability by design | 3 cards L→R: Gateways & DbQueue (horizontal); Backend (vertical with high availability); Partners & channels |
 | 9 | Petclinic components | — | Title + [../images/components.svg](../images/components.svg) (centered, scaled) |
 | 10 | Scalability by design | Scalability by design | 3 cards — see § Slide 10 |
-| 11 | Closed resource server + Gateways | Scalability by design + Security by design | Col1 Trust topology + C4 stack (3 yellow Gateways: REST/SOAP/REST + per-GW mTLS); col2 Gateway & DbQueue as Adapter; col3 patchable |
+| 11 | Closed resource server + Gateways | Scalability by design + Security by design | Col1 Trust boundary (text: Gateway-only access, consumer protocols, caller identification, mTLS, database isolated); col2 Gateway & DbQueue as Adapter; col3 patchable |
 | 12 | Edge identity and zero trust | Scalability by design + Security by design | 3 cards — see § Slide 12 |
 | 13 | Use-case ISP — answer to partner APIs | Use-case ISP | 3 cards: outward contracts; inward surfaces; Partner blast radius (rate limit, back-pressure, partner-specific caching) |
 | 14 | Domain clarity — answer to model debt | Use-case ISP | 6 cards — see § Slide 14 |
@@ -338,7 +336,7 @@ Notes: Heute vorhanden: Spring Actuator Health. Noch offen: OpenTelemetry, JSON-
 | Card | Body highlights |
 |---|---|
 | Clean model first | Leave room to tune; prioritize clean domain and APIs (prototype deferral only in notes) |
-| Optimization flexibility | Critical-path tuning (DB indexes; QueryDSL plan-optimized REST, e.g. statistics) |
+| Optimization flexibility | Performance-critical paths can be optimized in production without redesigning the architecture — for example, through database indexes, QueryDSL for execution-plan-optimized backend queries (e.g. statistics), Gateway-level caching for idempotency, or caching of picklist queries for rarely changing master data (e.g. contacts). |
 | Prove it under load | Load tests; pays off most with a clean data model |
 
 Notes: baseline load test on unoptimized prototype, then re-run after indexes; optional mTLS on/off; relative deltas on stable hardware/CI — not production-identical hardware.

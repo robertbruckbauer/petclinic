@@ -1,0 +1,39 @@
+= Petclinic context
+:plantuml-format: svg
+
+C4 system context diagram of Petclinic.
+Systems with a dashed border are optional.
+Laid out left-to-right.
+
+[plantuml, context, svg]
+----
+@startuml
+!include <C4/C4_Context>
+
+LAYOUT_LEFT_RIGHT()
+
+' Optional systems carry no stereotype label
+skinparam rectangle<<optional>> {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+  BorderStyle dashed
+  FontColor #000000
+}
+hide <<optional>> stereotype
+
+System_Ext(retail, "Digital Service", "online retail")
+System_Ext(portal, "Digital Service", "office portal")
+System(hub, "Petclinic", "register")
+rectangle "== Keycloak\n\nidentity" <<optional>> as keycloak
+rectangle "== Grafana\n\nobservability" <<optional>> as grafana
+
+' The order from left to right is Keycloak, Digital Services, Petclinic, Grafana
+keycloak .. retail
+keycloak .. portal
+retail -->> hub
+portal -->> hub
+' This association does not affect the layout
+keycloak .[norank]. hub
+hub .. grafana
+@enduml
+----

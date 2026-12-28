@@ -1,0 +1,52 @@
+= Petclinic components
+:plantuml-format: svg
+
+C4 component diagram of Petclinic.
+Components with a dashed border are optional.
+Laid out left-to-right (landscape) to fit the 16:9 slide.
+
+[plantuml, components, svg]
+----
+@startuml
+!include <C4/C4_Component>
+
+LAYOUT_LEFT_RIGHT()
+' Optional components carry no stereotype label
+skinparam rectangle<<optional>> {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+  BorderStyle dashed
+  FontColor #000000
+}
+
+
+skinparam database<<optional>> {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+  BorderStyle dashed
+  FontColor #000000
+}
+hide <<optional>> stereotype
+
+System_Ext(retail, "Digital Service", "online retail")
+System_Ext(portal, "Digital Service", "office portal")
+
+System_Boundary(petclinic, "Petclinic") {
+  Component(gateway, "Gateway", "inbound adapter")
+  Component(backend, "Backend", "Resource server")
+  ComponentDb(db, "Database", "persistence")
+  database "== Cache\n//<size:12>[optimization]</size>//" <<optional>> as cache
+  rectangle "== DbQueue\n//<size:12>[outbound adapter]</size>//" <<optional>> as dbqueue
+}
+
+Rel(retail, gateway, "REST")
+Rel(portal, gateway, "REST")
+Rel(gateway, backend, "REST, GraphQL")
+Rel(backend, db, "JDBC")
+Rel(db, dbqueue, "JDBC")
+
+' Optional associations without a direction
+gateway .. cache
+backend .. cache
+@enduml
+----
