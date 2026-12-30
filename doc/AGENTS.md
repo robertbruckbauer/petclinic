@@ -9,6 +9,7 @@ It shapes code and tests and makes the solution reproducible for AI agents.
 
 Implementation guides are product-agnostic.
 Requirements and scenarios from `openspec/` provide all information needed to resolve the full package and directory names.
+Examples are illustrative patterns, so readers can adapt the pattern to their requirements and domain.
 
 They MUST NOT hard-code product-specific names, packages, modules or other classifier.
 Use relative package and directory names.
