@@ -35,7 +35,7 @@ This is a mutable field due to requirements from the JPA provider.
 
 The field type is annotated with `@Embeddable`.
 The type uses Lombok `@EqualsAndHashCode` for `equals` and `hashCode`.
-Do not implement `isEqual` or `toString` on the embeddable.
+The type uses Lombok `@ToString` for `toString`.
 The type implements the interface `Comparable`.
 
 == Liquibase changeset
@@ -153,11 +153,9 @@ A `query{Entity}ById` test verifies the happy path for a query operation includi
 
 == `{Entity}RestApiTest` approach
 
-The `postApi{Entity}` and `putApi{Entity}` tests include a JSON array of nested objects when the collection is present.
+The `postApi{Entity}` tests for an empty collection.
+
+The `putApi{Entity}` tests for an empty collection.
+
 The `patchApi{Entity}{Name}` test verifies PATCH of the collection.
 Assert ordering and size of elements in the response.
-
-== `{Entity}GraphqlTest` approach
-
-Update selection sets to include `all{Name} { … }` when asserting a present collection.
-Do not add a new root query for the embeddable type.

@@ -2,42 +2,70 @@
 
 == Domain story
 
-This implementation guide applies whenever one entity instance owns a collection of child entity instances, and the relationship is managed through a `@ManyToOne` back-reference on the child side.
-A bidirectional mapping is usually more efficient and idiomatic.
+This implementation guide applies whenever one entity instance has a collection of related entity instances.
+
+Composition::
+The children are owned by the parent and share its lifecycle.
+Avoid bidirectional mappings for compositions.
+
+Association::
+Parent and child have independent lifecycles.
+A bidirectional mapping is usually more efficient and idiomatic for associations.
 
 TIP: The examples use `Sale` as the parent and `Product` as the child.
 
 == Default implementation
 
-.Entity
+.Property - Association
 [source,java,options="nowrap"]
 ----
 @OneToMany(
         fetch = FetchType.LAZY, <1>
-        mappedBy = "sale", <2>
-        cascade = CascadeType.ALL, <3>
-        orphanRemoval = true) <4>
-@OrderBy("rank") <5>
-@Getter(value = AccessLevel.NONE) <6>
-@JsonProperty(access = JsonProperty.Access.WRITE_ONLY) <7>
-private List<Product> allProduct; <8>
+        mappedBy = "sale") <2>
+@OrderBy("rank") <3>
+@Getter(value = AccessLevel.NONE) <4>
+@JsonProperty(access = JsonProperty.Access.WRITE_ONLY) <5>
+private List<Product> allProduct; <6>
 ----
 
 <1> The field is marked with `@OneToMany` with `LAZY` fetch type.
 The collection is not loaded immediately; it's fetched only when accessed.
 <2> The `mappedBy` attribute indicates this is the inverse side of the relationship.
-It refers to the field name `sale` in the `Product` entity.
-<3> The `cascade = CascadeType.ALL` ensures all persistence operations (persist, merge, remove, etc.) cascade to the children.
-<4> The `orphanRemoval = true` means that when a child entity is removed from the collection, it is automatically deleted from the database.
-<5> The `@OrderBy("rank")` annotation orders the list by the child's `rank` property.
-Always use the property name `rank` as the default.
+<3> The `@OrderBy("rank")` annotation orders the list by the child's `rank` property.
+Use the property name `rank` as the default.
 Do not use `@OrderColumn`.
-<6> The field is marked with `@Getter(AccessLevel.NONE)`.
+<4> The field is marked with `@Getter(AccessLevel.NONE)`.
 This prevents the collection from being accessed via a getter method.
-<7> The field is marked with `@JsonProperty`.
+<5> The field is marked with `@JsonProperty`.
 The collection is only used during deserialization, not in JSON responses.
-<8> The field has the data type `List<Product>`.
-Use a `List` when order matters; do not use a `Set`.
+<6> The field has the data type `List<Product>`.
+
+.Property - Composition
+[source,java,options="nowrap"]
+----
+@OneToMany(
+        fetch = FetchType.EAGER, <1>
+        cascade = CascadeType.ALL,
+        orphanRemoval = true) <2>
+@JoinColumn(name = "sale_id", nullable = false) <3>
+@OrderBy("rank") <4>
+@Getter(value = AccessLevel.NONE) <5>
+@JsonProperty(access = JsonProperty.Access.READ_WRITE) <6>
+private List<Product> allProduct; <7>
+----
+
+<1> The field is marked with `@OneToMany` with `EAGER` fetch type.
+The collection is loaded immediately.
+<2> The `cascade` and `orphanRemoval` attributes manage the children's lifecycle through the parent.
+<3> The child table holds the parent foreign key without a child-side reference.
+<4> The `@OrderBy("rank")` annotation orders the list by the child's `rank` property.
+Use the property name `rank` as the default.
+Do not use `@OrderColumn`.
+<5> The field is marked with `@Getter(AccessLevel.NONE)`.
+This prevents the collection from being accessed via a getter method.
+<6> The field is marked with `@JsonProperty` with `READ_WRITE` access.
+The collection is used during both serialization and deserialization.
+<7> The field has the data type `List<Product>`.
 
 == Liquibase changeset
 
@@ -55,6 +83,7 @@ Copy the list with `new ArrayList<>(that.allProduct)`.
 
 The Adder and Remover methods are mandatory for a uni-directional relation.
 They are optional for a bi-directional relation because the elements can be inserted from the other side of the relation.
+For a bidirectional association, update the child-side reference when changing the relationship.
 
 .Adder
 [source,java,options="nowrap"]
@@ -93,7 +122,8 @@ Do not use relations in the `verify` operation.
 
 == Relation serialization
 
-The relation is by default *not* part of the JSON structure.
+An association is not part of the parent JSON structure.
+A composition is part of the parent JSON structure.
 
 == `{Entity}Test` approach
 
@@ -107,14 +137,20 @@ The `writeJson` test verifies serialisation to JSON.
 
 A `save{Entity}` test verifies the happy path for a persistence operation.
 Add entity test data for the relation.
+Verify that association changes do not cascade child deletion and that composition children are deleted with their parent or when removed.
 
 == `{Entity}GraphqlTest` approach
 
-A `query{Entity}ById` test verifies the happy path for a query operation including the relation in the selection set.
+A `query{Entity}ById` test verifies the happy path for a query operation including an association in the selection set.
 Create test fixtures for the relation with fixed primary keys.
 
 == `{Entity}RestApiTest` approach
 
-Do not create a test specifically for this relation.
+For an association, do not create a test.
 
-TIP: The relation is not part of the JSON structure.
+The `postApi{Entity}` tests for an empty collection.
+
+The `putApi{Entity}` tests for an empty collection.
+
+The `patchApi{Entity}{Name}` test verifies PATCH of the collection.
+Assert nested field values in the response for a present child object.
