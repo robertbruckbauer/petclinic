@@ -77,14 +77,14 @@ include::{projectdir}/doc/backend/json-jpa-entity/embedding-one-to-many.adoc[lev
 A `@ManyToOne` relationship represents an association where multiple child entities can reference a single parent entity.
 This is the owning side of the relationship, meaning the foreign key column is stored in the child entity's table.
 
-A `@OneToMany` relationship represents an association where one parent entity owns a collection of related child entities.
-This is typically the inverse side of a `@ManyToOne` relationship and is used with bidirectional mappings.
+A `@OneToMany` relationship links one parent entity to a collection of related child entities.
+For associations, this is typically the inverse side of a `@ManyToOne` relationship.
+For compositions, use a unidirectional mapping.
 
 The Fetch type determines when JPA loads related entities, directly impacting query count, memory usage and response time.
-Always use LAZY fetch.
+Use LAZY fetch except for owned children, which use EAGER fetch.
 
-In addition, JPA entity relationships in rest endpoints provided by _Spring Data REST_ prevent automatic serialization of entity relationships.
-This approach avoids common pitfalls with the fetch type like circular references, lazy loading exceptions, and performance issues through accidental over-fetching.
+Loose associations are not part of the parent JSON; owned children are.
 
 include::{projectdir}/doc/backend/json-jpa-entity/relation-one-to-one.adoc[leveloffset=+2]
 

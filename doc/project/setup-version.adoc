@@ -13,7 +13,9 @@ The main location for the major and minor numbers is the `VERSION` file in the r
 include::{projectdir}/VERSION[]
 ----
 
-The major and minor numbers from the `VERSION` file is provided as a global variable for use in the build process, e.g. labels in a container image.
+The major and minor numbers from the `VERSION` file are provided as a global variable for use in the build process, e.g. labels in a container image.
+The value from `VERSION` is used for the manifest's `Specification-Version`.
+The value from `gitVersion()` is used the manifest's `Implementation-Version`.
 
 .build.gradle
 [source,gradle]
@@ -72,8 +74,8 @@ git push --tags
 ----
 
 A new git tag triggers the release process in the GitHub actions workflow.
-The gradle task `buildChangelog` creates a `CHANGELOG.md` file with all conventional commits for this release from the commit history.
-The `gh` command create the release.
+The Gradle task `buildChangelog` writes the release changelog to `build/reports/CHANGELOG.md`.
+The workflow uses that file as the release notes when the `gh` command creates the release.
 
 .build.yml
 [source,gradle]
