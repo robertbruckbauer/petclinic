@@ -9,28 +9,26 @@ You MUST NOT create or rebuild a pitch if even one of the preconditions is not m
 
 ### Confirm the slide master is available locally
 
-The normative slide master is described on the Confluence page [PowerPoint & Word templates](https://gofore.atlassian.net/wiki/x/t1ToNQ).
-Expect a local copy of the `.potx` (typically under the user's Downloads or another path the user names).
-Locate the `.potx` on disk before any COM work.
+Use `pitch/slide-master.potx` in this repository as the slide master.
+Confirm that the file exists before any COM work.
 Refuse to invent a blank presentation.
-Ask for the slide master.
+If the master is missing, stop and ask the user for guidance.
 
-### Obtain pitch title and planned date
+### Obtain pitch title
 
-Ask for a **pitch title** (short, human-readable) and a **planned date** for the presentation (calendar date of the talk or release).
-Do not invent either value.
-From the answers, derive:
+Ask for a **pitch title** (short, human-readable).
+Do not invent a title or require a presentation date.
+From the title, derive:
 
 | Placeholder | Rule | Example |
 |---|---|---|
 | `{PitchTitle}` | Title as given (may include spaces) | `first look` |
 | `{PitchSlug}` | Lower-case kebab-case of the title (letters/digits only; spaces → `-`) | `first-look` |
-| `{PitchDate}` | `yyyyMMdd` from the planned date | `20261123` |
-| `{PitchDir}` | `pitch/{PitchDate}-{PitchSlug}` relative to the pitch-hosting repo root | `pitch/20261123-first-look-architecture` |
+| `{PitchDir}` | `pitch/{PitchSlug}` relative to the pitch-hosting repo root | `pitch/first-look-architecture` |
 | `{DeckName}` | `{PitchSlug}.pptx` | `first-look-architecture.pptx` |
-| `{TemplatePath}` | Absolute path to the local `.potx` | `C:\Users\…\Downloads\template_2026_V1.potx` |
+| `{TemplatePath}` | Absolute path to `pitch/slide-master.potx` in the pitch-hosting repository | `C:\repo\pitch\slide-master.potx` |
 
-Refuse to proceed if title or date is ambiguous.
+Refuse to proceed if the title is ambiguous.
 
 ### Confirm PowerPoint COM can run
 
@@ -54,7 +52,8 @@ Do not write the `.pptx` outside `{PitchDir}`.
 
 ### Scaffold `build-pptx.ps1`
 
-Baseline approach: PowerShell drives PowerPoint via COM (`PowerPoint.Application`), opens `{TemplatePath}`, builds slides from custom layouts, saves `{DeckName}` beside the script (`Join-Path $PSScriptRoot '{DeckName}'`).
+Baseline approach: PowerShell drives PowerPoint via COM (`PowerPoint.Application`), applies `{TemplatePath}`, builds slides from custom layouts, and saves `{DeckName}` beside the script (`Join-Path $PSScriptRoot '{DeckName}'`).
+Resolve the shared template relative to the script directory (`Join-Path (Split-Path $PSScriptRoot -Parent) 'slide-master.potx'`), rather than using a user-specific absolute path.
 
 Use the palette and typography from the slide master.
 
@@ -70,7 +69,7 @@ Assign the following colors:
 | `$White` | `#FFFFFF` | Diagram boxes |
 
 Prefer layout **`Title only`** for content slides.
-Share helpers rather than copy-pasting COM boilerplate: `In`, `RGB`, `Add-SlideFromLayout`, `Set-TitleText`, `Set-Notes`, `Add-Chip`, `Add-Card` / `Add-CardGrid`, `Set-HyperlinkByLabel` (use `-Last` for footer reference labels), `Add-CenteredPicture`, `Add-Appear`.
+Share helpers rather than copy-pasting COM boilerplate: `In`, `RGB`, `Add-SlideFromLayout`, `Set-TitleText`, `Add-Chip`, `Add-Card` / `Add-CardGrid`, `Set-HyperlinkByLabel` (use `-Last` for footer reference labels), `Add-CenteredPicture`, `Add-Appear`.
 Add diagram helpers only when a slide needs them (YAGNI).
 
 Rebuild loop:
@@ -94,21 +93,17 @@ No documentation outside `{PitchDir}` should deep-link into a transient Cursor p
 - Evidence / screenshot slides: title + centered picture only (no chip unless requested).
 - Prefer editable code blocks over screenshots for code fragments; keep lean PNG or SVG only when a diagram cannot be text. Use shared helpers such as `Add-CodeFragment` / `Add-CodeBlock` (Consolas, editable in PowerPoint) for trees, SQL, and other copy-pasteable fragments.
 - **Slide face language: English.** Titles, cards, quotes, bullets, and any other on-slide body copy stay English.
-- **Speaker notes language: German.** Translate notes into German so a native German speaker can present from them. Do not put German on the slide face unless the user explicitly asks. Keep technical terms (API names, product names, pattern names) as used on the face when needed.
-- **Notes add, never repeat.** Do not rephrase the slide body in notes. Notes only carry extra speaker-only information (timing, honesty gaps, audience prompts, ADR ids, demo cues). If there is nothing extra, leave notes empty.
-- **Exception — compact face / full notes:** when the user asks for a scannable face plus the full briefing in notes, put the complete German source in notes and keep the face tight.
-- **Prefer full words over abbreviations** on the slide face and in notes (e.g. write “documentation”, not “docs”). Keep established technical acronyms that the audience already knows (API, REST, ADR, …).
-- Speaker notes carry speaker-only detail; do not put personal names on slides unless requested.
+- **Prefer full words over abbreviations** on the slide face (e.g. write “documentation”, not “docs”). Keep established technical acronyms that the audience already knows (API, REST, ADR, …).
+- Do not put personal names on slides unless requested.
 
 A pitch may sketch the **target architecture** even when the linked prototype (or arc42 draft) does not fully implement it yet.
 Be **tolerant** of that gap: do not water down slide titles, cards, or diagrams into “scaffold only” / “not wired yet” wording just because the playground is incomplete.
 
 **On the slide face:** describe the intended solution as the audience should understand it (modules, patterns, delivery model, scaling story).
-**In speaker notes only:** note prototype or documentation deviations the speaker must stay honest about (e.g. empty `app/gateway`, Liquibase still in the backend, OpenTelemetry not wired).
 
 Cite and build on ADRs whose status is **`accepted`** or **`proposed`**.
 Treat `proposed` as part of the look into the future — valid pitch material, not a defect.
-On the slide face, present the decision content; put the ADR id/status in speaker notes when useful for the speaker.
+On the slide face, present the decision content.
 Do **not** cite ADRs that are `rejected` or `superseded` unless the user explicitly asks to contrast them.
 
 When the slide’s **purpose** is explicitly status or evidence (e.g. “What the prototype already proves”), be strict with facts from the implementattion and refer only ADR with status **`accepted`**.
