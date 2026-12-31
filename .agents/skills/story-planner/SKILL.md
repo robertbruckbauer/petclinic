@@ -12,17 +12,19 @@ You MUST NOT write a plan if even one of the preconditions is not met.
 Starting point is always an existing GitHub issue.
 Do not start from a free-form idea, an unlabeled issue, or an implementation plan that is not backed by a persistent GitHub issue.
 
-For a **spike* (created by `spike-creator` skill) or **story** (created by `story-creator` skill), require:
-
-- **Problem**
-- **Outcome**
-- **Out of scope** (when present)
-- **Unresolved** (must be absent — if present, refuse and stop)
-
 Extract the issue number, title, URL, labels, and description body with the GitHub MCP `issue_read` tool.
 Replace placeholder `{number}` with the issue number.
 Replace placeholder `{title}` with the kebab-case issue slug.
 Replace placeholder `{issue}` with the issue description body.
+
+### Identify readiness
+
+For a **spike* (created by `spike-creator` skill) or **story** (created by `story-creator` skill), require:
+
+- **Problem**
+- **Outcome**
+- **Out of scope**
+- **Unresolved** with "None" or similar placeholder indicating no unresolved questions.
 
 ## Task steps
 
@@ -43,29 +45,22 @@ Derive phase content from `{issue}` — do not invent new outcome or out of scop
 
 Add a `# Phase 1: Requirements` section.
 Limit the phase to normative business requirements and scenarios under `openspec/` via `openspec-maintainer`.
-List the target capability `spec.md` paths.
 Summarize property, relation, API, and same-transaction event scenarios to add or change, mapped from **Outcome**.
-Do not include code, Liquibase, GraphQL schema files, implementation guides, skills, or tests in Phase 1.
+Do not include code, Liquibase files, GraphQL schema files, skills, guides, or tests in Phase 1.
 End with a Phase 1 close-out that runs `obsidian-maintainer` and `consistency-checker`, then stops for acceptance.
 
-### Author Phase 2 — implementation guides
+### Author Phase 2 — skills and guides
 
-Add a `# Phase 2: Implementation guides` section.
-Include this phase only when `{issue}` (or Phase 1 gaps) needs new or updated `doc/` guardrails (for example new JPA column types or embeddable field patterns).
-If no guide work is needed, state that Phase 2 is a no-op and why.
-Create or update implementation guides only — for example under `doc/backend/json-jpa-entity/`.
-Do not add or change skills in Phase 2 unless `{issue}` explicitly requests skill updates.
-Do not include business code, Liquibase, GraphQL schema, or tests in Phase 2.
+Add a `# Phase 2: skills and guides` section.
+Include this phase only when `{issue}` explicitly requests skill or guide updates.
+If no work is needed, state that Phase 2 is a no-op and why.
+Do not include code, Liquibase files, GraphQL schema files, or tests in Phase 2.
 End with a Phase 2 close-out that runs `obsidian-maintainer` and `consistency-checker`, then stops for acceptance.
 
 ### Author Phase 3 — implement the business case
 
 Add a `# Phase 3: Implement the business case` section.
-Require implementation to follow the accepted Phase 1 openspec and the guardrails in existing skills plus any Phase 2 guides.
-List concrete artifacts to create or update (entities, converters, handlers, Liquibase, GraphQL, tests).
-Name the existing skills to invoke; do not create skills here unless Phase 2 was explicitly authorized to add them and they already exist.
-Carry **Out of scope** from `{issue}` into the plan when present.
-For a spike, state that a failed verification must not be merged into `main`, and that a successful spike may feed a follow-up story via `story-creator`.
+Execute the plan.
 End with a Phase 3 close-out that runs `obsidian-maintainer` and `consistency-checker`.
 
 ### Confirm the plan

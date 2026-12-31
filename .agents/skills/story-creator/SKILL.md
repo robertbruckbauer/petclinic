@@ -11,15 +11,6 @@ You MUST NOT create a GitHub issue if the draft contains an **Unresolved** secti
 
 ### Identify story context
 
-A **Story** describes a **problem** in the problem space of the domain.
-It claims that a solution will be chosen later within the current solution space defined by:
-
-- architecture — `arc42/`
-- specifications — `openspec/`
-- implementation guides — `doc/`
-
-A story must **never** describe the solution.
-
 Extract the story idea and a short working title derived from that context.
 Replace placeholder `{story}` with the working title (kebab-case for the draft file name).
 
@@ -27,32 +18,75 @@ Replace placeholder `{story}` with the working title (kebab-case for the draft f
 
 ### Determine context
 
-Start a relentless interview to sharpen the design with the `grilling` skill, e.g. ambiguities, contradictions, edge cases, and scope boundaries that could affect the problem statement.
+A story addresses a problem in the domain's problem space.
+The solution space is limited by
 
-Refuse to encode design choices, APIs, schemas, class names, or guide/skill changes as the story body — those belong in planning and implementation.
+- `arc42/` - constraints, deccisions, solution strategies
+- `openapi/` - authoritative external contracts.
+- `openspec/` - normative requirements and scenarios.
+
+A **story** describes an implementation approach.
+The solution is guided through
+
+- `.agents/skills/` - skills acting as playbooks for agents.
+- `doc/` - guides acting as building blocks for the implementation.
+
+Start a relentless interview using the `grilling` skill to sharpen the problem statement and desired outcome.
+Challenge ambiguities, assumptions, contradictions, edge cases, dependencies, and scope boundaries that could affect the story.
+Inspect existing skills to verify their applicability.
 
 ### Draft the issue
 
 Write the draft in English.
 
-Write the draft with these sections only:
+Write the draft with these level 2 sections only:
 
 #### Problem
 
-Why is this needed, who is affected, and what domain problem must be resolved? Include a brief summary where helpful. Stay in the problem space.
+Why is this needed, who is affected, and what domain problem must be resolved?
+Include a brief summary where helpful.
+Stay in the problem space. 
+Do not prescribe implementation details.
 
 #### Outcome
 
-Requirements expressed as observable, testable conditions for the domain problem (acceptance of the problem being solved), not steps or designs for how to build it. Include non-functional requirements and dependencies only when known.
+Provide an actionable, logically ordered list of prompts invoking existing skills from `.agents/skills/`.
+Structure prompts as separate level 3 sections without numbering.
+Allow each prompt to contain its own structured content.
+
+Each prompt MUST:
+
+- Identify exactly one existing skill.
+- State the objective and expected outcome.
+- Provide the relevant story-specific context and constraints.
+- Be sufficiently self-contained for an implementing agent to execute the skill.
+
+Never invent skills or assume capabilities they do not provide.
+
+Do not duplicate instructions already defined by skills or guides.
+
+Do not prescribe implementation details from the guides.
+
+The prompts collectively MUST:
+
+- Cover the complete desired outcome.
+- Respect authoritative constraints, contracts, and requirements.
+- Account for dependencies between skills.
+- Cover all applicable implementation, testing, validation, and documentation activities.
+
+**The outcome orchestrates the implementation. Skills and guides govern its execution.**
 
 #### Out of scope
 
-Explicit boundaries, if known.
-Blank note "None" otherwise.
+State explicit scope boundaries.
+
+Write "None" if no explicit boundaries have been identified.
 
 #### Unresolved
 
-Include this section only when unresolved questions remain that require answers before planning. Omit the section entirely when there are none — absence means the story is ready for `story-planner`.
+List unresolved requirements, ambiguities, contradictions, and activities for which no applicable skill exists.
+
+Write "None" if no unresolved items remain.
 
 ### Confirm before creating
 

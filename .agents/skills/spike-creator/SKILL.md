@@ -1,6 +1,6 @@
 ---
 name: spike-creator
-description: Grill a spike idea, draft a description, and create a GitHub issue labeled spike after approval; use for prompts like "Create a spike for ...".
+description: Grill a constraint, decision or assumption, draft a description, and create a GitHub issue labeled spike after approval; use for prompts like "Create a spike for ...".
 ---
 
 ## Task preconditions
@@ -11,64 +11,94 @@ You MUST NOT create a GitHub issue if the draft contains an **Unresolved** secti
 
 ### Identify spike context
 
-A **Spike** states a **problem** and a **preferred solution** that this spike will verify.
-The experiment may succeed or fail.
-A failed spike is not completed and must not be merged into `main`.
-
 Extract the spike idea and a short working title derived from that context.
 Replace placeholder `{spike}` with the working title (kebab-case for the draft file name).
 
 ## Task steps
-
 ### Determine context
 
-Always out of scope for a spike:
+A **spike** addresses uncertainty in the solution space by experimentally verifying or falsifying an implementation hypothesis.
 
-- execute or modify the load test as the goal of the spike (using an existing load test as an evaluation tool is allowed)
-- durable changes to `arc42/`, `openspec/`, `.agents/skills/`, `doc/`, and `obsidian/` as the spike outcome itself
-- merging an unfinished or failed experiment into `main`
+The solution space is constrained by:
 
-Start a relentless interview to sharpen the design with the `grilling` skill.
-Take in account the current solution space throughout the whole discussion:
+- `arc42/` — architectural constraints, decisions, and solution strategies.
+- `openapi/` — authoritative external contracts.
+- `openspec/` — normative requirements and scenarios.
 
-- architecture — `arc42/`
-- specifications — `openspec/`
-- implementation guides — `doc/`
+The experiment is guided by:
 
-Drive the grill on these points until each is sharp enough to draft:
+- `.agents/skills/` — skills acting as playbooks for agents.
+- `doc/` — guides acting as building blocks for the experimental implementation.
 
-- **What is the problem?** Who is affected, and what fails or is blocked today?
-- **Why is it new?** Why does the current architecture, specs, and guides not already provide a solution — gap, conflict, or unproven path?
-- **What is the preferred solution?** The concrete approach this spike will try and verify (not a blank exploration).
-- **What are other solutions to compare with?** Credible alternatives from the current solution space or adjacent practice, so the experiment can falsify or rank the preferred one.
+A **spike** outlines an experimental approach without prescribing implementation details.
+It's purpose is to reduce architectural uncertainty through reproducible evidence.
 
-Surface ambiguities, contradictions, edge cases, and scope boundaries that could affect the experiment.
-Do not invent a preferred solution or alternatives the user did not state or approve.
-Identify gaps and constraints.
-Make assumptions explicit; do not invent requirements.
+Start a relentless interview using the `grilling` skill to sharpen the problem statement, architectural hypothesis, and desired experimental outcome.
+Surface ambiguities, assumptions, contradictions, edge cases, dependencies, and scope boundaries that could affect the experiment.
+Challenge the following:
+
+- What problem or architectural uncertainty motivates the spike?
+- Which architectural constraint or decision must be verified?
+- Why is the existing architectural evidence insufficient?
+- What is the preferred solution to be experimentally verified?
+- Which credible alternatives should be considered for comparison, where applicable?
+- Under which conditions is the architectural hypothesis verified?
+- Under which conditions is the architectural hypothesis falsified?
+- Which measurements, observations, or tests provide sufficient evidence?
+- Which conditions would render the experiment inconclusive?
+
+Do not invent architectural constraints, decisions, preferred solutions, alternatives, or requirements.
 
 ### Draft the issue
 
 Write the draft in English.
 
-Write the draft with these sections only:
+Write the draft with these level 2 sections only:
 
 #### Problem
 
-What domain or delivery problem motivates the spike? Who is affected?
+Define the experimental scope, relevant dependencies, evaluation methods, and expected evidence.
+Include credible alternatives and comparison criteria where applicable.
 
 #### Outcome
 
-The concrete approach this spike will try and verify with observable, testable conditions that mean the preferred solution is verified (or clearly falsified). Include non-functional requirements and dependencies only when known.
+The experiment MUST identify the building blocks required for a subsequent implementation.
+Structure building blocks as separate level 3 sections without numbering.
+Allow each building block to contain its own structured content.
+
+Where applicable, identify:
+
+- **Base artefacts** — required abstractions and reusable behavior.
+- **Extension points** — well-defined isolation for business logic.
+- **Test artefacts** — required test strategies, reusable test infrastructure, and verification mechanisms.
+- **Configuration** — required configuration mechanisms, defaults, and environmental constraints.
+- **Components** — required reusable components, their responsibilities, boundaries, and interactions.
+- **Dependencies** — required reusable dependencies.
+- **Implementation skills** — required skills acting as playbooks.
+- **Implementation guides** — existing guides acting as guardrails.
+
+For each identified building block, distinguish between:
+
+- Existing and reusable.
+- Existing but requiring adaptation.
+- Missing and requiring creation.
+
+The experiment MUST result in one of the following conclusions:
+
+- **Verified** — the evidence supports the architectural hypothesis under the defined conditions.
+- **Falsified** — the evidence contradicts the architectural hypothesis under the defined conditions.
 
 #### Out of scope
 
-Explicit boundaries, if known.
-Blank note "None" otherwise.
+State explicit scope boundaries.
+
+Write "None" if no explicit boundaries have been identified.
 
 #### Unresolved
 
-Include this section only when unresolved questions remain that require answers before the experiment. Omit the section entirely when there are none — absence means the spike is ready for the experiment.
+List unresolved requirements, ambiguities, contradictions, and activities for which no applicable skill exists.
+
+Write "None" if no unresolved items remain.
 
 ### Confirm before creating
 
